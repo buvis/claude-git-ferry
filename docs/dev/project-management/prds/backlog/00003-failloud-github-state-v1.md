@@ -28,9 +28,9 @@ Separate "query failed" from "nothing there", without aborting the survey.
 
 #### Feature: Correct high-priority label filter
 - **Description**: Replace the comma-joined single-label query with correct semantics.
-- **Inputs**: Repo labels (overridable via env var).
-- **Outputs**: Issues that actually carry priority labels.
-- **Behavior**: Use repeated `--label` flags or a per-label query loop (OR semantics); do not hardcode a taxonomy most repos lack; allow an env-var override with a sane default, or sort recent issues by reactions when no known label exists.
+- **Inputs**: Label list from `GIT_FERRY_PRIORITY_LABELS`, a comma-separated list; default `bug,critical,urgent,P0,P1`.
+- **Outputs**: Open issues that carry at least one listed label, each issue once.
+- **Behavior**: One `gh issue list --state open --label <l>` call per label in the list; merge the results and deduplicate them by issue number. This replaces both current calls (the `bug` call and the comma-joined one).
 
 #### Feature: Gap summary
 - **Description**: A trailing summary of which sections were unavailable.
@@ -64,6 +64,7 @@ tests/
 - **Responsibility**: Survey GitHub state and report honestly, distinguishing failure from emptiness.
 - **Exports**:
   - the script's stdout contract: per-section markers plus a trailing gap summary
+- New symbols: `GIT_FERRY_PRIORITY_LABELS`
 
 ### Module: skills/catchup/SKILL.md
 - **Maps to capability**: Skill consumption of gaps
@@ -99,7 +100,7 @@ No dependencies - built first. Tests extend the existing `tests/github-state.bat
 
 **Tasks**:
 - [ ] Replace blanket `|| true` / `|| echo "(none)"` with explicit status capture per section; emit failure markers; guard each section so one failure does not abort the rest (depends on: Phase 0) - Acceptance: failure tests pass; survey continues after one section fails.
-- [ ] Fix the priority-label query (repeated `--label` / loop / env-overridable set) (depends on: Phase 0) - Acceptance: the `bug`-labeled fixture issue appears under high priority.
+- [ ] Fix the priority-label query: one `gh issue list --label <l>` call per label from `GIT_FERRY_PRIORITY_LABELS` (default `bug,critical,urgent,P0,P1`), results merged and deduplicated by issue number (depends on: Phase 0) - Acceptance: the `bug`-labeled fixture issue appears under high priority.
 - [ ] Add the trailing gap summary (depends on: Phase 0) - Acceptance: summary lists failed sections, or "(none)".
 - [ ] Adopt `set -euo pipefail` in github-state.sh (assessment G8: adopt as touched) (depends on: Phase 0) - Acceptance: the full github-state suite passes under strict mode; unset-variable and mid-pipeline failures no longer pass silently.
 - [ ] Fix the pipe-defeated log guards at `skills/catchup/scripts/github-state.sh:115` and `skills/catchup/scripts/github-state.sh:138`: `gh run view … --log-failed 2>/dev/null | tail -100 || echo "(could not fetch logs)"` — the `|| echo` guards the pipeline's status, which is `tail`'s exit 0, so it can never fire. Capture the gh output first (explicit status check, per the marker convention) rather than relying on pipefail alone (depends on: Phase 0) - Acceptance: a stubbed failing `gh run view --log-failed` produces the failure marker, not silence or an empty log section.
@@ -129,5 +130,5 @@ No dependencies - built first. Tests extend the existing `tests/github-state.bat
 
 - **set -e interaction**: removing blanket `|| true` could let one failed section abort the script. Capture status explicitly per section and continue; this is the core tension, stay resilient (do not abort) yet honest (do not hide).
 - **Marker noise**: keep markers terse plus one aggregate gap summary, not a wall of warnings.
-- **Label taxonomy is repo-specific**: prefer recency/reactions or an env-overridable label set over a hardcoded list; never silently match nothing.
+- **Label taxonomy is repo-specific**: the default list covers common labels; a repo with other labels sets `GIT_FERRY_PRIORITY_LABELS`. A failed per-label call gets the failure marker, never an empty list.
 - **Shared files with 00002**: both edit `github-state.sh` and `catchup/SKILL.md`. Run 00003 after 00002.

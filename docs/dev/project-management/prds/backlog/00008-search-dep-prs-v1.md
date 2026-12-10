@@ -24,7 +24,7 @@ Replace the per-repo fan-out with a constant number of owner-scoped search queri
 - **Description**: Fetch candidate PRs with 1-3 `gh search prs` queries instead of N `gh pr list` calls.
 - **Inputs**: Owner set = unique `.owner.login` from `gh api user/repos --paginate`; gh. Note (2026-10-25): `gh repo list` without an owner argument returns only the account's own repos, never organization ones, so the owner set comes from `gh api user/repos --paginate` (which the shipped script now uses).
 - **Outputs**: Combined candidate JSON (number, title, author, labels, createdAt, url, repository).
-- **Behavior**: One query per detection axis — `--author app/renovate`, `--author app/dependabot`, and a title-keyword query covering the manual patterns (`chore(deps)`, `fix(deps)`, `bump`, `update`, `[security]` as `in:title` terms) — each `--state open`, scoped to the user's owners so results never include foreign repos, with an explicit `--limit` (gh's default of 30 truncates silently). If the owner list overflows GitHub's search-qualifier length limit, chunk owners across repeated queries.
+- **Behavior**: One query per detection axis — `--author app/renovate`, `--author app/dependabot`, and a title-keyword query covering the manual patterns (`chore(deps)`, `fix(deps)`, `bump`, `update`, `[security]` as `in:title` terms) — each `--state open`, scoped to the user's owners so results never include foreign repos, with `--limit` set from `GIT_FERRY_DEP_PR_LIMIT` (default 200; gh's default of 30 truncates silently). If the owner list overflows GitHub's search-qualifier length limit, chunk owners across repeated queries.
 
 #### Feature: Precise client-side filter
 - **Description**: Keep the anchored jq filter as the source of truth for what counts as a dependency PR.
@@ -74,7 +74,11 @@ tests/
 ├── list-dep-prs.bats       # Maps to: reworked coverage
 ├── README.md               # coverage table re-enumerated
 ├── helpers/stubs/gh        # Maps to: gh stub search support (EXTEND)
-└── fixtures/               # search-result fixtures (EXTEND)
+└── fixtures/
+    ├── user-repos.json               # owner fixture: add `owner.login` to each entry (EXTEND)
+    ├── search-prs-renovate.json      # reply to the `--author app/renovate` query: the happy-path renovate PR (NEW)
+    ├── search-prs-dependabot.json    # reply to the `--author app/dependabot` query: one PR whose title also matches the title query (NEW)
+    └── search-prs-title.json         # reply to the title-keyword query: one title per anchored regex branch, plus the dependabot PR above (NEW)
 CHANGELOG.md                # Fixed entry
 ```
 
@@ -82,6 +86,7 @@ CHANGELOG.md                # Fixed entry
 - **Maps to capability**: Search-based discovery; Loud gaps
 - **Responsibility**: Constant-call discovery with explicit per-query status, dedupe, grouping, markers, and the gap count. Adopts `set -euo pipefail` (assessment G8: adopt as touched).
 - **Exports**: stdout contract: repo sections + `(unavailable: …)` markers + trailing gap count; exit 0 on any successful search, 1 when nothing searchable.
+- New symbols: `GIT_FERRY_DEP_PR_LIMIT`
 
 ### Module: skills/review-deps-prs/SKILL.md
 - **Maps to capability**: Skill and harness alignment
@@ -121,7 +126,7 @@ No hard dependencies. Soft sequencing: this PRD reuses the exact marker/gap-summ
 **Goal**: The rewritten script.
 
 **Tasks**:
-- [ ] Rewrite list-dep-prs.sh: owner derivation, <= 3 owner-scoped `gh search prs` queries with explicit `--limit`, per-query status capture (no `|| continue`), jq filter + dedupe, per-repo grouping, `(unavailable: …)` markers + trailing gap count, truncation marker at the limit, `set -euo pipefail` (depends on: Phase 0) - Acceptance: all list-dep-prs bats green; shellcheck clean; coverage table in `tests/README.md` re-enumerated.
+- [ ] Rewrite list-dep-prs.sh: owner derivation, <= 3 owner-scoped `gh search prs` queries with `--limit` from `GIT_FERRY_DEP_PR_LIMIT` (default 200), per-query status capture (no `|| continue`), jq filter + dedupe, per-repo grouping, `(unavailable: …)` markers + trailing gap count, truncation marker at the limit, `set -euo pipefail` (depends on: Phase 0) - Acceptance: all list-dep-prs bats green; shellcheck clean; coverage table in `tests/README.md` re-enumerated.
 
 **Exit Criteria**: Full `bats tests/` green; no code path collapses a query failure into empty output.
 
@@ -139,7 +144,7 @@ No hard dependencies. Soft sequencing: this PRD reuses the exact marker/gap-summ
 ### Critical Scenarios
 - **Happy path**: renovate-authored fixture PR -> listed once under `--- owner/repo ---`; trailing gap count zero.
 - **Edge case**: PR matching both the dependabot author query and the title query -> appears exactly once (dedupe).
-- **Edge case**: a query returns exactly `--limit` rows -> truncation marker fires.
+- **Edge case**: the test sets `GIT_FERRY_DEP_PR_LIMIT` to the row count of `tests/fixtures/search-prs-renovate.json`, so that query returns exactly `--limit` rows -> truncation marker fires.
 - **Error case**: title query fails (injected) -> `(unavailable: …)` marker, gap count 1, author-query results still listed.
 - **Error case**: `gh api user/repos --paginate` fails (enumeration fails) -> exit 1 with the existing stderr message `gh api user/repos failed; run 'gh auth status'`.
 - **Error case**: `gh api user/repos --paginate` returns an empty list -> exit 1 with the existing "No repos found or gh not authenticated" message.

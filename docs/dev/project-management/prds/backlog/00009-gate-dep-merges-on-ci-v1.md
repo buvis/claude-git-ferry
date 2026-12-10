@@ -1,3 +1,7 @@
+---
+design: skip
+---
+
 # Gate Dependency-PR Merges on CI Status
 
 ## Overview

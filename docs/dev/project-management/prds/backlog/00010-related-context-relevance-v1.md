@@ -37,7 +37,8 @@ before the first edit, and today it does not.
 
 ### Success Metrics
 
-- On a repo with exactly one wip PRD, the section either contains at least one hit that
+- On a repo with exactly one PRD in `docs/dev/project-management/prds/wip/` (link-ok: the
+  directory exists only while a PRD is in progress), the section either contains at least one hit that
   is **not** the topic-source PRD, or states explicitly that a widened query still found
   no external prior art. Never five rows of the topic source presented as results.
 - Topic construction and hit filtering are exercised by `bats` tests rather than living
@@ -54,13 +55,17 @@ before the first edit, and today it does not.
 
 - **Description**: Derive the query text from what the PRD is *about*, not from the
   string that names it.
-- **Inputs**: Branch name; the single wip PRD path when present.
+- **Inputs**: Branch name; the single PRD in the wip directory (the path named in Success
+  Metrics), when exactly one is present.
 - **Outputs**: One topic string.
-- **Behavior**: Prefer the PRD's Problem Statement prose over its title - a title is a
-  label optimised for uniqueness, which is precisely what makes it retrieve only itself,
-  while the problem statement describes the domain and matches other work in that domain.
-  Keep the branch-name contribution for feature branches. On master with no single wip
-  PRD there is still no topic, unchanged.
+- **Behavior**: The PRD part of the topic is the first paragraph under the PRD's
+  `### Problem Statement` heading: the lines after the heading, skipping blank lines, up to
+  the next blank line or heading, joined with single spaces and cut at 300 characters.
+  When the PRD has no `### Problem Statement` heading, or no text under it, the PRD part is
+  the PRD title (its first `# ` heading). A title is a label optimised for uniqueness, which
+  is precisely what makes it retrieve only itself, while the problem statement describes
+  the domain and matches other work in that domain. Keep the branch-name contribution for
+  feature branches. On master with no single wip PRD there is still no topic, unchanged.
 
 #### Feature: Exclude the topic's own source
 
@@ -77,10 +82,49 @@ before the first edit, and today it does not.
 - **Description**: Distinguish "no prior art exists" from "we only asked about ourselves".
 - **Inputs**: The filtered result set.
 - **Outputs**: Either a widened result set, or an explicit no-prior-art statement.
-- **Behavior**: If filtering empties the results, re-query once with a broader topic (the
-  PRD's capability headings, or the branch name alone) before concluding. If the widened
-  query is also empty, say so in one line - that is a real and useful finding, but it must
-  be earned by a query that could have succeeded.
+- **Behavior**: If the filtered results are empty, re-query once with the widened topic:
+  the text of every `### Capability:` heading in the topic-source PRD, prefix removed,
+  joined with single spaces. Filter the widened results the same way. If they are also
+  empty, print the no-prior-art line (below) - that is a real and useful finding, but it
+  must be earned by a query that could have succeeded. With no topic-source PRD, or a PRD
+  with no `### Capability:` heading, there is no second query: print the no-prior-art line.
+
+#### Feature: Fixed output lines
+
+- **Description**: Every non-result outcome prints one exact line, so tests and the capsule
+  reader can tell the cases apart.
+- **Inputs**: The outcome of the steps above.
+- **Outputs**: Exactly one of these lines, exit 0 in every case:
+  - Gap note, engram missing: `Related context: engram unavailable (not on PATH).`
+  - Gap note, engram failed: `Related context: engram unavailable (index or query failed).`
+    (any non-zero exit of `engram index` or `engram query`, for example an unregistered repo)
+  - Gap note, no topic: `Related context: no topic (no feature branch and no single wip PRD).`
+  - No prior art: `Related context: no prior art found.`
+- **Behavior**: Print the line instead of a result list; never an empty section.
+
+#### Feature: Parse engram query rows
+
+- **Description**: Read `engram query` stdout with one pinned row pattern.
+- **Inputs**: `engram query` stdout.
+- **Outputs**: Rows of rank, score, path, line range and heading.
+- **Behavior**: A result row matches `^[0-9]+\t[0-9]+\.[0-9]{4}\t(.+):([0-9]+)-([0-9]+)\t(.*)$`
+  (tab-separated: rank, score with four decimals, absolute path, `:start-end`, heading;
+  the heading may be empty). Any other line is a body line of the row above it and is kept
+  or dropped with that row. A row is self when its path equals the absolute path of the
+  topic-source PRD. Real output, one read-only run on 2026-12-10
+  (`engram query --scope portfolio "default branch detection in catchup" -k 3`, the
+  buvis-gems engram on PATH; the block keeps the real tabs):
+
+Carry the observed evidence verbatim from that run:
+
+```text
+1	0.0328	/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/prds/backlog/00002-dynamic-default-branch-v1.md:1-2	Dynamic Default-Branch Detection in Catchup
+2	0.0161	/Users/bob/git/src/github.com/buvis/cellar/.claude/projects/-Users-bob-git-src-github-com-buvis-claude-git-ferry/memory/distributed-plugin-supports-main.md:1-14	
+3	0.0161	/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/prds/backlog/00002-dynamic-default-branch-v1.md:5-7	Problem Statement
+```
+
+  Body lines did not occur in that run. The engram source prints a chunk body after its
+  row for findings-corpus hits (buvis-gems format_pointer_lines) (unverified library claim).
 
 ### Capability: Testable extraction
 
@@ -106,7 +150,16 @@ skills/catchup/
     └── related-context.sh                # NEW: topic, query, filter, widen, render
 tests/
 ├── related-context.bats                  # NEW
-└── fixtures/                             # EXTEND: repo with a wip PRD; fake engram on PATH
+├── helpers/
+│   └── stubs/
+│       └── engram                        # NEW: fake engram; `query` prints the rows file named by ENGRAM_STUB_ROWS with `@REPO@` replaced by its working directory (nothing when unset), logs each argv entry on its own line, exits 1 on ENGRAM_STUB_FAIL
+└── fixtures/
+    └── related-context/
+        ├── prd-problem.md                # NEW: wip PRD with a title, a `### Problem Statement` paragraph and two `### Capability:` headings
+        ├── prd-no-problem.md             # NEW: wip PRD with a title only (title fallback)
+        ├── prd-injection.md              # NEW: wip PRD whose Problem Statement holds `"`, a backtick and `$(...)`
+        ├── rows-self.tsv                 # NEW: rows that all point at the topic-source PRD
+        └── rows-mixed.tsv                # NEW: self rows, one body line under a self row, and one row for another file
 CHANGELOG.md                              # EDIT: Fixed entry
 ```
 
@@ -150,10 +203,11 @@ CHANGELOG.md                              # EDIT: Fixed entry
 
 **Tasks**:
 
-- [ ] Build a bats fixture repo with one wip PRD, plus a stub `engram` whose `query`
-      output is scripted per-test (no deps) - Acceptance: a test can make engram return
-      all-self rows, mixed rows, or nothing, and can assert the stub was called with the
-      topic as a single argv entry.
+- [ ] Write the stub `tests/helpers/stubs/engram` and the six files under
+      `tests/fixtures/related-context/` listed in the tree; a bats setup copies one
+      fixture PRD into the test repo's wip directory (no deps) - Acceptance: a test can make
+      engram return all-self rows, mixed rows, or nothing, and can assert the stub was
+      called with the topic as a single argv entry.
 
 **Exit Criteria**: Fixture harness green and callable from bats.
 
@@ -164,16 +218,18 @@ CHANGELOG.md                              # EDIT: Fixed entry
 **Tasks**:
 
 - [ ] TDD topic construction (depends on: Phase 0) - Acceptance: master + one wip PRD
-      yields a topic drawn from the Problem Statement, not the title; feature branch
+      (`prd-problem.md`) yields the first Problem Statement paragraph, cut at 300
+      characters, not the title; `prd-no-problem.md` yields its title; feature branch
       contributes its cleaned branch name; master + zero or multiple wip PRDs yields no
-      topic and the documented gap note.
+      topic and the no-topic line.
 - [ ] TDD self-filtering and the single widen (depends on: previous) - Acceptance: rows
       pointing at the topic-source PRD are removed; when that empties the set the stub is
-      queried a second time with the widened topic; when the widened query is also empty
-      the output is the explicit no-prior-art line, not an empty section.
-- [ ] TDD injection safety (depends on: Phase 0) - Acceptance: a PRD title containing
-      `"`, a backtick and `$(...)` reaches the stub as one literal argument and executes
-      nothing.
+      queried a second time with the `### Capability:` headings as the topic; when the
+      widened query is also empty the output is the no-prior-art line, not an empty section;
+      a body line under a self row is dropped with it.
+- [ ] TDD injection safety (depends on: Phase 0) - Acceptance: a Problem Statement
+      (`prd-injection.md`) containing `"`, a backtick and `$(...)` reaches the stub as one
+      literal argument and executes nothing.
 
 **Exit Criteria**: `bats tests/` green.
 
@@ -199,17 +255,16 @@ CHANGELOG.md                              # EDIT: Fixed entry
   at least one non-self hit rendered.
 - **Edge case**: the only matches are the topic source → Expected: widened re-query, then
   an explicit no-prior-art line.
-- **Edge case**: PRD title with shell metacharacters → Expected: one literal argv entry,
-  nothing executed.
+- **Edge case**: Problem Statement with shell metacharacters → Expected: one literal argv
+  entry, nothing executed.
 - **Error case**: `engram` absent, or present but the repo is not gita-registered (its
   `index` exits nonzero) → Expected: section still written, one-line gap note, exit 0.
 
 ## Risks
 
 - **Problem-statement topics may be too broad** and return loosely-related noise instead
-  of nothing. Mitigation: the section already prints scores; judge on the ddb measurement
-  in Success Metrics before widening further, and keep the title as a fallback if the
-  prose topic underperforms.
+  of nothing. Mitigation: the topic is one paragraph cut at 300 characters, and the
+  section prints each hit's score, so noisy hits are visible to the reader.
 - **Moving logic out of SKILL.md changes who is in control.** A script cannot use judgment
   the way the model could. Mitigation: the script only gathers and filters; the model
   still writes the prose "why it is relevant" half-line per hit.

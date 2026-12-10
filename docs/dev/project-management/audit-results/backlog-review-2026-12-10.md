@@ -1,6 +1,6 @@
 # Backlog review - claude-git-ferry - 2026-12-10
 
-Verdict: NO-GO (13 Blocking open)
+Verdict: GO (0 Blocking open after the 2026-12-10 decision walk; 26 at review)
 
 Mode: report-only (steps 1-7). No PRD was edited, moved or renamed. Measured at HEAD `27f031e` (master, 1 commit ahead of origin), plugin version 0.5.1.
 
@@ -8,17 +8,18 @@ Mode: report-only (steps 1-7). No PRD was edited, moved or renamed. Measured at 
 
 | # | PRD | template | lines | subsystems | depends on | verdict |
 |---|-----|----------|-------|------------|------------|---------|
-| 00001 | harden-git-ferry-skills | none (Problem/Goal/Requirements/Acceptance) | 32 | watch-ci, review-deps-prs, catchup, catchup-upstream, README | none stated; overlaps 00002, 00005, 00008 | HOLD |
-| 00002 | dynamic-default-branch | standard | 141 | catchup scripts, new `lib/`, catchup SKILL.md, tests | done/00001 harness | FIX |
-| 00003 | failloud-github-state | standard | 133 | catchup `github-state.sh`, catchup SKILL.md, tests | 00002 (same files) | FIX |
-| 00004 | harden-release-pipeline | standard | 136 | `dev/bin/release`, new `dev/bin/print-release-notes`, tests, GitHub Releases | none | RESHAPE |
-| 00005 | watch-ci-poll-script | standard | 140 | watch-ci skill, new script, gh stub, tests | done/00001 harness | FIX |
-| 00006 | plugin-consistency-lint | standard | 142 | new `dev/bin/lint-plugin`, tests, `ci.yml` | done/00001 harness | FIX |
-| 00007 | prune-worktrees | standard | 158 | new skill + script, tests | 00002 (`lib/resolve-base.sh`) | FIX |
-| 00008 | search-dep-prs | standard | 151 | review-deps-prs script + SKILL.md, gh stub, tests | 00003 (marker strings, soft) | FIX |
-| 00009 | gate-dep-merges-on-ci | standard | 111 | review-deps-prs SKILL.md (prose only) | 00008 (same file) | FIX |
-| 00010 | related-context-relevance | standard | 222 | catchup SKILL.md, new script, tests, engram CLI | none | FIX |
-| 00011 | retire-dead-task-restore | none (free-form phases) | 110 | catchup SKILL.md, two scripts, their tests | 00010 (names `related-context.sh`) | FIX |
+| 00001 | harden-git-ferry-skills | none (Problem/Goal/Requirements/Acceptance) | 32 | watch-ci, review-deps-prs, catchup, catchup-upstream, README | none stated; overlaps 00002, 00005, 00008 | HOLD (moved to `prds/hold/` 2026-12-10; remainder carved into 00013) |
+| 00002 | dynamic-default-branch | standard | 141 | catchup scripts, new `lib/`, catchup SKILL.md, tests | done/00001 harness | READY (FIX applied 2026-12-10) |
+| 00003 | failloud-github-state | standard | 133 | catchup `github-state.sh`, catchup SKILL.md, tests | 00002 (same files) | READY (FIX applied 2026-12-10; label design pinned) |
+| 00004 | harden-release-pipeline | standard | 136 | `dev/bin/release`, new `dev/bin/print-release-notes`, tests, GitHub Releases | none | READY (split 2026-12-10; gates and notes extractor only, 117 lines; publish step went to claude-plugins intake) |
+| 00005 | watch-ci-poll-script | standard | 140 | watch-ci skill, new script, gh stub, tests | done/00001 harness | READY (FIX applied 2026-12-10) |
+| 00006 | plugin-consistency-lint | standard | 142 | new `dev/bin/lint-plugin`, tests, `ci.yml` | done/00001 harness | READY (FIX applied 2026-12-10) |
+| 00007 | prune-worktrees | standard | 158 | new skill + script, tests | 00002 (`lib/resolve-base.sh`) | READY (FIX applied 2026-12-10; decision table, 169 lines) |
+| 00008 | search-dep-prs | standard | 151 | review-deps-prs script + SKILL.md, gh stub, tests | 00003 (marker strings, soft) | READY (FIX applied 2026-12-10) |
+| 00009 | gate-dep-merges-on-ci | standard | 111 | review-deps-prs SKILL.md (prose only) | 00008 (same file) | READY (FIX applied 2026-12-10; `design: skip`) |
+| 00010 | related-context-relevance | standard | 222 | catchup SKILL.md, new script, tests, engram CLI | none | READY (FIX applied 2026-12-10; contract pinned, 273 lines) |
+| 00011 | retire-dead-task-restore | none (free-form phases) | 110 | catchup SKILL.md, two scripts, their tests | 00010 (names `related-context.sh`) | READY (rewritten 2026-12-10 on standard, 217 lines) |
+| 00013 | skill-hygiene-leftovers | standard | 168 | catchup-upstream SKILL.md, watch-ci SKILL.md, `load-memories.sh`, README, tests | 00005 (same watch-ci file) | READY (new 2026-12-10, carved from 00001) |
 
 Inventory: `backlog/` holds 11 files, all named `NNNNN-{slug}-v{n}.md`. `done/` holds 00001 and 00012. `wip/`, `hold/`, `discovery/` and `intake/` do not exist. No PRD has frontmatter.
 
@@ -164,3 +165,17 @@ Fix pass 2026-12-10 (text fixes that need no author decision). 13 Blocking close
 - [00011] B: applied. Step 5 deleted, acceptance replaced with the two `rg` checks and the bats command.
 
 Not touched (need the author): [00001] x3 (PRD held), [00003] B label design, [00004] D split, [00004] B backfill, [00007] C state table, [00010] B script contract, [00011] A template rewrite.
+
+### Decision walk 2026-12-10
+
+The user decided; the apply pass executed. Closes the 13 Blocking findings left open above (9 for the author, 4 applied in part).
+
+- Decision 1, HOLD 00001: moved with `git mv` to `prds/hold/` (created), text unchanged. Its unowned rest is the new `prds/backlog/00013-skill-hygiene-leftovers-v1.md` (standard template; next free number on all refs): R4 pipe-free `gh repo view` lookup in catchup-upstream with a bare `git remote show` fallback, R5 `load-memories.sh` project-path argument with a bats case, R6 a README `## Platforms` section that says Windows is not supported, and the two watch-ci leftovers 00005 does not cover (the one-shot `gh pr checks` summary, and the `superpowers:systematic-debugging` offer, which 00005 keeps, replaced by a generic offer). No release task; every task has Acceptance; it carries `default_model: sonnet`.
+- Decision 2, 00003 label filter: one `gh issue list --label <l>` call per label, merged and deduplicated by issue number, labels from `GIT_FERRY_PRIORITY_LABELS` (default `bug,critical,urgent,P0,P1`); the repeated-flag and reactions alternatives are gone from the Feature, the Phase 1 task and Risks; `- New symbols:` line added.
+- Decision 3, 00004 split: keeps the bats and shellcheck gates in `dev/bin/release-checks` and `dev/bin/print-release-notes` with its tests. Branch guard, publish step, backfill task and the `gh release list` metric deleted; the CHANGELOG task went with the publish step (both remaining changes are maintainer tooling). Grounding fixed (21-line shim; the pytest check is in `dev/bin/release-checks`). Phases re-cut to tests, script, gate so all three template phases hold a task. The removed release work is one intake bullet in claude-plugins (no intake/ there; its `discovery/` holds one elicited discovery doc, not an intake queue), in the "## Gaps" section of its 2026-12-10 backlog review, committed and pushed on master.
+- Decision 4, 00007 state table: one ordered first-match table (state, condition, gc_safe, reason) in the Feature. Rows dirty, merged, conflict, stale, merge-ready as decided; `main` and `detached` kept as rows 1 and 2 because the decision dropped only `idle` and without them the primary worktree would match `merged` with `gc_safe=yes`. `idle` and ECC as a contract source removed; Success Metrics, tests, Risks and `New symbols:` aligned; the stale test expects `stale` only with no predicted conflict. Fixture file named: `tests/helpers/worktree-fixtures.bash`.
+- Decision 5, 00010 contract: one read-only `engram query --scope portfolio` run (repo scope needs the shell inside the repo); its output block is pasted behind an evidence line and pins the row pattern. Topic rule, widen rule, four exact output lines (three gap notes plus the no-prior-art line), wip path named in Success Metrics (the stale `dev/local/prds/wip/` was already gone with the ddb metric), injection test now on Problem Statement text, Risks line rewritten without the ddb metric. Fixtures named: `tests/helpers/stubs/engram` and five files under `tests/fixtures/related-context/`. The body-line rule comes from the gems source and is marked unverified.
+- Decision 6, 00011 rewrite on standard: four Features, every path in the tree (checked with `rg --files`), one `- [ ]` task per step with its own Acceptance, the premise before the deletions. Two files beyond the decided list, because the final sweep fails without them: the header comment of `tests/load-memories.bats` names `list-task-sessions.sh`, and the `tests/README.md` Summary table has a row per deleted script. Success metric scoped to `skills tests README.md`.
+- Decision 7, 00008 limit: `GIT_FERRY_DEP_PR_LIMIT`, default 200, in the Feature, the Phase 1 task, the truncation test and a `- New symbols:` line. Fixtures named: `tests/fixtures/user-repos.json` (extend with `owner.login`) and three `search-prs-*.json` files.
+- Also: `design: skip` frontmatter on 00009.
+- Checks after the walk: `ground_prd.py` on `backlog/` exit 0 (105 ok, 20 declared-new, 0 blocking, 0 unverified); `check_links.py` reports the same 6 findings as before the walk, none in `prds/`. Not re-run: the full eight-lens review of rewritten 00004, 00007, 00010, 00011 and new 00013, and the lane classifier. Non-blocking: 00010 (273 lines) and 00011 (217 lines) are now over the ~200-line split guide.
