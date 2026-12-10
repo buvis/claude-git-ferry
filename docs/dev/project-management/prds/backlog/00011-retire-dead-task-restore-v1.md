@@ -1,7 +1,7 @@
 # Retire catchup's task-restore phase, which is built on tools that no longer exist
 
 Source: deferred finding of `~/.claude` PRD 00120's cycle-1 review
-(`~/.claude/dev/local/autopilot/deferred/202608162223-deferred.json`, HIGH, raised by
+(`~/.claude/dev/local/autopilot/deferred/202608162223-deferred.json`, link-ok: file outside this repo, HIGH, raised by
 Bob, 2026-08-16). Confirmed at git-ferry HEAD on 2026-08-17.
 
 ## Overview
@@ -10,9 +10,9 @@ Bob, 2026-08-16). Confirmed at git-ferry HEAD on 2026-08-17.
 
 `skills/catchup/SKILL.md:143` instructs the model to call `TaskCreate` with
 `subject`/`description`/`activeForm`, then `TaskUpdate` with `addBlockedBy`, to restore the
-previous session's tasks. **Neither tool exists.** `CLAUDE_CODE_ENABLE_TODO_TOOLS` was
+previous session's tasks. **Neither tool exists.** CLAUDE_CODE_ENABLE_TODO_TOOLS was
 removed from the user's `settings.json` when `~/.claude` PRD 00120 migrated autopilot task
-tracking to `statectl`, and the task tools are not available on this model tier at all.
+tracking to statectl, and the task tools are not available on this model tier at all.
 
 The two readers behind the phase are dead as well: no `tasks/` directory exists under any
 `~/.claude/projects/*/` on this machine, so `list-task-sessions.sh` returns
@@ -85,12 +85,10 @@ by the deleted phase.
 3. Sweep the repo for the five retired tool names and for `dump-tasks` /
    `list-task-sessions` string references (README, CHANGELOG guidance, plugin manifest).
 4. CHANGELOG entry under `### Removed` (breaking-ish: a documented capability disappears).
-5. Release via `dev/bin/release` and update the installed plugin. **A plugin fix is not
-   done until it ships** - `~/.claude` PRD 00118 sat fully implemented and inert for ten
-   days because its release was never cut.
 
-*Acceptance:* the sweep returns 0 hits; the plugin's own script tests stay green;
-`/catchup` runs end to end on a repo and its report reads correctly with the phase gone.
+*Acceptance:* `rg -n "TaskCreate|TaskUpdate|TaskList|TaskGet|TodoWrite|list-task-sessions|dump-tasks" skills tests README.md`
+returns nothing; `rg -n "^## Phase" skills/catchup/SKILL.md` shows Phases 1 to 4;
+`tests/lib/bats-core/bin/bats tests/` green.
 
 ## Test Strategy
 

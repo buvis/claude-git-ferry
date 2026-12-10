@@ -121,10 +121,10 @@ No dependencies - built first. Reuses the 00001 bats harness.
 **Goal**: Enforcement.
 
 **Tasks**:
-- [ ] Add the ci.yml step (ubuntu job) (depends on: Phase 1) - Acceptance: CI runs the lint; a deliberately broken branch fails the check.
+- [ ] Add the ci.yml step (ubuntu job) (depends on: Phase 1) - Acceptance: `rg -n 'dev/bin/lint-plugin' .github/workflows/ci.yml` returns one hit inside the ubuntu-only step and `dev/bin/lint-plugin` exits 0 on the repo.
 - [ ] No CHANGELOG entry (CI-only change, per changelog rule) - note this explicitly in the completion message (depends on: Phase 1) - Acceptance: completion note states why no entry was added.
 
-**Exit Criteria**: Lint is a passing check on master and fails on seeded violations.
+**Exit Criteria**: `dev/bin/lint-plugin` exits 0 locally; `tests/lint-plugin.bats` green.
 
 ## Test Strategy
 

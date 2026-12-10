@@ -76,6 +76,7 @@ tests/
 - **Responsibility**: Block until the relevant run completes; report outcome, failure detail, and notification deterministically.
 - **Exports**:
   - `watch-run.sh` - the blocking watcher with env-tunable interval/timeout and a final RESULT line
+- New symbols: `watch-run.sh`, `WATCH_CI_POLL_SECONDS`, `WATCH_CI_TIMEOUT_SECONDS`
 
 ### Module: skills/watch-ci/SKILL.md
 - **Maps to capability**: Skill delegation
@@ -118,10 +119,10 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 **Goal**: The skill consumes it.
 
 **Tasks**:
-- [ ] Rewrite SKILL.md to call the script and branch on RESULT; keep the debugging offer and error-handling table (depends on: Phase 1) - Acceptance: SKILL.md contains no poll-loop instructions; manual run on a real push reports the CI outcome in one call.
+- [ ] Rewrite SKILL.md to call the script and branch on RESULT; keep the debugging offer and error-handling table (depends on: Phase 1) - Acceptance: `rg -n 'sleep|every 30 seconds|poll again' skills/watch-ci/SKILL.md` returns nothing and `rg -n 'scripts/watch-run.sh' skills/watch-ci/SKILL.md` returns one hit.
 - [ ] CHANGELOG `Changed` entry (watch-ci now polls via a script) (depends on: Phase 1) - Acceptance: entry under Unreleased.
 
-**Exit Criteria**: watch-ci end-to-end on this repo's CI completes with a single script invocation.
+**Exit Criteria**: `tests/lib/bats-core/bin/bats tests/watch-run.bats` green.
 
 ## Test Strategy
 

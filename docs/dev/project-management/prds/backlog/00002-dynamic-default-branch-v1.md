@@ -3,7 +3,7 @@
 ## Overview
 
 ### Problem Statement
-The `catchup` skill hardcodes `master` as the base branch in roughly fifteen places across `branch-diff.sh`, `github-state.sh`, and `catchup/SKILL.md`. On a repo whose default branch is `main` (the GitHub default since 2020), `branch-diff.sh` hard-errors with "Cannot find master branch", `github-state.sh` reports no unreleased commits and no CI failures (it queries `--branch master`), and the SKILL's `git merge-base origin/master HEAD` commands fail. catchup breaks for most public repos. This is an oversight, not a decision: `catchup-upstream/SKILL.md:34` already says "use whatever branch upstream considers default (usually main or master)."
+The `catchup` skill hardcodes `master` as the base branch in roughly fifteen places across `branch-diff.sh`, `github-state.sh`, and `catchup/SKILL.md`. On a repo whose default branch is `main` (the GitHub default since 2020), `branch-diff.sh` hard-errors with "Cannot find master branch", `github-state.sh` reports no unreleased commits and no CI failures (it queries `--branch master`), and the SKILL's `git merge-base origin/master HEAD` commands fail. catchup breaks for most public repos. This is an oversight, not a decision: `skills/catchup-upstream/SKILL.md:34` already says "use whatever branch upstream considers default (usually main or master)."
 
 ### Target Users
 Anyone running git-ferry on a `main`-default repo (the majority of public repos). The maintainer, whose `master`-default repos must behave exactly as before.
@@ -24,7 +24,7 @@ Determine the repo's default branch once, with layered fallbacks.
 - **Description**: Resolve the remote's default branch name.
 - **Inputs**: A git repo, optionally a GitHub remote and `gh`.
 - **Outputs**: A branch name (e.g. `main`), or `master` as the last-resort fallback.
-- **Behavior**: Try `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`); else `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`; else first existing of `origin/main`, `origin/master`; else `master`.
+- **Behavior**: Try `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`); else `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`; else first existing of `origin/main`, `origin/master`; else first existing local branch of `main`, `master`; else `master`.
 
 #### Feature: Base-ref resolution for diffs
 - **Description**: branch-diff.sh uses the detected default as its diff base.
@@ -58,6 +58,12 @@ skills/catchup/scripts/
 ├── branch-diff.sh         # Maps to: Base-ref resolution for diffs
 └── github-state.sh        # Maps to: Default-aware GitHub state
 skills/catchup/SKILL.md    # Maps to: SKILL.md uses reported base
+tests/
+├── resolve-base.bats      # Maps to: Detect default branch (resolver tests)
+├── branch-diff.bats       # Maps to: Base-ref resolution for diffs (updated tests)
+├── github-state.bats      # Maps to: Default-aware GitHub state (updated tests)
+└── README.md              # branch tables re-enumerated
+CHANGELOG.md               # Fixed entry
 ```
 
 > **Amendment (2026-07-09)**: the shared resolver MUST live at the **plugin root** (`lib/resolve-base.sh`, referenced via `${CLAUDE_PLUGIN_ROOT}/lib/resolve-base.sh`, with a `$(dirname "$0")`-relative fallback for the bats harness where that var is unset), NOT under `skills/catchup/scripts/lib/`. Reason: PRDs 00005 (watch-ci) and 00007 (prune-worktrees) also need default-branch resolution, and no cross-skill path exists today — a resolver buried inside one skill would force each later skill to duplicate it.
@@ -100,7 +106,7 @@ No dependencies - built first. Verification reuses the 00001 test harness (lande
 
 **Tasks**:
 - [ ] Write failing tests first for the resolver: main-default, master-default, no-remote (TDD) (no deps) - Acceptance: tests fail before the function exists.
-- [ ] Write `lib/resolve-base.sh` with the four-tier fallback (no deps) - Acceptance: returns `main` on a main-default fixture, `master` on a master-default fixture, `master` when no remote and neither ref exists.
+- [ ] Write `lib/resolve-base.sh` with the five-tier fallback (no deps) - Acceptance: returns `main` on a main-default fixture, `master` on a master-default fixture, `main` on a no-remote fixture whose only branch is `main`, `master` when no remote and neither ref exists.
 
 **Exit Criteria**: Resolver passes its tests on main-default, master-default, and no-remote fixtures.
 
@@ -110,7 +116,7 @@ No dependencies - built first. Verification reuses the 00001 test harness (lande
 **Tasks**:
 - [ ] branch-diff.sh sources the resolver, sets `$BASE` from it, keeps the local fallback; update branch-diff tests (depends on: Phase 0) - Acceptance: produces a diff on a main-default feature branch; master-default output unchanged; `tests/README.md` branch table updated.
 - [ ] github-state.sh uses the resolver for `rev-list`, `gh run list --branch`, and the current-branch guard; update github-state tests (depends on: Phase 0) - Acceptance: unreleased count and default-branch failures query the detected default; `tests/README.md` branch table updated.
-- [ ] Absorb the merge-base guard (assessment G6): `branch-diff.sh:36` `FORK_POINT=$(git merge-base "$BASE" HEAD)` dies under `set -e` with no output on shallow clones or unrelated histories — append `|| { echo "ERROR: no merge base with $BASE" >&2; exit 1; }`; add a bats case (depends on: Phase 0) - Acceptance: an unrelated-history fixture exits 1 with the ERROR line on stderr instead of a silent death.
+- [ ] Absorb the merge-base guard (assessment G6): `skills/catchup/scripts/branch-diff.sh:36` `FORK_POINT=$(git merge-base "$BASE" HEAD)` dies under `set -e` with no output on shallow clones or unrelated histories — append `|| { echo "ERROR: no merge base with $BASE" >&2; exit 1; }`; add a bats case (depends on: Phase 0) - Acceptance: an unrelated-history fixture exits 1 with the ERROR line on stderr instead of a silent death.
 
 **Exit Criteria**: Both scripts work on a main-default repo; master-default behavior unchanged where it matters.
 

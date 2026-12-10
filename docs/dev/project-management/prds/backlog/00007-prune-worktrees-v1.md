@@ -4,7 +4,7 @@
 
 ### Problem Statement
 
-The user's global CLAUDE.md mandates cleaning up stale worktrees and orphan branches after completing work, but no tooling backs that mandate. Cleanup today is ad-hoc `git worktree list` plus judgment, which risks both failure modes: deleting a tree that still holds unmerged or uncommitted work, and leaving dead trees and branches to pile up. ECC (affaan-m/everything-claude-code, commit `c8caf19`, reviewed 2026-06-09 via /catchup-ecc) shipped a reference design that fixes this with code, not judgment: every worktree gets a lifecycle state derived deterministically from git facts, and a GC planner proposes removal only for provably safe trees. Port that design to git-ferry as a skill plus a bash helper script (repo convention: bash scripts under `skills/<name>/scripts/`, bats tests in `tests/`).
+The user's global CLAUDE.md mandates cleaning up stale worktrees and orphan branches after completing work, but no tooling backs that mandate. Cleanup today is ad-hoc `git worktree list` plus judgment, which risks both failure modes: deleting a tree that still holds unmerged or uncommitted work, and leaving dead trees and branches to pile up. ECC (affaan-m/everything-claude-code, commit c8caf19, reviewed 2026-06-09 via /catchup-ecc) shipped a reference design that fixes this with code, not judgment: every worktree gets a lifecycle state derived deterministically from git facts, and a GC planner proposes removal only for provably safe trees. Port that design to git-ferry as a skill plus a bash helper script (repo convention: bash scripts under `skills/<name>/scripts/`, bats tests in `tests/`).
 
 ### Target Users
 
@@ -58,16 +58,15 @@ Solo developer running multi-worktree workflows (autopilot, parallel agents) who
 ### Repository Structure
 
 ```
-claude-git-ferry/
-├── skills/
-│   └── prune-worktrees/
-│       ├── SKILL.md                          # Maps to: Skill-driven cleanup flow (NEW)
-│       └── scripts/
-│           └── list-worktree-states.sh       # Maps to: classification + GC planning (NEW)
-├── tests/
-│   ├── list-worktree-states.bats             # Maps to: classification + GC planning (NEW)
-│   └── fixtures/                             # worktree fixture builders (EXTEND)
-└── CHANGELOG.md                              # Maps to: release notes (EDIT)
+skills/
+└── prune-worktrees/
+    ├── SKILL.md                          # Maps to: Skill-driven cleanup flow (NEW)
+    └── scripts/
+        └── list-worktree-states.sh       # Maps to: classification + GC planning (NEW)
+tests/
+├── list-worktree-states.bats             # Maps to: classification + GC planning (NEW)
+└── fixtures/                             # worktree fixture builders (EXTEND)
+CHANGELOG.md                              # Maps to: release notes (EDIT)
 ```
 
 ### Module: skills/prune-worktrees/scripts/list-worktree-states.sh
@@ -75,6 +74,7 @@ claude-git-ferry/
 - **Maps to capability**: Worktree state classification; Safe GC planning
 - **Responsibility**: All git-fact gathering and state/gc_safe derivation; the single source of truth the skill consumes. Read-only - it never mutates the repo.
 - **Exports**: CLI: `list-worktree-states.sh [--base <branch>] [--orphans]`; TSV on stdout; non-zero exit with a message on stderr when not in a git repo.
+- New symbols: `list-worktree-states.sh`, `GIT_FERRY_WORKTREE_STALE_DAYS`, `gc_safe`, `idle`
 
 ### Module: skills/prune-worktrees/SKILL.md
 
@@ -94,7 +94,7 @@ claude-git-ferry/
 
 No dependencies within this PRD - built first.
 
-> **Sequencing note (2026-07-09)**: the `--base` default must consume PRD 00002's shared default-branch resolver (`lib/resolve-base.sh` at the plugin root, referenced via `${CLAUDE_PLUGIN_ROOT}`), not a hardcoded `master`. Schedule this PRD after 00002 lands; if 00002 has not landed, this PRD is blocked — do not inline a second resolver.
+> **Sequencing note (2026-07-09)**: the `--base` default must consume PRD 00002's shared default-branch resolver (`lib/resolve-base.sh` at the plugin root, sourced from `"$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/lib/resolve-base.sh"`; scripts never use `${CLAUDE_PLUGIN_ROOT}`), not a hardcoded `master`. Schedule this PRD after 00002 lands; if 00002 has not landed, this PRD is blocked — do not inline a second resolver.
 
 - **list-worktree-states.sh (classification)**: provides the facts everything else consumes.
 

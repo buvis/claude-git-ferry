@@ -45,8 +45,6 @@ before the first edit, and today it does not.
 - The section is still always written, and still degrades to a one-line gap note when
   engram is absent, the repo is unregistered, or there is no topic. No regression to the
   never-silently-absent rule.
-- Measured on `doogat/ddb` at its 2026-08-06 state: the section carries at least one hit
-  outside `dev/local/prds/wip/`, or an explicit "no external prior art" line.
 
 ## Functional Decomposition
 
@@ -102,15 +100,14 @@ before the first edit, and today it does not.
 ### Repository Structure
 
 ```
-claude-git-ferry/
-├── skills/catchup/
-│   ├── SKILL.md                              # EDIT: call the script, drop the inline recipe
-│   └── scripts/
-│       └── related-context.sh                # NEW: topic, query, filter, widen, render
-├── tests/
-│   ├── related-context.bats                  # NEW
-│   └── fixtures/                             # EXTEND: repo with a wip PRD; fake engram on PATH
-└── CHANGELOG.md                              # EDIT: Fixed entry
+skills/catchup/
+├── SKILL.md                              # EDIT: call the script, drop the inline recipe
+└── scripts/
+    └── related-context.sh                # NEW: topic, query, filter, widen, render
+tests/
+├── related-context.bats                  # NEW
+└── fixtures/                             # EXTEND: repo with a wip PRD; fake engram on PATH
+CHANGELOG.md                              # EDIT: Fixed entry
 ```
 
 ### Module: skills/catchup/scripts/related-context.sh
@@ -189,11 +186,10 @@ claude-git-ferry/
 - [ ] Rewrite SKILL.md's Related context step to call the script (depends on: Phase 1) -
       Acceptance: the inline command recipe is gone; the never-silently-absent rule and
       the capsule template section survive; create-skill validator passes.
-- [ ] CHANGELOG `### Fixed` entry prefixed `**catchup**:` and release (depends on:
-      previous) - Acceptance: entry states the circularity and what changed; `dev/bin/release`.
+- [ ] CHANGELOG `### Fixed` entry prefixed `**catchup**:` (depends on:
+      previous) - Acceptance: entry states the circularity and what changed.
 
-**Exit Criteria**: A real catchup run in a repo with a wip PRD produces a section whose
-hits are not all the topic source.
+**Exit Criteria**: `bats tests/` green; CHANGELOG entry present.
 
 ## Test Strategy
 

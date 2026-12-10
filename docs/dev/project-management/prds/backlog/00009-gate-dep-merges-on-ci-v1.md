@@ -22,7 +22,7 @@ The maintainer batch-merging minor/patch dependency PRs across many personal rep
 - **Description**: Classify a PR's checks before merging.
 - **Inputs**: repo, PR number; gh.
 - **Outputs**: Verdict: green, red, pending, no-checks, or conflicting.
-- **Behavior**: `gh pr view --repo {repo} {number} --json statusCheckRollup,mergeable`. green = every rollup entry SUCCESS/SKIPPED/NEUTRAL; red = any FAILURE/ERROR/CANCELLED/TIMED_OUT; pending = any entry still running or queued; no-checks = empty rollup; `mergeable: CONFLICTING` -> conflicting. An unknown conclusion value is treated as not-green (skip, quoting the raw value) — fail safe, never guess.
+- **Behavior**: `gh pr view --repo {repo} {number} --json statusCheckRollup,mergeable`. green = every rollup entry SUCCESS/SKIPPED/NEUTRAL; red = any FAILURE/ERROR/CANCELLED/TIMED_OUT; pending = any entry still running or queued; no-checks = empty rollup; `mergeable: CONFLICTING` -> conflicting. An unknown conclusion value is treated as not-green (skip, quoting the raw value) — fail safe, never guess. Values the verdict table must cover: check-run conclusions SUCCESS, SKIPPED, NEUTRAL, FAILURE, CANCELLED, TIMED_OUT, ACTION_REQUIRED, STALE, STARTUP_FAILURE; check-run statuses QUEUED, IN_PROGRESS, PENDING, WAITING, REQUESTED; commit-status states SUCCESS, FAILURE, ERROR, PENDING, EXPECTED.
 
 #### Feature: Gate on both merge paths
 - **Description**: Individual and batch merges pass through the verdict.
@@ -71,9 +71,9 @@ No dependencies. Same-file note: PRD 00008 rewrites steps 1-3 of this SKILL.md; 
 **Goal**: An unambiguous verdict mapping.
 
 **Tasks**:
-- [ ] Write the verdict table (rollup conclusion/status values -> green/red/pending/no-checks/conflicting; unknown -> not-green) (no deps) - Acceptance: every documented statusCheckRollup conclusion value maps to exactly one verdict; empty rollup maps to proceed; the table is checked against real `gh pr view --json statusCheckRollup,mergeable` output from one green and one red PR.
+- [ ] Write the verdict table (rollup conclusion/status values -> green/red/pending/no-checks/conflicting; unknown -> not-green) (no deps) - Acceptance: every listed value appears in exactly one row of the verdict table in `skills/review-deps-prs/SKILL.md`; empty rollup maps to proceed.
 
-**Exit Criteria**: Verdict table complete and verified against live gh output.
+**Exit Criteria**: Verdict table complete: every listed value maps to exactly one verdict.
 
 ### Phase 1: Core
 **Goal**: The gated merge flow in prose.
@@ -94,7 +94,7 @@ No dependencies. Same-file note: PRD 00008 rewrites steps 1-3 of this SKILL.md; 
 ## Test Strategy
 
 ### Critical Scenarios
-Prose-only change: there is no script surface for bats, so verification is a manual walkthrough against live PRs; the completion note must state that method explicitly (fail loud about the method).
+Prose-only change: there is no script surface for bats, so verification is the Phase 0 value-coverage check and the Phase 1 grep on the SKILL.md text; the completion note must state that method explicitly (fail loud about the method).
 
 - **Happy path**: green PR -> merged exactly as before.
 - **Edge case**: repo with no checks configured -> merged; no false block.

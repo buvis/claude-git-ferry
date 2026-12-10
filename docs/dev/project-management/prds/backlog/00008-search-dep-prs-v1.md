@@ -22,7 +22,7 @@ Replace the per-repo fan-out with a constant number of owner-scoped search queri
 
 #### Feature: Owner-scoped search queries
 - **Description**: Fetch candidate PRs with 1-3 `gh search prs` queries instead of N `gh pr list` calls.
-- **Inputs**: Owner set derived from one `gh repo list --json owner` call; gh. Note (2026-10-25): `gh repo list` without an owner argument returns only the account's own repos, never organization ones, so derive the owner set from `gh api user/repos --paginate` (which the shipped script now uses) or from `gh api user/orgs` plus the user.
+- **Inputs**: Owner set = unique `.owner.login` from `gh api user/repos --paginate`; gh. Note (2026-10-25): `gh repo list` without an owner argument returns only the account's own repos, never organization ones, so the owner set comes from `gh api user/repos --paginate` (which the shipped script now uses).
 - **Outputs**: Combined candidate JSON (number, title, author, labels, createdAt, url, repository).
 - **Behavior**: One query per detection axis — `--author app/renovate`, `--author app/dependabot`, and a title-keyword query covering the manual patterns (`chore(deps)`, `fix(deps)`, `bump`, `update`, `[security]` as `in:title` terms) — each `--state open`, scoped to the user's owners so results never include foreign repos, with an explicit `--limit` (gh's default of 30 truncates silently). If the owner list overflows GitHub's search-qualifier length limit, chunk owners across repeated queries.
 
@@ -72,8 +72,10 @@ skills/review-deps-prs/
     └── list-dep-prs.sh     # Maps to: Search-based discovery, Loud gaps
 tests/
 ├── list-dep-prs.bats       # Maps to: reworked coverage
+├── README.md               # coverage table re-enumerated
 ├── helpers/stubs/gh        # Maps to: gh stub search support (EXTEND)
 └── fixtures/               # search-result fixtures (EXTEND)
+CHANGELOG.md                # Fixed entry
 ```
 
 ### Module: skills/review-deps-prs/scripts/list-dep-prs.sh
@@ -110,8 +112,8 @@ No hard dependencies. Soft sequencing: this PRD reuses the exact marker/gap-summ
 **Goal**: Failing tests that pin the new contract.
 
 **Tasks**:
-- [ ] Extend the gh stub and fixtures: `gh search prs` replays fixture JSON per query axis (renovate author, dependabot author, title keywords); an env knob fails one chosen query; `gh repo list --json owner` returns an owner fixture (no deps) - Acceptance: stub answers all three query shapes deterministically; the knob makes exactly one query exit non-zero; unsupported invocations still fail loud.
-- [ ] Write failing tests: happy path (renovate PR listed once under its repo header), dedupe (PR matching author and title queries appears once), injected query failure yields the `(unavailable: …)` marker plus non-zero gap count while other results still print, clean run ends with a zero-gap trailer, owner-scoping failure exits 1 with the existing "No repos found or gh not authenticated" message (no deps) - Acceptance: red before the rewrite; the 3 existing characterization tests are updated or replaced, not silently deleted.
+- [ ] Extend the gh stub and fixtures: `gh search prs` replays fixture JSON per query axis (renovate author, dependabot author, title keywords); an env knob fails one chosen query; `gh api user/repos --paginate` returns an owner fixture (owner set = unique `.owner.login`) (no deps) - Acceptance: stub answers all three query shapes deterministically; the knob makes exactly one query exit non-zero; unsupported invocations still fail loud.
+- [ ] Write failing tests: happy path (renovate PR listed once under its repo header), dedupe (PR matching author and title queries appears once), injected query failure yields the `(unavailable: …)` marker plus non-zero gap count while other results still print, clean run ends with a zero-gap trailer, failed owner enumeration exits 1 with the existing stderr message `gh api user/repos failed; run 'gh auth status'`, empty owner list exits 1 with the existing "No repos found or gh not authenticated" message (no deps) - Acceptance: red before the rewrite; the existing `tests/list-dep-prs.bats` cases are updated or replaced, not silently deleted.
 
 **Exit Criteria**: New suite fails for the right reasons; `tests/README.md` plan updated.
 
@@ -139,7 +141,8 @@ No hard dependencies. Soft sequencing: this PRD reuses the exact marker/gap-summ
 - **Edge case**: PR matching both the dependabot author query and the title query -> appears exactly once (dedupe).
 - **Edge case**: a query returns exactly `--limit` rows -> truncation marker fires.
 - **Error case**: title query fails (injected) -> `(unavailable: …)` marker, gap count 1, author-query results still listed.
-- **Error case**: `gh repo list` empty or unauthenticated -> exit 1 with the existing "No repos found or gh not authenticated" message.
+- **Error case**: `gh api user/repos --paginate` fails (enumeration fails) -> exit 1 with the existing stderr message `gh api user/repos failed; run 'gh auth status'`.
+- **Error case**: `gh api user/repos --paginate` returns an empty list -> exit 1 with the existing "No repos found or gh not authenticated" message.
 
 ## Risks
 
