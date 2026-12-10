@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **watch-ci**: the notify step runs `~/.claude/hooks/notify.py --send` when that hook exists, so the notification is signed and goes to the desktop or the phone by presence. The `NTFY_URL` and `NTFY_TOPIC` curl stays as the fallback.
+
 ## [0.5.1] - 2026-10-25
 
 ### Fixed

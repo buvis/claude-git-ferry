@@ -69,13 +69,23 @@ Timeout after 15 minutes. If still running, report status and stop polling.
 
 ### 4. Notify (if configured)
 
-If `NTFY_URL` and `NTFY_TOPIC` are set in environment, send notification:
+Send one notification, by the first rule that applies. If neither applies, skip this step.
 
-```bash
-curl -sS --fail-with-body --netrc-optional -d "CI {conclusion} for {branch}" ${NTFY_URL}/${NTFY_TOPIC}
-```
+1. `~/.claude/hooks/notify.py` exists. It picks the desktop or the phone by presence and holds its own credentials:
 
-A protected server needs a `~/.netrc` entry for its host (`machine <host> login <user> password <password-or-token>`). If curl exits non-zero, report the HTTP error instead of claiming the notification was sent.
+   ```bash
+   python3 ~/.claude/hooks/notify.py --send "CI {conclusion}" "{repo} {branch}"
+   ```
+
+2. `NTFY_URL` and `NTFY_TOPIC` are set in environment:
+
+   ```bash
+   curl -sS --fail-with-body --netrc-optional -d "CI {conclusion} for {branch}" ${NTFY_URL}/${NTFY_TOPIC}
+   ```
+
+   A protected server needs a `~/.netrc` entry for its host (`machine <host> login <user> password <password-or-token>`).
+
+If the command exits non-zero, report the error instead of claiming the notification was sent.
 
 ## Error Handling
 
