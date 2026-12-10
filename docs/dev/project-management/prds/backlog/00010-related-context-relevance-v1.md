@@ -193,7 +193,7 @@ CHANGELOG.md                              # EDIT: Fixed entry
 
 ### Integration Layer (Phase 2)
 
-- **SKILL.md rewrite + CHANGELOG + release**: Depends on [Phase 1].
+- **SKILL.md rewrite + CHANGELOG**: Depends on [Phase 1].
 
 ## Implementation Phases
 
