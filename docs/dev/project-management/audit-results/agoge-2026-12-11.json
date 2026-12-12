@@ -1,0 +1,55 @@
+{
+  "fixture": "claude-git-ferry",
+  "authorization": {"route": "none"},
+  "target_integrity": {
+    "status": "changed",
+    "violations": [
+      {
+        "phase": "lanes",
+        "kind": "ref",
+        "ref": "refs/heads/master",
+        "before": "3d558646c0516c68ddb8f99b38d49282efd7626c",
+        "after": "35c4f52ea17beff0ddf44f5dc0deab8cbdd4bc04",
+        "commit": {
+          "author": "Agent ran by Tomáš Bouška <tomas@buvis.net>",
+          "committer": "Agent ran by Tomáš Bouška <tomas@buvis.net>",
+          "date": "2026-12-10T23:25:42+01:00",
+          "subject": "docs(prd): drop stale release label from 00010 dependency graph"
+        },
+        "reflog": "Agent ran by Tomáš Bouška <tomas@buvis.net> | commit: docs(prd): drop stale release label from 00010 dependency graph",
+        "restore": "git -C /Users/bob/git/src/github.com/buvis/claude-git-ferry update-ref refs/heads/master 3d558646c0516c68ddb8f99b38d49282efd7626c 35c4f52ea17beff0ddf44f5dc0deab8cbdd4bc04"
+      },
+      {"phase": "lanes", "kind": "index"}
+    ],
+    "touched": []
+  },
+  "findings": [
+    {"domain": "journey", "severity": "MEDIUM", "paths": ["skills/catchup-upstream/SKILL.md"], "status": "verified", "title": "\"sync upstream\" applies an upstream commit and pushes to origin without showing the review table or waiting for approval", "lanes": ["walter"]},
+    {"domain": "journey", "severity": "MEDIUM", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "verified", "title": "On a detached HEAD, catchup shows a blank current branch and a nameless failures block that lists runs from every branch", "lanes": ["walter", "wendy"]},
+    {"domain": "integration", "severity": "MEDIUM", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "verified", "title": "A CI workflow name with spaces garbles catchup's failed-run list, putting words into the date and commit fields", "lanes": ["heidi", "walter"]},
+    {"domain": "integration", "severity": "MEDIUM", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "verified", "title": "The CI error excerpt for a multi-job failure shows post-job cleanup and drops the actual errors", "lanes": ["heidi"]},
+    {"domain": "integration", "severity": "MEDIUM", "paths": ["tests/helpers/stubs/gh", "tests/github-state.bats", "tests/list-dep-prs.bats"], "status": "verified", "title": "The test suite passes even when the gh queries are wrong, because the gh stub ignores state, label, repo, branch and status flags", "lanes": ["heidi"]},
+    {"domain": "integration", "severity": "MEDIUM", "paths": ["skills/catchup/scripts/load-memories.sh", "skills/catchup/scripts/list-task-sessions.sh"], "status": "verified", "title": "Project memories are silently not loaded when the project path contains an underscore", "lanes": ["heidi"]},
+    {"domain": "performance", "severity": "MEDIUM", "paths": ["skills/catchup/scripts/branch-diff.sh", "skills/catchup/SKILL.md"], "status": "verified", "title": "On a large feature branch catchup loads the full diff twice plus every changed file, and the stat-only fallback never takes effect", "lanes": ["peggy"]},
+    {"domain": "release", "severity": "MEDIUM", "paths": ["dev/bin/release-checks", "README.md"], "status": "verified", "title": "A release that deletes a whole skill passes the every-skill-ships-SKILL.md gate and ships one skill short", "lanes": ["wendy"]},
+    {"domain": "journey", "severity": "LOW", "paths": ["skills/catchup/scripts/github-state.sh", "tests/github-state.bats"], "status": "verified", "title": "Catchup lists a phantom active branch called origin in every cloned repo", "lanes": ["walter", "heidi", "peggy"]},
+    {"domain": "journey", "severity": "LOW", "paths": ["skills/catchup/scripts/github-state.sh", "tests/fixtures/prs.json"], "status": "verified", "title": "Catchup prints a blank review status and blank run conclusion instead of the fallback word", "lanes": ["walter", "heidi"]},
+    {"domain": "journey", "severity": "LOW", "paths": ["skills/watch-ci/SKILL.md"], "status": "verified", "title": "watch-ci step 1 fails with a confusing gh usage error on a detached HEAD", "lanes": ["walter"]},
+    {"domain": "integration", "severity": "LOW", "paths": ["docs/dev/project-management/prds/backlog/00003-failloud-github-state-v1.md"], "status": "verified", "title": "PRD 00003 says gh reads a comma-joined label list as one label, but gh ANDs the labels", "lanes": ["heidi"]},
+    {"domain": "integration", "severity": "LOW", "paths": ["skills/review-deps-prs/scripts/list-dep-prs.sh"], "status": "verified", "title": "Dependency triage lists open PRs from archived repos that cannot be merged", "lanes": ["heidi"]},
+    {"domain": "integration", "severity": "LOW", "paths": ["skills/catchup/scripts/branch-diff.sh"], "status": "verified", "title": "catchup diffs against a stale base without a warning when the fetch fails", "lanes": ["heidi"]},
+    {"domain": "integration", "severity": "LOW", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "verified", "title": "A network outage is reported as gh not authenticated, sending the user to log in again", "lanes": ["heidi"]},
+    {"domain": "integration", "severity": "LOW", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "verified", "title": "With GH_REPO set, the catchup header names one repo while every section comes from another", "lanes": ["heidi"]},
+    {"domain": "integration", "severity": "LOW", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "verified", "title": "A branch exactly 14 days old shows on macOS and is hidden on Linux in the active-branch list", "lanes": ["heidi"]},
+    {"domain": "release", "severity": "LOW", "paths": ["skills/review-deps-prs/SKILL.md", "tests/fixtures/prs.json"], "status": "verified", "title": "review-deps-prs tells the model the wrong bot login forms and leaves out app/dependabot", "lanes": ["heidi", "wendy"]},
+    {"domain": "performance", "severity": "LOW", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "mocked", "title": "Catchup makes one serial gh pr view call per open PR, adding about 0.2 seconds each", "lanes": ["peggy"]},
+    {"domain": "performance", "severity": "LOW", "paths": ["skills/review-deps-prs/scripts/list-dep-prs.sh"], "status": "verified", "title": "Dependency-PR discovery takes about 18.5 seconds because it makes one serial gh call per reachable repo", "lanes": ["peggy"]},
+    {"domain": "performance", "severity": "LOW", "paths": ["skills/catchup/scripts/list-task-sessions.sh", "skills/catchup/SKILL.md"], "status": "mocked", "title": "Task-session listing starts five processes per session and takes about 53 seconds at 5000 sessions, though only the first is read", "lanes": ["peggy"]},
+    {"domain": "performance", "severity": "LOW", "paths": ["skills/catchup/scripts/github-state.sh"], "status": "verified", "title": "The active-branch loop starts up to 80 date processes and recomputes the same cutoff for every branch", "lanes": ["peggy"]},
+    {"domain": "release", "severity": "LOW", "paths": ["tests/README.md", "skills/review-deps-prs/scripts/list-dep-prs.sh"], "status": "unverified", "downgraded": "claimed verified; the contradiction was found by reading two docs against each other, and the one probe ran against a mock", "title": "tests/README says one branch is uncovered but its own tables list three, and a fourth path has no row", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "LOW", "paths": ["CHANGELOG.md", "skills/catchup-upstream/SKILL.md"], "status": "verified", "title": "The 0.5.0 changelog says catchup-upstream moved to docs/dev/project-management, but that release did not change it", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "LOW", "paths": ["skills/watch-ci/SKILL.md", "CHANGELOG.md"], "status": "mocked", "title": "Another user's existing notify.py hook takes over watch-ci notifications and the ntfy fallback never runs", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "LOW", "paths": ["CHANGELOG.md"], "status": "unverified", "title": "The 0.5.2 changelog calls the notification signed, but the hook shows no signing", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "LOW", "paths": ["skills/catchup/scripts/list-task-sessions.sh", "CHANGELOG.md"], "status": "mocked", "title": "v0.2.1 removed the --limit and --all flags of list-task-sessions.sh with no changelog entry", "lanes": ["wendy"]}
+  ]
+}
