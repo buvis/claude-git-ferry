@@ -106,6 +106,34 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   [[ "$output" == *"(none)"* ]]
 }
 
+@test "github-state: main-default repo reports unreleased count against main" {
+  git -C "$TEST_TEMP_DIR" update-ref refs/remotes/origin/main "$(git -C "$TEST_TEMP_DIR" rev-parse HEAD)"
+
+  GH_STUB_DEFAULT_BRANCH=main PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Unreleased commits on main since v0.2.1:"* ]]
+}
+
+@test "github-state: main-default repo renders main failures header" {
+  GH_STUB_DEFAULT_BRANCH=main PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--- main failures ---"* ]]
+}
+
+@test "github-state: current-branch guard compares against detected default, not literal master" {
+  # setup() already leaves the current branch literally named "master"; with
+  # the detected default forced to "main", the guard must still treat
+  # "master" as a non-default branch and run the per-branch failures block
+  # for it (a distinct section from the top default-branch failures block,
+  # which itself now reads "--- main failures ---" per the prior test),
+  # proving the guard no longer hardcodes master.
+  GH_STUB_DEFAULT_BRANCH=main PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--- main failures ---"* ]]
+  count=$(grep -c -- "--- master failures ---" <<< "$output")
+  [ "$count" -eq 1 ]
+}
+
 @test "github-state: non-master branch failure block renders run list and error-log header" {
   # Check out a non-master branch so CURRENT_BRANCH != master, triggering L124-145.
   git -C "$TEST_TEMP_DIR" checkout -q -b feature/add-tests
