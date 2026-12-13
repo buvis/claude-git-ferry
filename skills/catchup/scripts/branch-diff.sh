@@ -4,6 +4,9 @@
 
 set -e
 
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../lib" && pwd)/resolve-base.sh"
+
 # Get current branch
 CURRENT=$(git branch --show-current)
 
@@ -12,28 +15,33 @@ if [ -z "$CURRENT" ]; then
     exit 0
 fi
 
+BASE_BRANCH=$(resolve_base_branch)
+
+if git rev-parse --verify -q "origin/$BASE_BRANCH" >/dev/null; then
+    BASE="origin/$BASE_BRANCH"
+elif git rev-parse --verify -q "$BASE_BRANCH" >/dev/null; then
+    BASE="$BASE_BRANCH"
+else
+    echo "ERROR: Cannot find $BASE_BRANCH branch"
+    exit 1
+fi
+
 # Check if on base branch
-if [ "$CURRENT" = "master" ]; then
+if [ "$CURRENT" = "$BASE_BRANCH" ]; then
     echo "SKIP: On base branch ($CURRENT), no branch diff needed"
     exit 0
 fi
 
-# Detect base branch
-if git rev-parse --verify origin/master >/dev/null 2>&1; then
-    BASE="origin/master"
-elif git rev-parse --verify master >/dev/null 2>&1; then
-    BASE="master"
-else
-    echo "ERROR: Cannot find master branch"
-    exit 1
+# Fetch latest (remote base only — a local base has no remote to fetch from)
+if [ "$BASE" = "origin/$BASE_BRANCH" ]; then
+    echo "Fetching latest from ${BASE}..."
+    if ! git fetch origin "$BASE_BRANCH" 2>/dev/null; then
+        echo "WARN: fetch failed, base $BASE may be stale"
+    fi
 fi
 
-# Fetch latest
-echo "Fetching latest from ${BASE}..."
-git fetch origin "${BASE#origin/}" 2>/dev/null || true
-
 # Find fork point
-FORK_POINT=$(git merge-base "$BASE" HEAD)
+FORK_POINT=$(git merge-base "$BASE" HEAD) || { echo "ERROR: no merge base with $BASE" >&2; exit 1; }
 
 echo ""
 echo "=== Branch Info ==="

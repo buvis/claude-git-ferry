@@ -80,11 +80,20 @@ SCRIPT="$BATS_TEST_DIRNAME/../skills/catchup/scripts/branch-diff.sh"
 }
 
 @test "branch-diff: dead origin remote prints WARN but still completes" {
+  # Set up a real remote, fetch once (so an origin/master tracking ref
+  # exists locally), then remove the remote repo so the base is "stale but
+  # cached" — the exact state the WARN is meant to surface.
+  remote="$TEST_TEMP_DIR/remote"
+  git clone -q --bare . "$remote"
+  git remote add origin "$remote"
+  git fetch -q origin
+
   git checkout -q -b feature
   echo "change" > file.txt
   git add file.txt
   git commit -q -m "feature change"
-  git remote add origin "$TEST_TEMP_DIR/does-not-exist"
+
+  rm -rf "$remote"
 
   run bash "$SCRIPT"
   [ "$status" -eq 0 ]
