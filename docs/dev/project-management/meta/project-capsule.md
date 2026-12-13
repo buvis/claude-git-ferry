@@ -1,6 +1,6 @@
 # Project Capsule: git-ferry
 
-Generated: 2026-06-09
+Generated: 2026-12-13
 
 ## Key Invariants
 
@@ -24,24 +24,56 @@ Generated: 2026-06-09
 
 ## Active Work
 
-Autopilot batch 202606091450:
-- [x] 00001-script-tests-and-ci — DONE on master (33 tests, CI green, badge, coverage docs); moved to done/ 2026-06-09.
-- [ ] 00002-dynamic-default-branch — fix hardcoded `master` in runtime scripts (backlog; run before 00003)
-- [ ] 00003-failloud-github-state (backlog; shares files with 00002, run after)
+Autopilot batch 202512131200 (fresh, just minted). On master, PRD
+`00002-dynamic-default-branch-v1.md` selected and moved to `wip/`; this is
+the only in-flight PRD. v0.5.2 already released since the capsule was last
+generated; 00001 (test/CI harness) long done.
 
-New PRDs 00004-00006 created 2026-06-09 (release-pipeline hardening, watch-ci poll script, plugin consistency lint).
+Scope reminder from the PRD: `dev/bin/release`'s `git push origin master` and
+the illustrative `master` mentions in `resolve-git-conflicts/SKILL.md` are
+explicitly out of scope — only the catchup runtime path
+(`branch-diff.sh`, `github-state.sh`, `catchup/SKILL.md`) is in scope. PRD
+00003 (failloud-github-state) shares files with 00002 and must run after it.
+
+Prior-art note for design: `buvis/agent-skills/skills/brush/scripts/collect_facts.py:83-92`
+already has a `detect_default_branch` function (found via `engram query`,
+portfolio scope) — worth checking its fallback order before writing
+`lib/resolve-base.sh` from scratch.
+
+## Related context
+
+Topic queried: "dynamic default branch detection" (repo + portfolio scope).
+
+- `buvis/agent-skills/skills/brush/scripts/collect_facts.py:83-92` — score
+  0.0161 (portfolio). A `detect_default_branch` function already exists in
+  another buvis skill; check its fallback chain before implementing
+  `lib/resolve-base.sh` here, in case the same shape can be reused or ported.
+- `docs/dev/project-management/prds/backlog/00010-related-context-relevance-v1.md:105-128`
+  — score 0.0302 (repo). Unrelated to this PRD's content; it only matched on
+  shared engram/query vocabulary ("Parse engram query rows").
+- `[[distributed-plugin-supports-main]]` memory file — score 0.0161. Already
+  summarized under Project Memories below; confirms this PRD's premise.
+
+Portfolio staleness (`engram status --scope portfolio`): memory stale=20
+dead=1, prd stale=80 dead=1057, code stale=238 dead=690 — nonzero, so some
+portfolio hits may be against moved/deleted files; both hits above still
+resolved to real paths when checked.
 
 ## GitHub State
 
-- 0 open issues, 0 open PRs. Only `origin/master` branch active.
-- 2026-06-09: pushed 19 local-only commits (the whole 00001 test/CI batch had never been pushed); first-ever CI run completed green (run 27234584156).
-- No releases published on GitHub (despite v0.2.1 tag). `dev/bin/release` tags and pushes but never runs `gh release create` — PRD 00004.
+- 1 open issue (#3: Renovate onboarding PR #2 still unmerged, blocking all
+  dependency updates — not actionable by this PRD, just a standing nag).
+- 1 open PR (#2, Renovate onboarding, untouched since 2026-10-30).
+- CI and CodeQL green on master as of 2026-12-13; no failed workflow runs.
+- No releases found via `gh release list` (tags exist but `gh release create`
+  still isn't run — PRD 00004, unchanged since last capsule).
 
 ## Project Health
 
-- Working tree clean; `.gitignore` now covers `dev/local/` and `.serena/`.
-- All 33 bats tests green locally (2026-06-09). One known uncovered branch: github-state.sh branch 10 (master-failures non-empty path).
-- No security/dependency advisories surfaced.
+- Working tree clean at catchup time (only this session's own capsule edit
+  and the new `docs/dev/project-management/autopilot/` state pending).
+- CI green on master. No security/dependency advisories surfaced beyond the
+  stalled Renovate onboarding (issue #3).
 
 ## Project Memories
 
