@@ -19,31 +19,65 @@ tests/lib/bats-core/bin/bats tests/
 
 ---
 
+## lib/resolve-base.sh
+
+`resolve_base_branch()` — the shared five-tier default-branch resolver
+(PRD 00002), sourced by `branch-diff.sh` and `github-state.sh`.
+
+Branches (8 total):
+
+| # | Branch | Test | Covered |
+|---|--------|------|---------|
+| 1 | `origin/HEAD` symref set - tier 1 returns its target, strips `origin/` | `resolve-base: tier 1 - origin/HEAD symref set to main` | yes |
+| 2 | `origin/HEAD` unset, `gh` present and returns a `defaultBranchRef` - tier 2 returns it | `resolve-base: tier 2 - gh defaultBranchRef when origin/HEAD unset` | yes |
+| 3 | `origin/HEAD` unset, `gh` present but fails (exits nonzero / prints nothing) - falls through to tier 3 rather than aborting under `set -e` | `resolve-base: tier 2 failure falls through to tier 3, not an abort` | yes |
+| 4 | `gh` absent from PATH - tier 2 skipped entirely, falls through | `resolve-base: tier 3 - origin/main ref exists locally, no gh` | yes |
+| 5 | `origin/main` ref exists locally - tier 3 returns `main` | `resolve-base: tier 3 - origin/main ref exists locally, no gh` | yes |
+| 6 | `origin/main` absent, `origin/master` exists locally - tier 3 fallback returns `master` | `resolve-base: tier 3 fallback - origin/master exists, origin/main does not` | yes |
+| 7 | No remote refs at all, local `main` branch exists - tier 4 returns `main` | `resolve-base: tier 4 - no remote at all, local main branch exists` | yes |
+| 8 | No remote refs, local `main` absent, local `master` exists - tier 4 fallback returns `master` | `resolve-base: tier 4 fallback - no remote, local master branch exists` | yes |
+
+**Coverage: 8/8 = 100%**
+
+Two more tests exercise this file without adding a new branch: tier 5 (nothing
+resolves anywhere - literal `master`) is the fall-through default, not a
+guarded branch, and the precedence test (`origin/HEAD` set to `main` with a
+conflicting local `master` branch also present) proves tier ordering rather
+than a new code path.
+
+---
+
 ## skills/catchup/scripts/branch-diff.sh
 
-Branches (6 total):
+Branches (8 total; `resolve_base_branch()`'s own tiers are covered separately
+above):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
 | 1 | `CURRENT` empty - detached HEAD - exit 0 SKIP | `branch-diff: detached HEAD prints SKIP and exits 0` | yes |
-| 2 | `CURRENT` = "master" - exit 0 SKIP | `branch-diff: on master prints SKIP and exits 0` | yes |
-| 3 | `origin/master` exists - BASE="origin/master" - happy path | `branch-diff: feature branch prints info, stats, log, and diff sections` | yes |
-| 4 | `origin/master` absent, local `master` present - BASE="master" | (none) | no |
-| 5 | Neither `origin/master` nor local `master` - exit 1 ERROR | `branch-diff: missing master base exits 1 with ERROR` | yes |
-| 6 | On feature branch - all output sections rendered | `branch-diff: feature branch prints info, stats, log, and diff sections` | yes |
+| 2 | `CURRENT` = resolved default branch - exit 0 SKIP | `branch-diff: on master prints SKIP and exits 0`, `branch-diff: on main-default repo's main branch prints SKIP` | yes |
+| 3 | `origin/<default>` exists - `BASE="origin/<default>"`, fetch succeeds silently | (none) | no |
+| 4 | `origin/<default>` absent, local `<default>` present - `BASE="<default>"` (bare, no fetch attempted) | `branch-diff: no-remote repo prints no Fetching latest line` | yes |
+| 5 | Neither `origin/<default>` nor local `<default>` exists - exit 1 ERROR | `branch-diff: missing master base exits 1 with ERROR` | yes |
+| 6 | `BASE` is `origin/`-prefixed and the fetch fails - WARN printed, diff still completes | `branch-diff: dead origin remote prints WARN but still completes` | yes |
+| 7 | `git merge-base` finds no common ancestor - exit 1 ERROR (never a silent `set -e` death) | `branch-diff: no merge base between HEAD and base exits 1 with ERROR` | yes |
+| 8 | On feature branch - all output sections rendered | `branch-diff: feature branch prints info, stats, log, and diff sections`, `branch-diff: main-default feature branch produces a diff` | yes |
 
-**Coverage: 5/6 = 83%**
+**Coverage: 7/8 = 88%**
 
-Uncovered branch: the fallback to a local-only `master` ref (branch 4). No test
-creates a repo with a local `master` but no `origin/master`. This is a genuine
-gap; the script will fail loudly via branch 5 rather than silently if neither
-ref is present.
+Uncovered branch: a reachable `origin/<default>` ref whose fetch *succeeds*
+(branch 3). Every test that configures an `origin` remote either leaves it
+unfetched (so the resolved base stays local, branch 4) or fetches once and
+then kills the remote to exercise the WARN path (branch 6); none exercises
+the silent-success fetch. Genuine gap, not unreachable code.
 
 ---
 
 ## skills/catchup/scripts/github-state.sh
 
-Branches (14 total):
+Branches (14 total; `resolve_base_branch()`'s own tiers are covered
+separately above — this script uses `GH_STUB_DEFAULT_BRANCH` to drive it to
+`main` for the main-default cases below):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
@@ -54,19 +88,21 @@ Branches (14 total):
 | 5 | `PR_NUMBERS` empty - prints "(none)" | `github-state: no open PRs prints (none) in the pull requests section` | yes |
 | 6 | Active-branch filter: branch_epoch >= cutoff - branch included | `github-state: active-branch age filter includes recent branch and excludes old branch` | yes |
 | 7 | Active-branch filter: branch_epoch < cutoff - branch excluded | `github-state: active-branch age filter includes recent branch and excludes old branch` | yes |
-| 8 | `LATEST_TAG` non-empty - print unreleased commit count | `github-state: populated repo renders release v0.2.1` | yes |
+| 8 | `LATEST_TAG` non-empty - print unreleased commit count against `$BASE_BRANCH` | `github-state: populated repo renders release v0.2.1`, `github-state: main-default repo reports unreleased count against main` | yes |
 | 9 | `LATEST_TAG` empty - prints "No releases found" | `github-state: no releases prints 'No releases found'` | yes |
-| 10 | `MASTER_FAIL_IDS` non-empty - print run list + fetch error log | (none) | no |
-| 11 | `MASTER_FAIL_IDS` empty - prints "(none)" for master | `github-state: populated repo renders all sections` | yes |
-| 12 | `CURRENT_BRANCH` != "master" and != "detached" - enter non-master block | `github-state: non-master branch failure block renders run list and error-log header` | yes |
+| 10 | `MASTER_FAIL_IDS` non-empty - print run list + fetch error log, against `$BASE_BRANCH` | (none) | no |
+| 11 | `MASTER_FAIL_IDS` empty - prints "(none)" for the default branch | `github-state: populated repo renders all sections`, `github-state: main-default repo renders main failures header` | yes |
+| 12 | `CURRENT_BRANCH` != `$BASE_BRANCH` and != "detached" - enter per-current-branch block | `github-state: non-master branch failure block renders run list and error-log header`, `github-state: current-branch guard compares against detected default, not literal master` | yes |
 | 13 | `BRANCH_FAIL_IDS` non-empty - print run list + fetch error log | `github-state: non-master branch failure block renders run list and error-log header` | yes |
 | 14 | `BRANCH_FAIL_IDS` empty - prints "(none)" for branch | `github-state: non-master branch with no failures prints (none) for branch` | yes |
 
 **Coverage: 13/14 = 93%**
 
-Uncovered branch: branch 10 - `MASTER_FAIL_IDS` non-empty (master CI failures
-exist, triggering the run-list print and error-log fetch). The gh stub is never
-configured to return master failure runs. This is a genuine gap.
+Uncovered branch: branch 10 - the default-branch `*_FAIL_IDS` non-empty case
+(default-branch CI failures exist, triggering the run-list print and
+error-log fetch). The gh stub is never configured to return default-branch
+failure runs. This is a genuine gap, carried over unchanged from before PRD
+00002 — only the branch's target (literal `master` -> `$BASE_BRANCH`) changed.
 
 ---
 
@@ -149,13 +185,15 @@ authors in both login forms with titles that match no pattern.
 
 | Script | Branches | Covered | % | Meets 80% |
 |--------|----------|---------|---|-----------|
-| branch-diff.sh | 6 | 5 | 83% | yes |
+| lib/resolve-base.sh | 8 | 8 | 100% | yes |
+| branch-diff.sh | 8 | 7 | 88% | yes |
 | github-state.sh | 14 | 13 | 93% | yes |
 | load-memories.sh | 5 | 4 | 80% | yes |
 | list-task-sessions.sh | 8 | 8 | 100% | yes |
 | dump-tasks.sh | 6 | 6 | 100% | yes |
 | list-dep-prs.sh | 4 | 4 | 100% | yes |
 
-All six scripts meet the 80% target. One branch remains uncovered: the master
-CI failures non-empty path in github-state.sh (branch 10). It is a genuine gap,
-not unreachable code.
+All seven scripts/files meet the 80% target. Two branches remain uncovered,
+both genuine gaps rather than unreachable code: branch-diff.sh's silent-success
+fetch against a reachable `origin/<default>` ref, and github-state.sh's
+default-branch CI failures non-empty path (branch 10).
