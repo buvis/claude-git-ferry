@@ -1,0 +1,76 @@
+{
+  "fixture": "claude-git-ferry",
+  "authorization": {"route": "profile"},
+  "target_integrity": {
+    "status": "unchanged",
+    "violations": [],
+    "touched": [],
+    "note": "one comparison (lanes); no recon ran in this run"
+  },
+  "findings": [
+    {
+      "domain": "security",
+      "severity": "HIGH",
+      "paths": ["skills/review-deps-prs/scripts/list-dep-prs.sh", "skills/review-deps-prs/SKILL.md"],
+      "status": "mocked",
+      "title": "review-deps-prs lists any author's PR as a dependency PR when its title starts with \"update \", \"bump \" or \"[security]\", and offers it for batch merge",
+      "lanes": ["trudy"]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": ["skills/catchup/scripts/github-state.sh", "skills/catchup/SKILL.md"],
+      "status": "mocked",
+      "title": "catchup feeds raw GitHub text into the agent with no fence and no control-byte stripping",
+      "lanes": ["trudy"]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": ["skills/watch-ci/SKILL.md"],
+      "status": "mocked",
+      "title": "watch-ci notification commands run shell code hidden in a branch name when the model fills in {branch}",
+      "lanes": ["trudy"]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": ["skills/catchup/scripts/github-state.sh"],
+      "status": "mocked",
+      "title": "A release tag name that starts with --output= makes catchup's git rev-list create or truncate a file",
+      "lanes": ["trudy"]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": ["skills/catchup-upstream/SKILL.md"],
+      "status": "verified",
+      "title": "catchup-upstream prints credentials embedded in remote URLs into the agent transcript",
+      "lanes": ["trudy"]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": ["skills/catchup-upstream/SKILL.md"],
+      "status": "mocked",
+      "title": "catchup-upstream runs shell syntax from the owner/repo argument when it is pasted into git remote add",
+      "lanes": ["trudy"]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": ["skills/catchup/scripts/dump-tasks.sh", "skills/catchup/scripts/list-task-sessions.sh"],
+      "status": "mocked",
+      "title": "Task-restore helpers read *.json outside ~/.claude/tasks when given a session id with ..",
+      "lanes": ["trudy"]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": ["skills/sync-plan-issue/SKILL.md"],
+      "status": "unverified",
+      "title": "sync-plan-issue keeps issue bodies in a fixed, shared /tmp/plan-issue-body.md",
+      "lanes": ["trudy"]
+    }
+  ]
+}

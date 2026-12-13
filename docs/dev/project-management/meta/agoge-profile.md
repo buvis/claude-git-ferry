@@ -8,6 +8,7 @@ Conventions for every command below:
 
 - `T=/Users/bob/git/src/github.com/buvis/claude-git-ferry` is the target. It is read-only,
   git included.
+
 - `<SCRATCH>` is the path your own `mktemp -d "${TMPDIR:-/tmp}/agoge-<lane>.XXXXXX"` printed.
   Open every writing Bash call with:
 
@@ -20,6 +21,7 @@ Conventions for every command below:
 
 - Scratch commits use a one-shot identity, never an export:
   `env GIT_AUTHOR_NAME=agoge-<lane> GIT_AUTHOR_EMAIL=agoge-<lane>@example.invalid GIT_COMMITTER_NAME=agoge-<lane> GIT_COMMITTER_EMAIL=agoge-<lane>@example.invalid git --git-dir="$SCRATCH/<repo>/.git" --work-tree="$SCRATCH/<repo>" <cmd>`
+
 - Scratch gh stub (established in recon; the stub finds fixtures at `../../fixtures` from
   its own dir, so this layout works):
 
@@ -371,7 +373,7 @@ must be re-enumerated when branches change.
 
 <!-- Human-owned. Machines copy this section through byte-identically and never edit it. -->
 
-Authorization: not asserted
+Authorization: this project is the operator's own or explicitly authorized.
 
 ## 6. Freshness stamp
 

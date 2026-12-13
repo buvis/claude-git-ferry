@@ -41,7 +41,7 @@ One blocking script call that returns when CI finishes or limits are hit.
 - **Description**: Optional notification on completion, by the first rule that applies. This is the rule order that 0.5.2 shipped in `skills/watch-ci/SKILL.md` step 4; the script keeps it.
 - **Inputs**: The file `$HOME/.claude/hooks/notify.py` (when it exists); `NTFY_URL`, `NTFY_TOPIC` env vars; the conclusion, the repo and the branch (the short commit hash when HEAD is detached).
 - **Outputs**: One notification, or nothing when no rule applies.
-- **Behavior**: Rule 1: when `$HOME/.claude/hooks/notify.py` exists, run `python3 "$HOME/.claude/hooks/notify.py" --send "CI <conclusion>" "<repo> <branch>"`. Rule 2: when `NTFY_URL` and `NTFY_TOPIC` are both set, run `curl -sS --fail-with-body --netrc-optional -d "CI <conclusion> for <branch>" "${NTFY_URL}/${NTFY_TOPIC}"`. If rule 1 exits non-zero and rule 2 applies, fall through to rule 2 (agoge report, finding 25: another user's `notify.py` may expect a different interface, and today its failure stops the ntfy fallback). Report a notification error only when no rule delivered; a notification failure never changes the exit outcome. The tests run with `HOME` set to a temp directory, so the real hook never runs.
+- **Behavior**: Rule 1: when `$HOME/.claude/hooks/notify.py` exists, run `python3 "$HOME/.claude/hooks/notify.py" --send "CI <conclusion>" "<repo> <branch>"`. Rule 2: when `NTFY_URL` and `NTFY_TOPIC` are both set, run `curl -sS --fail-with-body --netrc-optional -d "CI <conclusion> for <branch>" "${NTFY_URL}/${NTFY_TOPIC}"`. If rule 1 exits non-zero and rule 2 applies, fall through to rule 2 (agoge report, finding 25: another user's `notify.py` may expect a different interface, and today its failure stops the ntfy fallback). Report a notification error only when no rule delivered; a notification failure never changes the exit outcome. The tests run with `HOME` set to a temp directory, so the real hook never runs. Amended 2026-12-13 (agoge report `docs/dev/project-management/audit-results/agoge-2026-12-13.md`, finding 3): the repo and the branch reach both commands as quoted shell variables that the script sets itself, and `skills/watch-ci/SKILL.md` keeps no notification command with a `{repo}` or `{branch}` placeholder. In the shipped step the agent pastes the branch into a double-quoted template, and a branch named `feat/$(touch canary)` then runs its code.
 
 #### Feature: Structured outcome
 - **Description**: A machine-readable final line plus matching exit code.
@@ -69,6 +69,8 @@ skills/watch-ci/
     └── watch-run.sh       # Maps to: Deterministic CI watching
 tests/
 └── watch-run.bats         # Maps to: watch-run.sh coverage (existing harness + gh stub)
+.github/workflows/
+└── ci.yml                 # Maps to: Deterministic CI watching (lint step lists the new script, EDIT)
 ```
 
 ### Module: skills/watch-ci/scripts
@@ -103,7 +105,7 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 
 **Tasks**:
 - [ ] Extend the gh stub/fixtures so `gh run list`/`gh run view` replay a scripted sequence (in_progress -> completed) and can simulate rate-limit stderr (no deps) - Acceptance: stub replays a sequence file deterministically.
-- [ ] Write failing `watch-run.bats`: success path, failure path with log collection, no_runs after retry, timeout with tiny `WATCH_CI_TIMEOUT_SECONDS`, ntfy fired only when both env vars set, a detached HEAD resolves the run by commit, a fake `notify.py` in the temp `HOME` is called when it exists, a `notify.py` that exits 1 falls through to ntfy (no deps) - Acceptance: tests fail before the script exists.
+- [ ] Write failing `watch-run.bats`: success path, failure path with log collection, no_runs after retry, timeout with tiny `WATCH_CI_TIMEOUT_SECONDS`, ntfy fired only when both env vars set, a detached HEAD resolves the run by commit, a fake `notify.py` in the temp `HOME` is called when it exists, a `notify.py` that exits 1 falls through to ntfy, on a branch named `feat/$(touch canary)` the fake `notify.py` receives that name as written and no file named canary appears (no deps) - Acceptance: tests fail before the script exists.
 
 **Exit Criteria**: Test list covers every RESULT value; all red.
 
@@ -111,7 +113,7 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 **Goal**: The watcher itself.
 
 **Tasks**:
-- [ ] Implement `watch-run.sh` (resolve, poll, timeout, backoff, failure detail, ntfy, RESULT line) (depends on: Phase 0) - Acceptance: all watch-run tests green; shellcheck clean; coverage table added to `tests/README.md`.
+- [ ] Implement `watch-run.sh` (resolve, poll, timeout, backoff, failure detail, ntfy, RESULT line) (depends on: Phase 0) - Acceptance: all watch-run tests green; shellcheck clean; coverage table added to `tests/README.md`; `skills/watch-ci/scripts/*.sh` is in the first `shellcheck` command of the "Lint shell scripts" step, so `rg -n 'skills/watch-ci/scripts' .github/workflows/ci.yml` returns a hit (added 2026-12-13: without it CI never lints the new script).
 
 **Exit Criteria**: `bats tests/` green including the new suite, fast (no real 30s sleeps in tests).
 
@@ -119,8 +121,8 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 **Goal**: The skill consumes it.
 
 **Tasks**:
-- [ ] Rewrite SKILL.md to call the script and branch on RESULT; keep the debugging offer and error-handling table (depends on: Phase 1) - Acceptance: `rg -n 'sleep|every 30 seconds|poll again' skills/watch-ci/SKILL.md` returns nothing and `rg -n 'scripts/watch-run.sh' skills/watch-ci/SKILL.md` returns one hit.
-- [ ] CHANGELOG `Changed` entry (watch-ci now polls via a script) and two `Fixed` entries prefixed `**watch-ci**:` (works on a detached HEAD; falls back to ntfy when the notify hook fails) (depends on: Phase 1) - Acceptance: the three entries are under Unreleased.
+- [ ] Rewrite SKILL.md to call the script and branch on RESULT; keep the debugging offer and error-handling table (depends on: Phase 1) - Acceptance: `rg -n 'sleep|every 30 seconds|poll again' skills/watch-ci/SKILL.md` returns nothing and `rg -n 'scripts/watch-run.sh' skills/watch-ci/SKILL.md` returns one hit; `rg -n -F '{branch}' skills/watch-ci/SKILL.md` returns nothing.
+- [ ] CHANGELOG `Changed` entry (watch-ci now polls via a script) and three `Fixed` entries prefixed `**watch-ci**:` (works on a detached HEAD; falls back to ntfy when the notify hook fails; a branch name with shell syntax reaches the notification as text and runs nothing) (depends on: Phase 1) - Acceptance: the four entries are under Unreleased.
 
 **Exit Criteria**: `tests/lib/bats-core/bin/bats tests/watch-run.bats` green.
 
@@ -133,6 +135,7 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 - **Edge case**: timeout reached while in_progress -> `RESULT: timeout`, last-seen status reported.
 - **Edge case**: detached HEAD -> the run is found by commit; the notification names the short commit hash.
 - **Error case**: `notify.py` exists and exits 1, ntfy vars set -> the curl runs; no notification error is reported.
+- **Edge case**: the current branch is named `feat/$(touch canary)` -> the notification holds the name as written; no file named canary appears.
 - **Error case**: gh unauthenticated -> non-zero exit, documented message, no RESULT line.
 
 ## Risks

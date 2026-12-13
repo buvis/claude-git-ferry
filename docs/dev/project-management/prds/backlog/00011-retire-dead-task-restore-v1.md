@@ -34,7 +34,11 @@ project dirs hold a `sessions-index.json`, all last written 2026-04-17, and the 
 Deleting `list-task-sessions.sh` also closes two findings of that report, with no extra
 task: finding 21 (the script starts 5 processes per session, 52 s at 5000 sessions) and
 finding 27 (v0.2.1 removed its `--limit` and `--all` flags with no CHANGELOG entry; the
-`### Removed` entry below records the script's end instead).
+`### Removed` entry below records the script's end instead). Deleting both task readers
+also closes finding 7 of the security lane's report
+(`docs/dev/project-management/audit-results/agoge-2026-12-13.md`): `dump-tasks.sh` follows
+`..` in a session id and prints `*.json` files outside the tasks directory. If this PRD is
+dropped, that finding needs its own fix (reject ids that do not match `^[A-Za-z0-9-]+$`).
 
 ### Target Users
 
