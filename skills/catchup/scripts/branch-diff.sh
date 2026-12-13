@@ -17,9 +17,9 @@ fi
 
 BASE_BRANCH=$(resolve_base_branch)
 
-if git rev-parse --verify -q "origin/$BASE_BRANCH" >/dev/null; then
+if git rev-parse --verify -q "refs/remotes/origin/$BASE_BRANCH" >/dev/null; then
     BASE="origin/$BASE_BRANCH"
-elif git rev-parse --verify -q "$BASE_BRANCH" >/dev/null; then
+elif git rev-parse --verify -q "refs/heads/$BASE_BRANCH" >/dev/null; then
     BASE="$BASE_BRANCH"
 else
     echo "ERROR: Cannot find $BASE_BRANCH branch"

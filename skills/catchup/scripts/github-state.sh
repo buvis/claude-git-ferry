@@ -103,17 +103,17 @@ echo "=== Failed Workflow Runs ==="
 
 # Get recent failure run IDs on the default branch
 echo "--- $BASE_BRANCH failures ---"
-MASTER_FAIL_IDS=$(gh run list --branch "$BASE_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
+DEFAULT_FAIL_IDS=$(gh run list --branch "$BASE_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
     -q '.[] | "\(.databaseId) \(.workflowName) \(.createdAt[:10]) \(.headSha[:8])"' 2>/dev/null || echo "")
 
-if [ -n "$MASTER_FAIL_IDS" ]; then
-    echo "$MASTER_FAIL_IDS" | while read -r run_id workflow date sha; do
+if [ -n "$DEFAULT_FAIL_IDS" ]; then
+    echo "$DEFAULT_FAIL_IDS" | while read -r run_id workflow date sha; do
         echo "Run $run_id: $workflow — $date commit:$sha"
     done
     echo ""
 
     # Fetch error logs for the most recent failure
-    LATEST_FAIL_ID=$(echo "$MASTER_FAIL_IDS" | head -1 | awk '{print $1}')
+    LATEST_FAIL_ID=$(echo "$DEFAULT_FAIL_IDS" | head -1 | awk '{print $1}')
     if [ -n "$LATEST_FAIL_ID" ]; then
         echo "--- Error log for most recent $BASE_BRANCH failure (run $LATEST_FAIL_ID) ---"
         gh run view "$LATEST_FAIL_ID" --log-failed 2>/dev/null | tail -100 || echo "(could not fetch logs)"
