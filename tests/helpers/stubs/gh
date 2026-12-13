@@ -17,9 +17,9 @@
 #   GH_STUB_NO_DEP_PRS   if non-empty, `pr list` returns PRs with no dep matches.
 #   GH_STUB_DEP_AUTHORS  if non-empty, `pr list` returns bot-authored PRs whose
 #                        titles match no dependency pattern (author-only matches).
-#   GH_STUB_DEFAULT_BRANCH  if non-empty, `repo view` returns synthetic JSON
-#                           with this value as `.defaultBranchRef.name`,
-#                           instead of the repo.json fixture.
+#   GH_STUB_DEFAULT_BRANCH  if non-empty, `repo view` returns the repo.json
+#                           fixture with `.defaultBranchRef.name` overridden
+#                           to this value via jq.
 set -euo pipefail
 
 # Global failure override (covers unauthenticated `auth status` and the
@@ -58,12 +58,11 @@ case "$cmd $sub" in
     "repo view")
         [[ -n "${GH_STUB_REPO_FAIL:-}" ]] && exit 1
         if [[ -n "${GH_STUB_DEFAULT_BRANCH:-}" ]]; then
+            payload="$(jq -c --arg b "$GH_STUB_DEFAULT_BRANCH" '.defaultBranchRef.name = $b' "$FIX/repo.json")"
             if [[ -n "$query" ]]; then
-                printf '{"nameWithOwner":"buvis/claude-git-ferry","defaultBranchRef":{"name":"%s"}}\n' \
-                    "$GH_STUB_DEFAULT_BRANCH" | jq -r "$query"
+                printf '%s' "$payload" | jq -r "$query"
             else
-                printf '{"nameWithOwner":"buvis/claude-git-ferry","defaultBranchRef":{"name":"%s"}}\n' \
-                    "$GH_STUB_DEFAULT_BRANCH"
+                printf '%s\n' "$payload"
             fi
         else
             emit repo.json

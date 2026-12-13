@@ -1,1 +1,1 @@
-{ "nameWithOwner": "buvis/claude-git-ferry" }
+{ "nameWithOwner": "buvis/claude-git-ferry", "defaultBranchRef": { "name": "main" } }
