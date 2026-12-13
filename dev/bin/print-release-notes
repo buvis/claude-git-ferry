@@ -17,9 +17,9 @@ if [ ! -f "$CHANGELOG" ]; then
   exit 1
 fi
 
-# Fixed-string match: $VERSION is never used as a regex.
+# Fixed-string, full-line match: $VERSION is never used as a regex.
 HEADING="## [$VERSION]"
-if ! grep -qF "$HEADING" "$CHANGELOG"; then
+if ! grep -qxF -- "$HEADING" "$CHANGELOG"; then
   echo "Error: no CHANGELOG section for version $VERSION" >&2
   exit 1
 fi

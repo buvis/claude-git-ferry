@@ -192,7 +192,7 @@ Branches (8 total):
 |---|--------|------|---------|
 | 1 | Argument count is not 1 - usage on stderr, exit 1 | `print-release-notes: called with no argument exits non-zero with empty stdout`, `print-release-notes: called with two arguments exits non-zero with empty stdout` | yes |
 | 2 | `CHANGELOG.md` missing two levels above the script - error naming the path, exit 1 | `print-release-notes: missing CHANGELOG.md exits non-zero naming the missing file` | yes |
-| 3 | Fixed-string `## [<version>]` heading absent - not-found error, exit 1 | `print-release-notes: unknown version exits non-zero with stderr message and empty stdout`, `print-release-notes: version that is a strict prefix of another heading's version is not found`, `print-release-notes: v-prefixed version is not found when only a bare heading exists` | yes |
+| 3 | No line equals `## [<version>]` exactly (fixed-string, full-line) - not-found error, exit 1 | `print-release-notes: unknown version exits non-zero with stderr message and empty stdout`, `print-release-notes: version that is a strict prefix of another heading's version is not found`, `print-release-notes: v-prefixed version is not found when only a bare heading exists` | yes |
 | 4 | awk opening match is exact full-line equality - a near-match heading does not open the section | `print-release-notes: near-match draft heading does not leak into the real section`, `print-release-notes: version containing a regex metacharacter matches exactly as a literal string` | yes |
 | 5 | Section ends at the next `## [` heading | `print-release-notes: newest version's section ends at the next heading` | yes |
 | 6 | Section ends at EOF (no later heading) | `print-release-notes: oldest version's section ends at EOF` | yes |
