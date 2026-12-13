@@ -16,6 +16,9 @@ if ! gh auth status &>/dev/null 2>&1; then
     exit 1
 fi
 
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../lib" && pwd)/resolve-base.sh"
+
 # Detect repo
 REPO=$(gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null) || {
     echo "ERROR: not a GitHub repository"
@@ -23,6 +26,7 @@ REPO=$(gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null) || {
 }
 
 CURRENT_BRANCH=$(git branch --show-current 2>/dev/null || echo "detached")
+BASE_BRANCH=$(resolve_base_branch)
 
 echo "=== GitHub State for $REPO ==="
 echo "Current branch: $CURRENT_BRANCH"
@@ -87,8 +91,8 @@ echo ""
 
 LATEST_TAG=$(gh release list --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
 if [ -n "$LATEST_TAG" ]; then
-    UNRELEASED=$(git rev-list "$LATEST_TAG"..origin/master --count 2>/dev/null || echo "?")
-    echo "Unreleased commits on master since $LATEST_TAG: $UNRELEASED"
+    UNRELEASED=$(git rev-list "$LATEST_TAG..origin/$BASE_BRANCH" --count 2>/dev/null || echo "?")
+    echo "Unreleased commits on $BASE_BRANCH since $LATEST_TAG: $UNRELEASED"
 else
     echo "No releases found"
 fi
@@ -97,9 +101,9 @@ echo ""
 # --- Failed Actions (with error logs) ---
 echo "=== Failed Workflow Runs ==="
 
-# Get recent failure run IDs on master
-echo "--- master failures ---"
-MASTER_FAIL_IDS=$(gh run list --branch master --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
+# Get recent failure run IDs on the default branch
+echo "--- $BASE_BRANCH failures ---"
+MASTER_FAIL_IDS=$(gh run list --branch "$BASE_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
     -q '.[] | "\(.databaseId) \(.workflowName) \(.createdAt[:10]) \(.headSha[:8])"' 2>/dev/null || echo "")
 
 if [ -n "$MASTER_FAIL_IDS" ]; then
@@ -111,7 +115,7 @@ if [ -n "$MASTER_FAIL_IDS" ]; then
     # Fetch error logs for the most recent failure
     LATEST_FAIL_ID=$(echo "$MASTER_FAIL_IDS" | head -1 | awk '{print $1}')
     if [ -n "$LATEST_FAIL_ID" ]; then
-        echo "--- Error log for most recent master failure (run $LATEST_FAIL_ID) ---"
+        echo "--- Error log for most recent $BASE_BRANCH failure (run $LATEST_FAIL_ID) ---"
         gh run view "$LATEST_FAIL_ID" --log-failed 2>/dev/null | tail -100 || echo "(could not fetch logs)"
         echo ""
     fi
@@ -121,7 +125,7 @@ fi
 echo ""
 
 # Failures on current branch
-if [ "$CURRENT_BRANCH" != "master" ] && [ "$CURRENT_BRANCH" != "detached" ]; then
+if [ "$CURRENT_BRANCH" != "$BASE_BRANCH" ] && [ "$CURRENT_BRANCH" != "detached" ]; then
     echo "--- $CURRENT_BRANCH failures ---"
     BRANCH_FAIL_IDS=$(gh run list --branch "$CURRENT_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
         -q '.[] | "\(.databaseId) \(.workflowName) \(.createdAt[:10]) \(.headSha[:8])"' 2>/dev/null || echo "")
