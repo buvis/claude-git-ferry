@@ -39,6 +39,10 @@ no_gh_path() {
   cd "$repo" || return 1
   git commit -q --allow-empty -m init
   git push -q origin HEAD:main -u
+  git remote set-head origin main
+
+  run git symbolic-ref -q refs/remotes/origin/HEAD
+  [ "$status" -eq 0 ]
 
   run call_resolver
   [ "$status" -eq 0 ]
@@ -112,7 +116,11 @@ no_gh_path() {
   cd "$repo" || return 1
   git commit -q --allow-empty -m init
   git push -q origin HEAD:main -u
+  git remote set-head origin main
   git branch master
+
+  run git symbolic-ref -q refs/remotes/origin/HEAD
+  [ "$status" -eq 0 ]
 
   run call_resolver
   [ "$status" -eq 0 ]
