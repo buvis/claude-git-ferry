@@ -40,6 +40,13 @@
       "reason": "rework cap reached with this finding unresolved",
       "prd": "00002-dynamic-default-branch-v1.md",
       "op_id": "7f3a9730c3fd-dd2"
+    },
+    {
+      "type": "stall",
+      "site": "plan_expansion",
+      "detail": "module_drift; note /Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/autopilot/split-notes/00003-failloud-github-state-v1.md",
+      "op_id": "e0d376189075",
+      "prd": "00003-failloud-github-state-v1.md"
     }
   ]
 }

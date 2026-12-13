@@ -15,3 +15,28 @@
 {"id":"0ee8ed84","ended_at":1797202128,"elapsed_s":370,"outcome":"ok","detail":null}
 {"id":"9e864a8f","ended_at":1797202132,"elapsed_s":373,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797202303,"phase":"build","prd":"00002-dynamic-default-branch-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797202323,"phase":"build","prd":"00003-failloud-github-state-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797203489,"phase":"build","prd":"00004-harden-release-pipeline-v1.md"}
+{"id":"a44532a1","kind":"tess","task":"1","queued_at":1797204578,"prompt_bytes":41672}
+{"id":"514cdaf6","kind":"tess","task":"1","queued_at":1797204581,"prompt_bytes":41672}
+{"id":"514cdaf6","ended_at":1797204760,"elapsed_s":179,"outcome":"ok","detail":null}
+{"id":"3b2bda2e","kind":"devon","task":"2","queued_at":1797204830,"prompt_bytes":3697}
+{"id":"3b2bda2e","ended_at":1797204968,"elapsed_s":138,"outcome":"ok","detail":null}
+{"id":"b46607b4","kind":"tess","task":"1","queued_at":1797204996,"prompt_bytes":6763}
+{"id":"b46607b4","ended_at":1797205110,"elapsed_s":114,"outcome":"ok","detail":null}
+{"id":"e4386df2","kind":"ivan","task":"2","queued_at":1797205140,"prompt_bytes":40257}
+{"id":"5f89dd09","kind":"deslop","task":"2","queued_at":1797205281,"prompt_bytes":6828}
+{"id":"5f89dd09","ended_at":1797205305,"elapsed_s":24,"outcome":"ok","detail":null}
+{"id":"8842f304","kind":"pat","task":"2","queued_at":1797205338,"prompt_bytes":17878}
+{"id":"b7d81a13","kind":"ivan","task":"2","queued_at":1797205381,"prompt_bytes":32514}
+{"id":"8250034e","kind":"pat","task":"2","queued_at":1797205430,"prompt_bytes":4519}
+{"id":"44ef2cdb","kind":"ivan","task":"3","queued_at":1797205478,"prompt_bytes":33809}
+{"id":"c384b217","kind":"pat","task":"3","queued_at":1797205661,"prompt_bytes":7014}
+{"id":"8842f304","ended_at":1797205941,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"8250034e","ended_at":1797205941,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"c384b217","ended_at":1797205941,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"a44532a1","ended_at":1797205941,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"e4386df2","ended_at":1797205941,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"b7d81a13","ended_at":1797205941,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"44ef2cdb","ended_at":1797205941,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797205941,"phase":"review","prd":"00004-harden-release-pipeline-v1.md"}

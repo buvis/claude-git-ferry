@@ -4,7 +4,8 @@ Generated: 2026-12-13
 
 ## Key Invariants
 
-- **Runtime must not hardcode `master`.** git-ferry is published MIT on the buvis marketplace and runs on other people's repos, where `main` is the GitHub default. Detect the default branch dynamically (`git symbolic-ref refs/remotes/origin/HEAD` → `gh repo view` → ref existence → `master` fallback). This overrides the global "master everywhere" rule. Currently VIOLATED in `branch-diff.sh` (lines 16, 22-24) and `github-state.sh` (master-specific failure queries) — PRD 00002 fixes this. Exception: `dev/bin/release` is maintainer-only and may keep `git push origin master`.
+- **Runtime must not hardcode `master`.** git-ferry is published MIT on the buvis marketplace and runs on other people's repos, where `main` is the GitHub default. Detect the default branch dynamically (`git symbolic-ref refs/remotes/origin/HEAD` → `gh repo view` → ref existence → `master` fallback) via the shared `lib/resolve-base.sh` five-tier resolver PRD 00002 added. This overrides the global "master everywhere" rule. Exception: `dev/bin/release` is maintainer-only and may keep `git push origin master`.
+- **Fail-loud over silent "(none)".** `github-state.sh` must distinguish "query failed" from "genuinely empty" — a blanket `2>/dev/null || true` collapses both into the same output, which PRD 00003 is removing section by section in favor of explicit status capture and `(unavailable: ...)` markers.
 - **Helper scripts are pure shell, offline-testable.** The six helpers under `skills/**/scripts/` produce deterministic stdout from git/gh/filesystem state. `gh`-coupled scripts must be testable via a PATH-shadowing stub — never call real GitHub in tests.
 - **`list-task-sessions.sh` reads undocumented Claude Code internals** (`sessions-index.json` `.entries[]`, `~/.claude/tasks/<id>/*.json`). It fails LOUD (`schema_unexpected`, `index_unreadable`) when that layout drifts, vs benign skips (`no_project_data`, `no_tasks_dir`, `no_index`). v0.2.1 added this.
 
@@ -24,56 +25,80 @@ Generated: 2026-12-13
 
 ## Active Work
 
-Autopilot batch 202512131200 (fresh, just minted). On master, PRD
-`00002-dynamic-default-branch-v1.md` selected and moved to `wip/`; this is
-the only in-flight PRD. v0.5.2 already released since the capsule was last
-generated; 00001 (test/CI harness) long done.
+Autopilot batch 202512131200. PRD 00002 (dynamic-default-branch) is DONE
+(merged to master, commit range ending e1d4b3c..2e5e460); its review cycle 2
+closed at the rework cap on a regression, which triggered a `cap_regression`
+stall — 4 triage stubs were minted (00025-00028, in `prds/hold/`) and 3
+unresolved HIGH rows migrated into
+`docs/dev/project-management/autopilot/deferred/202512131200-deferred.json`.
+PRD 00002 itself sits in `prds/hold/`, not `done/` — it is NOT re-selected.
 
-Scope reminder from the PRD: `dev/bin/release`'s `git push origin master` and
-the illustrative `master` mentions in `resolve-git-conflicts/SKILL.md` are
-explicitly out of scope — only the catchup runtime path
-(`branch-diff.sh`, `github-state.sh`, `catchup/SKILL.md`) is in scope. PRD
-00003 (failloud-github-state) shares files with 00002 and must run after it.
+PRD 00003 (failloud-github-state) was STALLED at planning (`plan_expansion`,
+module drift 2 > 1 — the 4-task plan touched `.` and `tests` while the
+PRD's Repository Structure tree names only `skills/catchup/scripts/` and
+`skills/catchup/SKILL.md`); it sits in `prds/hold/` with a split note at
+`docs/dev/project-management/autopilot/split-notes/00003-failloud-github-state-v1.md`.
+Its design doc (`docs/dev/project-management/designs/00003-failloud-github-state-v1-design.md`)
+is fully reviewed (3/3 dispatches, 9 blockers found and fixed, 0 open) and
+reusable once a human un-parks it (`mv` to `backlog/`) — the design is not
+invalidated by the planning-stage stall, only the task split was too wide
+for the gate.
 
-Prior-art note for design: `buvis/agent-skills/skills/brush/scripts/collect_facts.py:83-92`
-already has a `detect_default_branch` function (found via `engram query`,
-portfolio scope) — worth checking its fallback order before writing
-`lib/resolve-base.sh` from scratch.
+Current PRD: `00004-harden-release-pipeline-v1.md`, moved to `wip/` from
+backlog. Adds `dev/bin/print-release-notes` (CHANGELOG section extractor,
+bats-tested) and reworks `dev/bin/release-checks` to actually run the bats
+suite + shellcheck instead of a no-op `test_*.py` glob that never matches
+anything in this repo. Maintainer tooling only — explicitly no CHANGELOG
+entry per the PRD's own scope note. The branch guard, `gh release create`,
+and historical-tag backfill are explicitly OUT of scope — they live in
+`buvis/claude-plugins`' `scripts/release-plugin`, recorded there as a
+separate intake item. 18 PRDs remain in the backlog after this one.
+
+Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
+00003 (six more cosmetic/misleading-output bugs from the same agoge audit)
+and explicitly defers to both 00002 and 00003 landing first; 00003 being
+stalled (not done) means 00015 stays blocked too.
 
 ## Related context
 
-Topic queried: "dynamic default branch detection" (repo + portfolio scope).
+Topic queried: "Fail-Loud GitHub State Reporting" (repo + portfolio scope).
 
-- `buvis/agent-skills/skills/brush/scripts/collect_facts.py:83-92` — score
-  0.0161 (portfolio). A `detect_default_branch` function already exists in
-  another buvis skill; check its fallback chain before implementing
-  `lib/resolve-base.sh` here, in case the same shape can be reused or ported.
-- `docs/dev/project-management/prds/backlog/00010-related-context-relevance-v1.md:105-128`
-  — score 0.0302 (repo). Unrelated to this PRD's content; it only matched on
-  shared engram/query vocabulary ("Parse engram query rows").
-- `[[distributed-plugin-supports-main]]` memory file — score 0.0161. Already
-  summarized under Project Memories below; confirms this PRD's premise.
+- `skills/catchup/scripts/github-state.sh:1-156` — score 0.0159 (repo). The
+  file this PRD rewrites.
+- `docs/dev/project-management/prds/backlog/00015-fix-github-state-output-v1.md:11-23`
+  — score 0.0154 (repo). Same file, different bug cluster, explicitly
+  sequenced after 00002/00003 (see Active Work above).
+- `[[distributed-plugin-supports-main]]` memory file — not a direct hit this
+  query, but still governs: any text this PRD touches must keep "the default
+  branch" phrasing, not hardcode `master`.
+- No other portfolio hits scored above noise (two were other projects'
+  session transcripts, irrelevant).
 
 Portfolio staleness (`engram status --scope portfolio`): memory stale=20
-dead=1, prd stale=80 dead=1057, code stale=238 dead=690 — nonzero, so some
-portfolio hits may be against moved/deleted files; both hits above still
-resolved to real paths when checked.
+dead=1, prd stale=80 dead=660, code stale=217 dead=690 — nonzero, so some
+portfolio hits may be against moved/deleted files.
 
 ## GitHub State
 
 - 1 open issue (#3: Renovate onboarding PR #2 still unmerged, blocking all
   dependency updates — not actionable by this PRD, just a standing nag).
 - 1 open PR (#2, Renovate onboarding, untouched since 2026-10-30).
-- CI and CodeQL green on master as of 2026-12-13; no failed workflow runs.
+- CI and CodeQL green on master as of 2026-12-13 (latest 3 CI runs and 2
+  CodeQL runs all success); no failed workflow runs.
 - No releases found via `gh release list` (tags exist but `gh release create`
   still isn't run — PRD 00004, unchanged since last capsule).
 
 ## Project Health
 
-- Working tree clean at catchup time (only this session's own capsule edit
-  and the new `docs/dev/project-management/autopilot/` state pending).
+- Working tree has autopilot bookkeeping churn only (dispatch-metrics.jsonl
+  ledgers, the deleted 00003 backlog file now in `wip/`) — no uncommitted
+  source changes at catchup time.
 - CI green on master. No security/dependency advisories surfaced beyond the
   stalled Renovate onboarding (issue #3).
+- PRD 00002's review cycle hit the rework cap on a regression (R3, commit
+  e1d4b3c) before converging — worth watching whether 00003's edits to the
+  same file reopen that same regression class (base-resolution / qualified
+  refs) rather than just the label/marker bugs it targets.
 
 ## Project Memories
 
