@@ -16,7 +16,7 @@ Run the scripts and read the files in parallel; don't serialize.
 **Scripts** (skip on failure, note the gap):
 
 ```bash
-"${CLAUDE_SKILL_DIR}/scripts/branch-diff.sh"   # skip if on master
+"${CLAUDE_SKILL_DIR}/scripts/branch-diff.sh"   # skip if on the repo's default branch
 "${CLAUDE_SKILL_DIR}/scripts/github-state.sh"  # skip if no gh / no remote
 "${CLAUDE_SKILL_DIR}/scripts/load-memories.sh" # skip if no memories
 ```
@@ -31,10 +31,12 @@ If a script fails, read it and run its git/gh commands directly.
 - Top 3 levels of `src/`/`lib/`/`app/`; domain model dirs (`models/`, `types/`, `schemas/`, `entities/`)
 - `docs/dev/project-management/meta/project-capsule.md` (prior invariants/health), `docs/dev/project-management/meta/decisions.md`, `docs/dev/project-management/meta/troubleshooting.md`, `~/.claude/decisions.md`. These keepers live in `docs/dev/project-management/meta/`; if `meta/` has no copy, read the older `dev/local/meta/<name>`, then `dev/local/<name>`, instead (unmigrated store).
 
-**Recent master:**
+**Recent default branch:**
+
+Run `branch-diff.sh` first (Phase 1 above); take the exact value printed after `Base branch:` in its output — verbatim, including any `origin/` prefix it does or doesn't have — as `$BASE` for this and the Phase 2 commands below. Do not add or strip an `origin/` prefix yourself: `branch-diff.sh` already decided whether the base is a remote-tracking ref or a local one (a no-remote repo has no `origin/` prefix at all, and adding one would make the Phase 2 commands fail). If `branch-diff.sh` was skipped (SKIP output, no `Base branch:` line — meaning you're already on the default branch), use the current branch name as `$BASE`. If `branch-diff.sh` instead exits non-zero with `ERROR: Cannot find <name> branch` (no resolvable default anywhere), `$BASE` cannot be captured: skip both this log line and all of Phase 2 for this session, and note the gap in Phase 5's report, the same treatment as the Detached HEAD row below.
 
 ```bash
-git log --oneline -20 master
+git log --oneline -20 "$BASE"
 ```
 
 **Review harvest** (skip on failure, note the gap):
@@ -63,13 +65,13 @@ engram status --scope portfolio                # staleness of the widest scope y
 
 `engram index` refreshes the repo scope only, so the portfolio hits may come from an older index — that is what the staleness stamp in the capsule section records. Ask `status` for `--scope portfolio` so the stamp actually covers the portfolio query above it; a repo-scoped stamp would describe a narrower scope than the hits it sits under. A nonzero `engram status` means stale or dead rows; report the stamp, don't hide it.
 
-## Phase 2: Branch context (feature branches only, skip on master)
+## Phase 2: Branch context (feature branches only, skip on the default branch)
 
 After `branch-diff.sh`, load the full picture:
 
 ```bash
-git diff $(git merge-base origin/master HEAD)..HEAD             # full diff, don't sample
-git diff $(git merge-base origin/master HEAD)..HEAD --name-only # then read each changed file in full
+git diff $(git merge-base "$BASE" HEAD)..HEAD             # full diff, don't sample
+git diff $(git merge-base "$BASE" HEAD)..HEAD --name-only # then read each changed file in full
 ```
 
 The diff shows what changed; the full file shows how it fits.
@@ -79,7 +81,7 @@ The diff shows what changed; the full file shows how it fits.
 **The "why":** extract issue/PR references (`#NNN`, `fixes #NNN`) from branch commit messages and load full bodies:
 
 ```bash
-git log $(git merge-base origin/master HEAD)..HEAD --format="%B"
+git log $(git merge-base "$BASE" HEAD)..HEAD --format="%B"
 gh issue view {number} --json title,body,labels,state,comments
 gh pr view --json title,body,comments,reviews   # if an open PR exists
 ```
@@ -164,9 +166,10 @@ Update the capsule when you discover something that belongs there (new invariant
 
 | Situation | Action |
 |-----------|--------|
-| On master, no capsule | Load sources + GitHub state, generate capsule, skip branch diff |
-| On master, capsule exists | Load sources, update stale capsule sections |
-| No remote | Use local master as base for branch diff |
+| On the default branch, no capsule | Load sources + GitHub state, generate capsule, skip branch diff |
+| On the default branch, capsule exists | Load sources, update stale capsule sections |
+| No remote | Use the local default branch as base for branch diff |
 | Detached HEAD | Report current commit, ask user for base branch |
+| `branch-diff.sh` exits with "ERROR: Cannot find ... branch" | Skip Phase 2, note the gap in Phase 5 |
 | Not a git repo | Load sources only, skip all git/GitHub operations |
 | `gh` missing/unauthenticated, no GitHub remote, or rate limited | Skip GitHub state, note gap in report |
