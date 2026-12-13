@@ -70,5 +70,53 @@
     "issue": "Coverage gaps, both documented in tests/README.md. A reachable `origin/<default>` ref with a successful fetch is untested. Default-branch CI failures being non-empty (README branch 10) is untested, so the `gh run list --branch \"$BASE_BRANCH\"` failure path is never exercised. The \"unreleased count\" test asserts only the prefix `Unreleased commits on main since v0.2.1:`, not that the count is real.",
     "file": "tests/github-state.bats:109",
     "reason": "single-voice; gaps are already declared in tests/README.md rather than hidden"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The updated stub now reports `main` by default even when the caller provides no override. GitHub-state tests intended to retain `master` coverage can silently exercise `main` when there is no `origin/HEAD`. Set the simulated default explicitly in those tests.",
+    "file": "tests/helpers/stubs/gh:68",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The revised skill handles detached HEAD, but `ERROR: no merge base` still leaves `$BASE` unset because the script exits before printing it. Tell the skill to skip the base-dependent log and Phase 2 whenever the script fails without reporting a base.",
+    "file": "skills/catchup/SKILL.md:36",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The docs/dev/project-management/autopilot/dispatch-metrics.jsonl and ledger/dispatch-metrics.jsonl files are byte-identical copies, and loop-metrics.jsonl is duplicated the same way. This is pre-existing autopilot bookkeeping and out of scope. No action needed.",
+    "file": "N/A",
+    "reason": "single-voice; the reviewer's own text says it is pre-existing autopilot bookkeeping, out of scope for this PRD"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Resolver tier 2 runs `gh repo view` with no timeout. On a repo with no `origin/HEAD` and a slow or unreachable network, this can stall before the cheap ref-existence tiers run. The PRD accepts the extra `gh` call on the fallback path, so this is only a latency risk.",
+    "file": "lib/resolve-base.sh:24",
+    "reason": "single-voice; the PRD explicitly accepts the extra gh call on the fallback path"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The tests/README.md branch table for github-state.sh still uses the stale name `MASTER_FAIL_IDS` in rows 10 and 11. The script now uses `DEFAULT_FAIL_IDS`. The same table lists row 10 (failure list plus error log on the default branch) as uncovered.",
+    "file": "tests/README.md:93",
+    "reason": "single-voice; verified true (rows 10-11 still name MASTER_FAIL_IDS) but a doc-only stale name, recorded rather than reworked at the cap"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The \"Fetching latest from ...\" line and the WARN line go to stdout, and the merge-base ERROR goes to stderr. This matches the PRD wording. The SKILL.md prose looks for \"ERROR: Cannot find <name> branch\", which is stdout, so it works.",
+    "file": "skills/catchup/SKILL.md:36",
+    "reason": "single-voice; the reviewer's own text concludes the behavior matches the PRD and works"
   }
 ]

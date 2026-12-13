@@ -1,0 +1,45 @@
+{
+  "batch_id": "202512131200",
+  "items": [
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R3 e1d4b3c",
+      "op_id": "7f3a9730c3fd",
+      "prd": "00002-dynamic-default-branch-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "R1: Tier-1 and precedence resolver tests are still tautological after the cycle-1 rework. tests/resolve-base.bats sets origin/HEAD to main while origin/main also exists, so tier 3 returns main too; Alice mutated lib/resolve-base.sh so tier 1 can never match and all 9 resolver tests still passed. Fix: point origin/HEAD at a branch tiers 2-5 cannot produce (e.g. trunk) and assert that value.",
+      "file": "tests/resolve-base.bats:32",
+      "severity": "high",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00002-dynamic-default-branch-v1.md",
+      "op_id": "7f3a9730c3fd-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "R2: Both resolver fixtures reach the bare remote via `git -C`, which fails with exit 128 under safe.bareRepository=explicit (Carl reproduced tests 47 and 55 failing in such a shell), and they commit in a clone that does not inherit the fixture's local Git identity. Fix: seed the bare remote from the configured fixture repo and use `git --git-dir=`, then clone it.",
+      "file": "tests/resolve-base.bats:35",
+      "severity": "high",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00002-dynamic-default-branch-v1.md",
+      "op_id": "7f3a9730c3fd-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "R3: The cycle-1 ref fix qualified only the existence checks; `git merge-base` and the base passed to the skill still receive the short name `origin/<base>`, which git resolves as refs/tags/origin/<base> before refs/remotes/origin/<base>, so a tag of that name wins. Fix: carry the qualified ref through lookup, git operations and the skill handoff, and qualify the resolver's own remote-ref fallbacks. Classified a regression introduced by this cycle's own rework (commit e1d4b3c).",
+      "file": "skills/catchup/scripts/branch-diff.sh:20",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00002-dynamic-default-branch-v1.md",
+      "op_id": "7f3a9730c3fd-dd2"
+    }
+  ]
+}

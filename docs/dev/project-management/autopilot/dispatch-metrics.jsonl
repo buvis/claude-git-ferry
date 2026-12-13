@@ -9,3 +9,9 @@
 {"id":"2b34eef5","ended_at":1797201250,"elapsed_s":594,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797201304,"phase":"review","prd":"00002-dynamic-default-branch-v1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797201688,"phase":"review","prd":"00002-dynamic-default-branch-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797201710,"phase":"review","prd":"00002-dynamic-default-branch-v1.md"}
+{"id":"0ee8ed84","kind":"bob","task":"review-20261213-c2","queued_at":1797201758,"prompt_bytes":28544}
+{"id":"9e864a8f","kind":"carl","task":"review-20261213-c2","queued_at":1797201759,"prompt_bytes":21891}
+{"id":"0ee8ed84","ended_at":1797202128,"elapsed_s":370,"outcome":"ok","detail":null}
+{"id":"9e864a8f","ended_at":1797202132,"elapsed_s":373,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797202303,"phase":"build","prd":"00002-dynamic-default-branch-v1.md"}
