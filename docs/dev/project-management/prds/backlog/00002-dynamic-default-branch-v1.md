@@ -118,6 +118,8 @@ No dependencies - built first. Verification reuses the 00001 test harness (lande
 - [ ] github-state.sh uses the resolver for `rev-list`, `gh run list --branch`, and the current-branch guard; update github-state tests (depends on: Phase 0) - Acceptance: unreleased count and default-branch failures query the detected default; `tests/README.md` branch table updated.
 - [ ] Absorb the merge-base guard (assessment G6): `skills/catchup/scripts/branch-diff.sh:36` `FORK_POINT=$(git merge-base "$BASE" HEAD)` dies under `set -e` with no output on shallow clones or unrelated histories — append `|| { echo "ERROR: no merge base with $BASE" >&2; exit 1; }`; add a bats case (depends on: Phase 0) - Acceptance: an unrelated-history fixture exits 1 with the ERROR line on stderr instead of a silent death.
 
+- [ ] Absorb the hidden fetch failure (agoge report `docs/dev/project-management/audit-results/agoge-2026-12-11.md`, finding 14): `skills/catchup/scripts/branch-diff.sh:33` `git fetch origin "${BASE#origin/}" 2>/dev/null || true` drops the fetch status, so a dead or moved remote still prints the normal sections against a stale base and exits 0 (measured: `origin/master` stayed at `d0c61ee` while the remote was at `b2df62c`). With a local base it prints "Fetching latest from master..." although no remote exists. Capture the fetch status; on failure print `WARN: fetch failed, base $BASE may be stale` and continue; skip the fetch and its "Fetching latest" line when the base is local; add two bats cases (depends on: Phase 0) - Acceptance: a fixture whose `origin` points at a missing path prints the WARN line, still prints the diff sections and exits 0; a no-remote fixture prints no "Fetching latest" line.
+
 **Exit Criteria**: Both scripts work on a main-default repo; master-default behavior unchanged where it matters.
 
 ### Phase 2: Integration
@@ -135,7 +137,8 @@ No dependencies - built first. Verification reuses the 00001 test harness (lande
 - **Happy path**: main-default repo, feature branch -> branch-diff bases on `origin/main`, prints a diff.
 - **Happy path**: master-default repo -> identical output to today.
 - **Edge case**: `git symbolic-ref refs/remotes/origin/HEAD` unset -> falls back to `gh`, then to ref existence, then to master.
-- **Edge case**: no remote -> local default used, no error.
+- **Edge case**: no remote -> local default used, no error, no "Fetching latest" line.
+- **Error case**: the fetch fails (remote unreachable or moved) -> `WARN: fetch failed, base ... may be stale`, diff sections still print, exit 0.
 - **Error case**: neither main nor master exists and no remote -> clear error, not a silent empty diff.
 - **Error case**: no merge base between HEAD and the resolved base (shallow clone / unrelated histories) -> exit 1 with an explicit ERROR line, never a silent `set -e` abort.
 

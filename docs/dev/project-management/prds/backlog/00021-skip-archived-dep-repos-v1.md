@@ -10,20 +10,18 @@ Source: agoge run 2026-12-11, findings 13 and 18 of 27 (LOW, verified, lanes hei
 ## Problem
 
 1. `skills/review-deps-prs/scripts/list-dep-prs.sh` lists open PRs from every repo the token reaches, archived ones included. Of 38 reachable repos, 7 are archived and 3 of their open PRs match the filter. Archived repos cannot take a merge, so triage offers PRs that fail at merge time (the merge failure itself was not run, because it is a write).
-2. `skills/review-deps-prs/SKILL.md` line 21 lists the login forms `app/renovate`, `renovate[bot]` and `dependabot[bot]` and omits `app/dependabot`, the form live gh returns. The script's regex covers all four, so nothing breaks today; only the model-facing text is wrong. Also, `gh search prs` emits `renovate[bot]` with `is_bot:false`, which PRD 00008's search design must not key on.
+2. `skills/review-deps-prs/SKILL.md` line 21 lists the login forms `app/renovate`, `renovate[bot]` and `dependabot[bot]` and omits `app/dependabot`, the form live gh returns. The script's regex covers all four, so nothing breaks today; only the model-facing text is wrong. Also, `gh search prs` emits `renovate[bot]` with `is_bot:false`; PRD 00008's Risks section records this since 2026-12-13, so it needs no task here.
 
 ## Solution
 
 - In `list-dep-prs.sh` change the enumeration to `gh api user/repos --paginate --jq '.[] | select(.archived | not) | .full_name'`.
 - In `SKILL.md` line 21 change the parenthesis to `(\`app/renovate\`, \`renovate[bot]\`, \`app/dependabot\`, \`dependabot[bot]\`)`.
-- Add one sentence to `docs/dev/project-management/prds/backlog/00008-search-dep-prs-v1.md` under its problem or risks: `gh search prs` returns bot authors as `renovate[bot]` with `is_bot:false` (the `gh pr list` form is `app/renovate` with `is_bot:true`), so classification must key on the login, not `is_bot`.
 
 ## Requirements
 
 ### Must have
 - With a user-repos fixture holding one archived and one active repo, `list-dep-prs.sh` prints only the active repo's section.
 - `rg -n "app/dependabot" skills/review-deps-prs/SKILL.md` returns a hit.
-- `rg -n "is_bot" docs/dev/project-management/prds/backlog/00008-search-dep-prs-v1.md` returns a hit.
 - `CHANGELOG.md` `[Unreleased]` `### Fixed` has an entry prefixed `**review-deps-prs**:` saying archived repos are skipped.
 
 ### Nice to have
@@ -32,7 +30,7 @@ Source: agoge run 2026-12-11, findings 13 and 18 of 27 (LOW, verified, lanes hei
 ## Implementation
 
 ### Module: dependency PR listing
-- **Location**: `skills/review-deps-prs/scripts/list-dep-prs.sh`, `skills/review-deps-prs/SKILL.md`, `tests/list-dep-prs.bats`, `tests/helpers/stubs/gh`, `tests/fixtures/user-repos-archived.json`, `docs/dev/project-management/prds/backlog/00008-search-dep-prs-v1.md`, `CHANGELOG.md`
+- **Location**: `skills/review-deps-prs/scripts/list-dep-prs.sh`, `skills/review-deps-prs/SKILL.md`, `tests/list-dep-prs.bats`, `tests/helpers/stubs/gh`, `tests/fixtures/user-repos-archived.json`, `CHANGELOG.md`
 - **Responsibility**: skip archived repos; correct login forms.
 - **Exports**: stub knob `GH_STUB_ARCHIVED` (when non-empty `api user/repos` emits the archived fixture)
 - New symbols: `list-dep-prs: archived repo is not listed`, `GH_STUB_ARCHIVED`
@@ -57,7 +55,7 @@ Login forms: `gh pr list --repo buvis/gems --author app/dependabot` -> {"is_bot"
 ### Phase 0: Fix
 - [ ] Add the fixture, the `GH_STUB_ARCHIVED` knob and `list-dep-prs: archived repo is not listed`; watch it fail - Acceptance: `tests/lib/bats-core/bin/bats tests/list-dep-prs.bats -f "archived repo"` fails on the unmodified script.
 - [ ] Add the `select(.archived | not)` filter to the enumeration (depends on: previous task) - Acceptance: `tests/lib/bats-core/bin/bats tests/list-dep-prs.bats -f "archived repo"` passes.
-- [ ] Edit `SKILL.md` line 21 and add the sentence to PRD 00008 (no deps) - Acceptance: `rg -n "app/dependabot" skills/review-deps-prs/SKILL.md` and `rg -n "is_bot" docs/dev/project-management/prds/backlog/00008-search-dep-prs-v1.md` each return a hit.
+- [ ] Edit `SKILL.md` line 21 (no deps) - Acceptance: `rg -n "app/dependabot" skills/review-deps-prs/SKILL.md` returns a hit.
 - [ ] Add the `### Fixed` entry in `CHANGELOG.md` (depends on: previous tasks) - Acceptance: `rg -n "^- \*\*review-deps-prs\*\*: .*archived" CHANGELOG.md` returns a hit in `[Unreleased]`.
 
 ## Success Criteria

@@ -3,7 +3,7 @@
 ## Overview
 
 ### Problem Statement
-`github-state.sh` sets `set -e` but defeats it with about twenty trailing `2>/dev/null || true`, `|| echo "(none)"`, and `|| echo "?"` guards. A failed `gh` call and a genuinely empty result both render as "(none)", so catchup reports "no open issues" or "no CI failures" when the query actually died. This violates the project's fail-loud principle: a reader of the output cannot tell absent from broken. The newer `list-task-sessions.sh` already solves this with structured `{"error": ...}` markers that `skills/catchup/SKILL.md:133-135` distinguishes from real emptiness; `github-state.sh` predates that convention. A concrete latent bug rides along: `skills/catchup/scripts/github-state.sh:40` calls `gh issue list --label "critical,urgent,P0,P1"`, and `gh` reads the comma-joined string as a single label name, so high-priority detection silently matches nothing.
+`github-state.sh` sets `set -e` but defeats it with about twenty trailing `2>/dev/null || true`, `|| echo "(none)"`, and `|| echo "?"` guards. A failed `gh` call and a genuinely empty result both render as "(none)", so catchup reports "no open issues" or "no CI failures" when the query actually died. This violates the project's fail-loud principle: a reader of the output cannot tell absent from broken. The newer `list-task-sessions.sh` already solves this with structured `{"error": ...}` markers that `skills/catchup/SKILL.md:133-135` distinguishes from real emptiness; `github-state.sh` predates that convention. A concrete latent bug rides along: `skills/catchup/scripts/github-state.sh:40` calls `gh issue list --label "critical,urgent,P0,P1"`, and `gh` ANDs a comma-joined list (it sends `label:critical label:urgent label:P0 label:P1`; verified with `GH_DEBUG=api`, agoge report `docs/dev/project-management/audit-results/agoge-2026-12-11.md`, finding 12), so only an issue that carries all four labels matches and high-priority detection silently returns nothing. A second one rides along too (same report, finding 15): `skills/catchup/scripts/github-state.sh:14` runs `gh auth status &>/dev/null`, so every failure of that check, a network outage included, prints `ERROR: gh not authenticated (run 'gh auth login')` and hides gh's real message.
 
 ### Target Users
 Anyone who trusts catchup's GitHub state. Acting on "CI is green" when the CI query failed is the failure this prevents.
@@ -27,7 +27,7 @@ Separate "query failed" from "nothing there", without aborting the survey.
 - **Behavior**: Capture status explicitly; branch on it; never collapse error into empty.
 
 #### Feature: Correct high-priority label filter
-- **Description**: Replace the comma-joined single-label query with correct semantics.
+- **Description**: Replace the comma-joined query (AND semantics) with an any-of-these-labels query.
 - **Inputs**: Label list from `GIT_FERRY_PRIORITY_LABELS`, a comma-separated list; default `bug,critical,urgent,P0,P1`.
 - **Outputs**: Open issues that carry at least one listed label, each issue once.
 - **Behavior**: One `gh issue list --state open --label <l>` call per label in the list; merge the results and deduplicate them by issue number. This replaces both current calls (the `bug` call and the comma-joined one).
@@ -64,7 +64,7 @@ tests/
 - **Responsibility**: Survey GitHub state and report honestly, distinguishing failure from emptiness.
 - **Exports**:
   - the script's stdout contract: per-section markers plus a trailing gap summary
-- New symbols: `GIT_FERRY_PRIORITY_LABELS`
+- New symbols: `GIT_FERRY_PRIORITY_LABELS`, `GH_STUB_AUTH_MSG` (test stub knob in `tests/helpers/stubs/gh`)
 
 ### Module: skills/catchup/SKILL.md
 - **Maps to capability**: Skill consumption of gaps
@@ -105,6 +105,8 @@ No dependencies - built first. Tests extend the existing `tests/github-state.bat
 - [ ] Adopt `set -euo pipefail` in github-state.sh (assessment G8: adopt as touched) (depends on: Phase 0) - Acceptance: the full github-state suite passes under strict mode; unset-variable and mid-pipeline failures no longer pass silently.
 - [ ] Fix the pipe-defeated log guards at `skills/catchup/scripts/github-state.sh:115` and `skills/catchup/scripts/github-state.sh:138`: `gh run view … --log-failed 2>/dev/null | tail -100 || echo "(could not fetch logs)"` — the `|| echo` guards the pipeline's status, which is `tail`'s exit 0, so it can never fire. Capture the gh output first (explicit status check, per the marker convention) rather than relying on pipefail alone (depends on: Phase 0) - Acceptance: a stubbed failing `gh run view --log-failed` produces the failure marker, not silence or an empty log section.
 
+- [ ] Show gh's own message when the startup auth check fails (finding 15): at `skills/catchup/scripts/github-state.sh:14` capture the output of `gh auth status` instead of sending it to `/dev/null`; on failure print `ERROR: gh auth status failed:` followed by gh's own output, then the hint `(run 'gh auth login' if this is an authentication error)`, and exit 1 as today. Add a stub knob `GH_STUB_AUTH_MSG` (when non-empty, `auth status` prints that text on stderr and exits 1) and update the existing test `github-state: unauthenticated gh exits 1 with auth error` (depends on: Phase 0) - Acceptance: with `GH_STUB_AUTH_MSG="proxyconnect tcp: connection refused"` the output contains that text and the exit code is 1; the output no longer contains `gh not authenticated`.
+
 **Exit Criteria**: github-state.bats green; shellcheck clean; no path collapses error into "(none)".
 
 ### Phase 2: Integration
@@ -123,7 +125,7 @@ No dependencies - built first. Tests extend the existing `tests/github-state.bat
 - **Edge case**: empty issue list -> "(none)", and gap summary still "(none)".
 - **Edge case**: `bug`-labeled issue present -> shows under high priority (the label-fix regression test).
 - **Error case**: gh issue list exits non-zero -> "(unavailable: ...)" marker, issue absent from output, listed in gap summary, and PRs/releases sections still run.
-- **Error case**: gh unauthenticated at startup -> top-level exit non-zero with the existing message (unchanged).
+- **Error case**: `gh auth status` fails at startup (unauthenticated or network down) -> top-level exit non-zero, and the output carries gh's own message, not a fixed "not authenticated" line.
 - **Error case**: `gh run view --log-failed` exits non-zero -> failure marker in the logs section (regression test for the pipe-defeated `|| echo` guards at lines 115/138).
 
 ## Risks
@@ -132,3 +134,4 @@ No dependencies - built first. Tests extend the existing `tests/github-state.bat
 - **Marker noise**: keep markers terse plus one aggregate gap summary, not a wall of warnings.
 - **Label taxonomy is repo-specific**: the default list covers common labels; a repo with other labels sets `GIT_FERRY_PRIORITY_LABELS`. A failed per-label call gets the failure marker, never an empty list.
 - **Shared files with 00002**: both edit `github-state.sh` and `catchup/SKILL.md`. Run 00003 after 00002.
+- **Alternative for the label query, not chosen**: one `gh issue list --search "label:a,b,c"` call may give any-of semantics in a single request (reported by the agoge run, not verified). The per-label loop is easier to read and to stub; revisit only if the extra calls cost too much.

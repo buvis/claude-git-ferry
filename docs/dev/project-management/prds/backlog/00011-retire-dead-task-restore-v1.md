@@ -27,6 +27,15 @@ in a nonexistent tool call is a defect whether or not it fires this week.
 `rg 'TaskCreate|TaskUpdate|TaskList|TaskGet|TodoWrite'` over the whole repo returns exactly
 one file and one line, so the blast radius is small and known.
 
+Added 2026-12-13 from the agoge report
+(`docs/dev/project-management/audit-results/agoge-2026-12-11.md`). New evidence: 7 of 115
+project dirs hold a `sessions-index.json`, all last written 2026-04-17, and the Claude Code
+2.1.341 binary has no `sessions-index` string, so nothing writes the index any more.
+Deleting `list-task-sessions.sh` also closes two findings of that report, with no extra
+task: finding 21 (the script starts 5 processes per session, 52 s at 5000 sessions) and
+finding 27 (v0.2.1 removed its `--limit` and `--all` flags with no CHANGELOG entry; the
+`### Removed` entry below records the script's end instead).
+
 ### Target Users
 
 The operator running `/catchup` at the start of a session, and any other user of the
