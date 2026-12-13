@@ -29,7 +29,7 @@ If auth fails, stop and inform user.
 Find the plan from (in order):
 
 1. **Current conversation**: Look for recent output with plan structure (Problem/Solution/Tasks), explicit "Plan:" headers, or plan mode output
-2. **Plan files**: Check `docs/dev/project-management/plans/`
+2. **Plan files**: Check `docs/dev/project-management/plans/`. `next-<branch>.md` is a worktree plan: a step list, read-only here. `node ~/.config/herdr-app/bin/plan.mjs show` gives its current step; do not change its marks.
 3. **PRD files**: Check `docs/dev/project-management/prds/wip/`
 
 If ambiguous, ask user to confirm which plan to sync.
