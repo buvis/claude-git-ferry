@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **catchup**: branch-diff.sh, github-state.sh, and the catchup prose detect the repo's real default branch (via `origin/HEAD`, `gh`, remote or local refs) instead of assuming `master`, so catchup works correctly on `main`-default repos.
+
 ## [0.5.2] - 2026-12-10
 
 ### Fixed
