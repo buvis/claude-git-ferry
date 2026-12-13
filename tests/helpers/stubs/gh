@@ -17,6 +17,9 @@
 #   GH_STUB_NO_DEP_PRS   if non-empty, `pr list` returns PRs with no dep matches.
 #   GH_STUB_DEP_AUTHORS  if non-empty, `pr list` returns bot-authored PRs whose
 #                        titles match no dependency pattern (author-only matches).
+#   GH_STUB_DEFAULT_BRANCH  if non-empty, `repo view` returns synthetic JSON
+#                           with this value as `.defaultBranchRef.name`,
+#                           instead of the repo.json fixture.
 set -euo pipefail
 
 # Global failure override (covers unauthenticated `auth status` and the
@@ -54,7 +57,17 @@ case "$cmd $sub" in
     "auth status") exit 0 ;;
     "repo view")
         [[ -n "${GH_STUB_REPO_FAIL:-}" ]] && exit 1
-        emit repo.json
+        if [[ -n "${GH_STUB_DEFAULT_BRANCH:-}" ]]; then
+            if [[ -n "$query" ]]; then
+                printf '{"nameWithOwner":"buvis/claude-git-ferry","defaultBranchRef":{"name":"%s"}}\n' \
+                    "$GH_STUB_DEFAULT_BRANCH" | jq -r "$query"
+            else
+                printf '{"nameWithOwner":"buvis/claude-git-ferry","defaultBranchRef":{"name":"%s"}}\n' \
+                    "$GH_STUB_DEFAULT_BRANCH"
+            fi
+        else
+            emit repo.json
+        fi
         ;;
     "repo list") emit repos.json ;;
     "api user/repos") emit user-repos.json ;;
