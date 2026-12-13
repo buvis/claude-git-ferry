@@ -34,7 +34,7 @@ Fixed a bug.
 Initial release.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.2.1"
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.1"
   [ "$status" -eq 0 ]
   [ "$output" = "Fixed a bug." ]
 }
@@ -46,10 +46,10 @@ EOF
 Initial release.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "9.9.9"
-  [ "$status" -ne 0 ]
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "9.9.9"
+  [ "$status" -eq 1 ]
   [ -z "$output" ]
-  [ -n "$stderr" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
 }
 
 @test "print-release-notes: section empty via two adjacent headings exits non-zero" {
@@ -60,10 +60,10 @@ EOF
 Initial release.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.2.0"
-  [ "$status" -ne 0 ]
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.0"
+  [ "$status" -eq 1 ]
   [ -z "$output" ]
-  [ -n "$stderr" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
 }
 
 @test "print-release-notes: section empty via a single blank line exits non-zero" {
@@ -75,10 +75,10 @@ EOF
 Initial release.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.2.0"
-  [ "$status" -ne 0 ]
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.0"
+  [ "$status" -eq 1 ]
   [ -z "$output" ]
-  [ -n "$stderr" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
 }
 
 @test "print-release-notes: embedded blank line inside a section is preserved" {
@@ -93,12 +93,9 @@ Line two.
 Older.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.3.0"
+  run --separate-stderr --keep-empty-lines env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.3.0"
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = "Line one." ]
-  [ "${lines[1]}" = "" ]
-  [ "${lines[2]}" = "Line two." ]
-  [ "${#lines[@]}" -eq 3 ]
+  [ "$output" = $'Line one.\n\nLine two.' ]
 }
 
 @test "print-release-notes: newest version's section ends at the next heading" {
@@ -111,24 +108,27 @@ Newest body.
 Older body.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.4.0"
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.4.0"
   [ "$status" -eq 0 ]
   [ "$output" = "Newest body." ]
 }
 
 @test "print-release-notes: oldest version's section ends at EOF" {
+  # Reuses version 0.2.1 (also used by the happy-path test with body
+  # "Fixed a bug.") with a different body here, so a per-version
+  # hardcoded-output table cannot satisfy both tests at once.
   root="$(make_fixture_repo)"
   cat >"$root/CHANGELOG.md" <<'EOF'
 ## [0.4.0]
 Newest body.
 
-## [0.3.0]
-Oldest body.
+## [0.2.1]
+Different oldest body.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.3.0"
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.1"
   [ "$status" -eq 0 ]
-  [ "$output" = "Oldest body." ]
+  [ "$output" = "Different oldest body." ]
 }
 
 @test "print-release-notes: version that is a strict prefix of another heading's version is not found" {
@@ -141,10 +141,10 @@ Body for 0.5.2.
 Body for 0.5.0.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.5"
-  [ "$status" -ne 0 ]
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.5"
+  [ "$status" -eq 1 ]
   [ -z "$output" ]
-  [ -n "$stderr" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
 }
 
 @test "print-release-notes: version containing a regex metacharacter matches exactly as a literal string" {
@@ -157,11 +157,11 @@ Metadata body.
 Plain body.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "1.0.0+build.5"
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "1.0.0+build.5"
   [ "$status" -eq 0 ]
   [ "$output" = "Metadata body." ]
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "1.0.0"
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "1.0.0"
   [ "$status" -eq 0 ]
   [ "$output" = "Plain body." ]
 }
@@ -173,19 +173,35 @@ EOF
 Body text.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "v0.5.2"
-  [ "$status" -ne 0 ]
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "v0.5.2"
+  [ "$status" -eq 1 ]
   [ -z "$output" ]
-  [ -n "$stderr" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
 }
 
 @test "print-release-notes: missing CHANGELOG.md exits non-zero naming the missing file" {
   root="$(make_fixture_repo)"
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.1.0"
-  [ "$status" -ne 0 ]
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.1.0"
+  missing_file_status="$status"
+  missing_file_stderr="$stderr"
+  [ "$missing_file_status" -eq 1 ]
   [ -z "$output" ]
-  [[ "$stderr" == *CHANGELOG.md* ]]
+  [ "${#stderr_lines[@]}" -eq 1 ]
+  # Must name the exact missing path, not just happen to mention the
+  # filename inside a generic "version not found" message.
+  [[ "$missing_file_stderr" == *"$root/CHANGELOG.md"* ]]
+
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.2.0]
+Some body.
+EOF
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.1.0"
+  not_found_stderr="$stderr"
+
+  # The missing-file message must be distinguishable from the
+  # version-not-found message for the same requested version.
+  [ "$missing_file_stderr" != "$not_found_stderr" ]
 }
 
 @test "print-release-notes: invoked from a different CWD still finds the real CHANGELOG.md" {
@@ -202,7 +218,7 @@ EOF
   mkdir -p "$elsewhere"
   cd "$elsewhere" || return 1
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.2.1"
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.1"
   [ "$status" -eq 0 ]
   [ "$output" = "Fixed a bug." ]
 }
@@ -211,10 +227,10 @@ EOF
   root="$(make_fixture_repo)"
   printf '## [0.2.0]\n   \t  \n## [0.1.0]\nInitial release.\n' >"$root/CHANGELOG.md"
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.2.0"
-  [ "$status" -ne 0 ]
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.0"
+  [ "$status" -eq 1 ]
   [ -z "$output" ]
-  [ -n "$stderr" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
 }
 
 @test "print-release-notes: near-match draft heading does not leak into the real section" {
@@ -227,7 +243,50 @@ Draft body text.
 Real body text.
 EOF
 
-  run --separate-stderr "$root/dev/bin/print-release-notes" "0.5.2"
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.5.2"
   [ "$status" -eq 0 ]
   [ "$output" = "Real body text." ]
+}
+
+@test "print-release-notes: called with no argument exits non-zero with empty stdout" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.1.0]
+Initial release.
+EOF
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes"
+  [ "$status" -eq 1 ]
+  [ -z "$output" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
+}
+
+@test "print-release-notes: called with two arguments exits non-zero with empty stdout" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.1.0]
+Initial release.
+EOF
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.1.0" "extra"
+  [ "$status" -eq 1 ]
+  [ -z "$output" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
+}
+
+@test "print-release-notes: section body with a lower-level subheading and indented line is preserved intact" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.6.0]
+### Added
+- Top-level item.
+  - nested item
+
+## [0.5.0]
+Older.
+EOF
+
+  run --separate-stderr --keep-empty-lines env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.6.0"
+  [ "$status" -eq 0 ]
+  [ "$output" = $'### Added\n- Top-level item.\n  - nested item' ]
 }
