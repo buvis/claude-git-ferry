@@ -43,3 +43,62 @@ SCRIPT="$BATS_TEST_DIRNAME/../skills/catchup/scripts/branch-diff.sh"
   [ "$status" -eq 1 ]
   [[ "$output" == *"ERROR: Cannot find master branch"* ]]
 }
+
+@test "branch-diff: on main-default repo's main branch prints SKIP" {
+  git branch -M main
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"SKIP: On base branch (main), no branch diff needed"* ]]
+}
+
+@test "branch-diff: main-default feature branch produces a diff" {
+  git branch -M main
+  git checkout -q -b feature
+  echo "change" > file.txt
+  git add file.txt
+  git commit -q -m "feature change"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Base branch:    main"* ]]
+  [[ "$output" == *"=== Full Diff ==="* ]]
+}
+
+@test "branch-diff: no merge base between HEAD and base exits 1 with ERROR" {
+  # Build an unrelated-history "feature" branch (--orphan) off the same repo,
+  # so git merge-base finds no common ancestor with master.
+  git checkout -q --orphan feature
+  git rm -qrf . >/dev/null 2>&1 || true
+  echo "unrelated" > unrelated.txt
+  git add unrelated.txt
+  git commit -q -m "unrelated history"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"ERROR: no merge base with"* ]]
+}
+
+@test "branch-diff: dead origin remote prints WARN but still completes" {
+  git checkout -q -b feature
+  echo "change" > file.txt
+  git add file.txt
+  git commit -q -m "feature change"
+  git remote add origin "$TEST_TEMP_DIR/does-not-exist"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"WARN: fetch failed, base"* ]]
+  [[ "$output" == *"=== Full Diff ==="* ]]
+}
+
+@test "branch-diff: no-remote repo prints no Fetching latest line" {
+  git checkout -q -b feature
+  echo "change" > file.txt
+  git add file.txt
+  git commit -q -m "feature change"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Fetching latest"* ]]
+}
