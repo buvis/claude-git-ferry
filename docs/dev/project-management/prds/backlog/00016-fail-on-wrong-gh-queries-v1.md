@@ -9,7 +9,7 @@ Source: agoge run 2026-12-11, findings 5 and 23 of 27 (MEDIUM verified lane heid
 
 ## Problem
 
-`tests/helpers/stubs/gh` ignores `--state`, `--label`, `--repo`, `--branch` and `--status`, `run view` prints nothing, and the master-failure fixture is empty. So no test can see a wrong query. In a scratch clone, changing all four `--state open` calls to `closed`, both label filters to `zzz` and the master query to `--status success` still passed `tests/github-state.bats` 11 of 11. Removing `--repo "$REPO"` from `list-dep-prs.sh` still passed `tests/list-dep-prs.bats` 8 of 8. Every wrong gh flag ships green, and PRDs 00003, 00008 and 00009 plan tests that depend on this stub. Separately, `tests/README.md` says "One branch remains uncovered" while its own tables mark branch-diff #4, github-state #10 and load-memories #2 as uncovered, and `list-dep-prs.sh` claims 4/4 coverage but has a fifth path (`|| continue` when `gh pr list` fails) with no row.
+`tests/helpers/stubs/gh` ignores `--state`, `--label`, `--repo`, `--branch` and `--status`, `run view` prints nothing, and the master-failure fixture is empty. So no test can see a wrong query. In a scratch clone, changing all four `--state open` calls to `closed`, both label filters to a label named zzz and the master query to `--status success` still passed `tests/github-state.bats` 11 of 11. Removing `--repo "$REPO"` from `list-dep-prs.sh` still passed `tests/list-dep-prs.bats` 8 of 8. Every wrong gh flag ships green, and PRDs 00003, 00008 and 00009 plan tests that depend on this stub. Separately, `tests/README.md` says "One branch remains uncovered" while its own tables mark branch-diff #4, github-state #10 and load-memories #2 as uncovered, and `list-dep-prs.sh` claims 4/4 coverage but has a fifth path (`|| continue` when `gh pr list` fails) with no row.
 
 ## Solution
 
@@ -19,14 +19,19 @@ Do not turn the stub into a fake gh. Make the stub log each call's arguments and
 - Tests assert on flag sets, not order (use `grep -c -- "--state open"` style checks on the log).
 - Fix `tests/README.md` so its summary names every uncovered branch and the `list-dep-prs.sh` table has a row for the `gh pr list fails -> repo skipped` path.
 
+Two parts depend on code that lower-numbered PRDs replace first. Each has a premise; a failed premise means skip that part and report it, never force it.
+
+- Premise A (the `list-dep-prs` part): `rg -n "gh pr list" skills/review-deps-prs/scripts/list-dep-prs.sh` returns a hit. PRD 00008 replaces the per-repo `gh pr list` loop with search queries and pins its own query flags and failure markers. If the premise fails, skip the two `list-dep-prs` tests, `GH_STUB_PR_LIST_FAIL` and the `list-dep-prs` README row.
+- Premise B (the `branch-diff` test): `tests/branch-diff.bats` has no test that runs the script in a repo without an `origin` remote. PRD 00002 adds such tests. If one exists, skip the new test and mark the branch covered in `tests/README.md`.
+
 ## Requirements
 
 ### Must have
 - A mutant that changes `--state open` to `--state closed` in `github-state.sh` fails `github-state: every issue and pr list call asks for open items`.
-- A mutant that removes `--repo "$REPO"` from `list-dep-prs.sh` fails `list-dep-prs: every pr list call targets its own repo`.
+- While premise A holds: a mutant that removes `--repo "$REPO"` from `list-dep-prs.sh` fails `list-dep-prs: every pr list call targets its own repo`.
 - A mutant that changes `--status failure` on the master query fails `github-state: master failure query asks for failure status on master`.
-- `list-dep-prs: repo whose pr list fails is skipped and the run exits 0` covers the fifth path.
-- `branch-diff: no origin remote falls back to local master as base` covers branch-diff branch 4.
+- While premise A holds: `list-dep-prs: repo whose pr list fails is skipped and the run exits 0` covers the fifth path.
+- While premise B holds: `branch-diff: no origin remote falls back to local master as base` covers branch-diff branch 4.
 - `tests/README.md` no longer contains "One branch remains uncovered", and its coverage claims match the tables.
 
 ### Nice to have
@@ -71,15 +76,15 @@ The README half was found by reading two docs against each other and is unverifi
 ## Tasks
 
 ### Phase 0: Stub
-- [ ] Add `GH_STUB_LOG` (if absent) and `GH_STUB_PR_LIST_FAIL` to the stub (no deps) - Acceptance: `rg -n "GH_STUB_LOG|GH_STUB_PR_LIST_FAIL" tests/helpers/stubs/gh` returns two or more hits; `tests/lib/bats-core/bin/bats tests/` still passes.
+- [ ] Add `GH_STUB_LOG` (if absent) to the stub; add `GH_STUB_PR_LIST_FAIL` only while premise A holds (no deps) - Acceptance: `rg -n "GH_STUB_LOG" tests/helpers/stubs/gh` returns a hit; while premise A holds, `rg -n "GH_STUB_PR_LIST_FAIL" tests/helpers/stubs/gh` returns a hit; `tests/lib/bats-core/bin/bats tests/github-state.bats tests/list-dep-prs.bats` still passes.
 
 ### Phase 1: Tests
 - [ ] Add `github-state: every issue and pr list call asks for open items` and `github-state: master failure query asks for failure status on master`; apply each mutant and watch the test fail (depends on: Phase 0) - Acceptance: `tests/lib/bats-core/bin/bats tests/github-state.bats -f "asks for"` passes on the real script.
-- [ ] Add `list-dep-prs: every pr list call targets its own repo` and `list-dep-prs: repo whose pr list fails is skipped and the run exits 0` (depends on: Phase 0) - Acceptance: `tests/lib/bats-core/bin/bats tests/list-dep-prs.bats -f "targets its own repo|pr list fails"` passes on the real script.
-- [ ] Add `branch-diff: no origin remote falls back to local master as base` (depends on: Phase 0) - Acceptance: `tests/lib/bats-core/bin/bats tests/branch-diff.bats -f "falls back to local master"` passes.
+- [ ] Check premise A. If it fails, skip this task and report the skip. Otherwise add `list-dep-prs: every pr list call targets its own repo` and `list-dep-prs: repo whose pr list fails is skipped and the run exits 0` (depends on: Phase 0) - Acceptance: `tests/lib/bats-core/bin/bats tests/list-dep-prs.bats -f "targets its own repo|pr list fails"` passes on the real script, or the completion note reports the skip with the premise output.
+- [ ] Check premise B. If it fails, skip this task and report the skip. Otherwise add `branch-diff: no origin remote falls back to local master as base` (depends on: Phase 0) - Acceptance: `tests/lib/bats-core/bin/bats tests/branch-diff.bats -f "falls back to local master"` passes, or the completion note names the existing no-remote test.
 
 ### Phase 2: Docs
-- [ ] Re-enumerate the branch tables in `tests/README.md`, fix the summary, add the `list-dep-prs` row (depends on: Phase 1) - Acceptance: `rg -n "One branch remains uncovered" tests/README.md` returns nothing; `rg -n "pr list fails" tests/README.md` returns a hit.
+- [ ] Re-enumerate the branch tables in `tests/README.md`, fix the summary, and add the `list-dep-prs` row while premise A holds (depends on: Phase 1) - Acceptance: `rg -n "One branch remains uncovered" tests/README.md` returns nothing; while premise A holds, `rg -n "pr list fails" tests/README.md` returns a hit.
 
 ## Success Criteria
 

@@ -18,7 +18,7 @@ Add a size guard to the script and stop Phase 2 from repeating what the script p
 - In `branch-diff.sh`, after `FORK_POINT` is set, compute `CHANGED=$(git diff --numstat "$FORK_POINT"..HEAD | awk '{a+=$1; d+=$2} END {print a+d+0}')` (binary files show `-` and count as 0).
 - Read the limit from `BRANCH_DIFF_MAX_LINES`, default `4000` (a guess; tune after use).
 - If `CHANGED` is greater than the limit, print `=== Full Diff ===`, then one line `FULL_DIFF_OMITTED: <CHANGED> changed lines exceed BRANCH_DIFF_MAX_LINES=<limit>; read the diffs of the files you need`, and nothing else for that section. Otherwise print the diff as today. Keep the Changed Files, Diff Stats and Commit History sections in both cases.
-- In `SKILL.md` Phase 2, replace the two-command block with: use the diff `branch-diff.sh` already printed; do not run the full `git diff` again. If the output contains `FULL_DIFF_OMITTED`, read the full diff only for the files the stats show matter most (`git diff <fork>..HEAD -- <path>`), and read changed files in full only for those. Keep the blast-radius paragraph.
+- In `skills/catchup/SKILL.md`, find the block under the `## Phase 2` heading (PRD 00002 rewrites its commands first, so do not match its current text). Replace the two-command block with: use the diff `branch-diff.sh` already printed; do not run the full `git diff` again. If the output contains `FULL_DIFF_OMITTED`, read the full diff only for the files the stats show matter most (`git diff <fork>..HEAD -- <path>`), and read changed files in full only for those. Keep the blast-radius paragraph.
 
 ## Requirements
 
@@ -38,15 +38,15 @@ Add a size guard to the script and stop Phase 2 from repeating what the script p
 - **Location**: `skills/catchup/scripts/branch-diff.sh`
 - **Responsibility**: size guard and marker.
 - **Exports**: env knob `BRANCH_DIFF_MAX_LINES`; output marker `FULL_DIFF_OMITTED`
-- New symbols: `BRANCH_DIFF_MAX_LINES`, `FULL_DIFF_OMITTED`
-- **Risk**: the 4000-line default is a guess. A guard that is too low hides diffs a user wants. PRD 00002 also edits this script (base branch detection); match by anchor text.
+- New symbols: `BRANCH_DIFF_MAX_LINES`, `FULL_DIFF_OMITTED`, `CHANGED`
+- **Risk**: the 4000-line default is a guess. A guard that is too low hides diffs a user wants. PRD 00002 also edits this script (base branch detection, a fetch warning); match by anchor text.
 
 ### Module: catchup skill
 - **Location**: `skills/catchup/SKILL.md`
 - **Responsibility**: Phase 2 reads what the script printed and handles the omitted case.
 - **Exports**: none
 - New symbols: none
-- **Risk**: the model must read the marker; test it with one headless catchup run on a branch over the limit.
+- **Risk**: the model must read the marker. This PRD does not check that, and it is not a task for the implementor: one headless catchup run on a branch over the limit is an attended follow-up for the operator (listed in the follow-ups of the agoge report).
 
 ### Module: tests and changelog
 - **Location**: `tests/branch-diff.bats`, `tests/README.md`, `CHANGELOG.md`
@@ -84,4 +84,4 @@ Not measured: how the Claude Code Bash tool truncates output of this size.
 
 ## Success Criteria
 
-- The named tests pass; `tests/lib/bats-core/bin/bats tests/` passes; the CI shellcheck set exits 0.
+- The named tests pass; `tests/lib/bats-core/bin/bats tests/` passes; the two `shellcheck` commands of the "Lint shell scripts" step in `.github/workflows/ci.yml` exit 0.

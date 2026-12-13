@@ -1,4 +1,5 @@
 ---
+catchup: force
 design: skip
 default_model: sonnet
 model_tier_rationale: every task carries exact shell text and a named bats test that fails loudly
@@ -16,21 +17,21 @@ Source: agoge run 2026-12-11, findings 2, 3, 4, 9, 10 and 16 of 27 (MEDIUM x3, L
 3. Multi-job CI failure: `gh run view ID --log-failed | tail -100` shows only the last 100 lines of the combined log. In a multi-job run those are cleanup lines and the aggregator job's message, not the error.
 4. Phantom branch: `%(refname:short)` prints `refs/remotes/origin/HEAD` as `origin`, so the skip for `origin/HEAD` never matches and `origin` shows as an active branch.
 5. Blank fallbacks: gh returns `""`, not null, for `reviewDecision` and an unfinished run's `conclusion`, so `// "PENDING"` and `// "running"` never fire and the report prints `review: , draft: false`.
-6. `GH_REPO`: gh obeys `GH_REPO`, but `gh repo view` in the header does not, so the header names one repo and every section comes from another.
+6. The GH_REPO environment variable: gh obeys it, but `gh repo view` in the header does not, so the header names one repo and every section comes from another.
 
 Each is cosmetic or misleading rather than destructive. They compound only in that the survey is the first thing a session reads.
 
 ## Solution
 
-Edit `skills/catchup/scripts/github-state.sh` by anchor text, not by line number (PRDs 00002 and 00003 edit the same file).
+Edit `skills/catchup/scripts/github-state.sh` by anchor text, not by line number. PRDs 00002 and 00003 have lower numbers and rewrite this file first. If they landed, the script resolves the default branch through `lib/resolve-base.sh` (read "the default branch" where this text says master), runs under `set -euo pipefail`, captures the status of each gh call and prints `(unavailable: ...)` markers. Keep those conventions: add no new `2>/dev/null ||` guard, and end every `grep` that may select nothing with `|| true`. The shell text below is written against the 0.5.2 script; where 00003 changed a line, keep its status capture and apply only the change described.
 
 1. Replace the `CURRENT_BRANCH=` line with:
    `CURRENT_BRANCH=$(git branch --show-current 2>/dev/null)` then `CURRENT_BRANCH=${CURRENT_BRANCH:-detached}`. The existing `!= "detached"` guard then skips the branch block, and the header reads `Current branch: detached`.
 2. In both failure blocks, change the jq output line to `"\(.databaseId) \(.createdAt[:10]) \(.headSha[:8]) \(.workflowName)"` and the reader to `read -r run_id date sha workflow`. The last variable takes the rest of the line. Keep `awk '{print $1}'` for the run id. The printed line stays `Run $run_id: $workflow — $date commit:$sha`.
-3. For the latest failed run in each block, replace the single `--log-failed | tail -100` with a per-job loop, at most 3 jobs: list failed jobs with `gh run view "$ID" --repo "$REPO" --json jobs -q '.jobs[] | select(.conclusion == "failure") | "\(.databaseId) \(.name)"'`; for each print `--- job: NAME ---`, then `gh run view --job JOB_ID --repo "$REPO" --log-failed 2>/dev/null | grep -B 25 -A 2 -F '##[error]'`. If grep prints nothing for a job, print `tail -100` of that job's log instead.
+3. For the latest failed run in each block, replace the single log excerpt (find it by `--log-failed`) with a per-job loop, at most 3 jobs. List failed jobs with `gh run view "$ID" --repo "$REPO" --json jobs -q '.jobs[] | select(.conclusion == "failure") | "\(.databaseId) \(.name)"'`. For each job print `--- job: NAME ---`, then capture the output and the exit status of `gh run view --job JOB_ID --repo "$REPO" --log-failed`. On a non-zero status print the failure text the script already uses for a failed log fetch (the `(unavailable: ...)` marker of PRD 00003, or `(could not fetch logs)` when 00003 has not landed). Otherwise print the lines that `grep -B 25 -A 2 -F '##[error]'` selects from the captured text; if it selects nothing, print the last 100 lines of the captured text.
 4. In the active-branch loop add `[ "$branch" = "origin" ] && continue` next to the existing `origin/HEAD` skip.
 5. Change `\(.reviewDecision // "PENDING")` to `\(if (.reviewDecision // "") == "" then "none required" else .reviewDecision end)`, and `\(.conclusion // "running")` to `\(if (.conclusion // "") == "" then "running" else .conclusion end)`.
-6. After `REPO` is detected, pass `--repo "$REPO"` to every later `gh` call (issue list, pr list, pr view, release list, run list, run view). `gh repo view` itself stays as is. `GH_REPO` then no longer changes where the data comes from, and the header and data agree.
+6. After `REPO` is detected, pass `--repo "$REPO"` to every later `gh` call (issue list, pr list, pr view, release list, run list, run view). `gh repo view` and `gh auth status` stay as they are (this includes the `gh repo view` call inside `lib/resolve-base.sh`). The GH_REPO variable then no longer changes where the data comes from, and the header and data agree.
 
 ## Requirements
 
@@ -40,7 +41,7 @@ Edit `skills/catchup/scripts/github-state.sh` by anchor text, not by line number
 - A two-job failure prints one `--- job: NAME ---` block per failed job, each with that job's error lines.
 - No output line starts with `  origin (`.
 - An empty `reviewDecision` prints `review: none required`; an empty `conclusion` prints `running`.
-- Every `gh` call after repo detection carries `--repo`, shown by the stub's argv log.
+- Every `gh` call after repo detection, other than `gh repo view` and `gh auth status`, carries `--repo`, shown by the stub's argv log.
 - `CHANGELOG.md` `[Unreleased]` `### Fixed` has one entry prefixed `**catchup**:` for the six fixes.
 
 ### Nice to have
@@ -53,7 +54,7 @@ Edit `skills/catchup/scripts/github-state.sh` by anchor text, not by line number
 - **Responsibility**: the six output fixes above.
 - **Exports**: none
 - New symbols: none
-- **Risk**: Item 3 adds up to 3 gh calls per failure and relies on `##[error]` markers in GitHub logs. Item 6 makes the script ignore `GH_REPO` on purpose. PRDs 00002 and 00003 touch the same file, so match by anchor text.
+- **Risk**: Item 3 adds up to 3 gh calls per failure and relies on `##[error]` markers in GitHub logs. Item 6 makes the script ignore the GH_REPO variable on purpose. PRDs 00002 and 00003 rewrite the same file first, so match by anchor text and keep their conventions (see Solution).
 
 ### Module: gh stub and fixtures
 - **Location**: `tests/helpers/stubs/gh`, `tests/fixtures/runs-master-fail.json`, `tests/fixtures/jobs-failed.json`, `tests/fixtures/prs-empty-review.json`
@@ -63,8 +64,8 @@ Edit `skills/catchup/scripts/github-state.sh` by anchor text, not by line number
 - **Risk**: the stub drifts from real gh again. PRD 00016 hardens it.
 
 ### Module: github-state tests
-- **Location**: `tests/github-state.bats`, `tests/README.md`
-- **Responsibility**: one regression test per fix. Re-enumerate the github-state branch table in `tests/README.md`; the master-failures branch (10) is now covered.
+- **Location**: `tests/github-state.bats`, `tests/README.md`, `CHANGELOG.md`
+- **Responsibility**: one regression test per fix, and the changelog entry. Re-enumerate the github-state branch table in `tests/README.md`; the master-failures branch (10) is now covered.
 - **Exports**: none
 - New symbols: `github-state: detached HEAD prints detached and skips the branch failures block`, `github-state: workflow name with spaces renders whole`, `github-state: multi-job failure prints an error excerpt per failed job`, `github-state: origin/HEAD is not listed as an active branch`, `github-state: empty review decision and conclusion print fallback words`, `github-state: every gh call after repo detection passes --repo`
 
@@ -104,4 +105,4 @@ Regression tests are the six named bats cases; each must fail on the unmodified 
 
 ## Success Criteria
 
-- The six named bats tests pass; `tests/lib/bats-core/bin/bats tests/` passes; `shellcheck --shell=bash -S warning tests/*.bats` and the CI shellcheck set exit 0.
+- The six named bats tests pass; `tests/lib/bats-core/bin/bats tests/` passes; the two `shellcheck` commands of the "Lint shell scripts" step in `.github/workflows/ci.yml` exit 0.

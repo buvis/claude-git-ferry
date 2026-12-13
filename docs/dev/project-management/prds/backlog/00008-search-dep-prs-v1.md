@@ -24,7 +24,7 @@ Replace the per-repo fan-out with a constant number of owner-scoped search queri
 - **Description**: Fetch candidate PRs with 1-3 `gh search prs` queries instead of N `gh pr list` calls.
 - **Inputs**: Owner set = unique `.owner.login` from `gh api user/repos --paginate`; gh. Note (2026-10-25): `gh repo list` without an owner argument returns only the account's own repos, never organization ones, so the owner set comes from `gh api user/repos --paginate` (which the shipped script now uses).
 - **Outputs**: Combined candidate JSON (number, title, author, labels, createdAt, url, repository).
-- **Behavior**: One query per detection axis — `--author app/renovate`, `--author app/dependabot`, and a title-keyword query covering the manual patterns (`chore(deps)`, `fix(deps)`, `bump`, `update`, `[security]` as `in:title` terms) — each `--state open`, scoped to the user's owners so results never include foreign repos, with `--limit` set from `GIT_FERRY_DEP_PR_LIMIT` (default 200; gh's default of 30 truncates silently). If the owner list overflows GitHub's search-qualifier length limit, chunk owners across repeated queries.
+- **Behavior**: One query per detection axis — `--author app/renovate`, `--author app/dependabot`, and a title-keyword query covering the manual patterns (`chore(deps)`, `fix(deps)`, `bump`, `update`, `[security]` as `in:title` terms) — each `--state open`, each with `--archived=false` (an archived repo cannot take a merge; agoge report, finding 13: 7 of the 38 reachable repos are archived and 3 of their open PRs match the filter today; `gh search prs --help` documents the flag, checked 2026-12-13), scoped to the user's owners so results never include foreign repos, with `--limit` set from `GIT_FERRY_DEP_PR_LIMIT` (default 200; gh's default of 30 truncates silently). If the owner list overflows GitHub's search-qualifier length limit, chunk owners across repeated queries.
 
 #### Feature: Precise client-side filter
 - **Description**: Keep the anchored jq filter as the source of truth for what counts as a dependency PR.
@@ -52,7 +52,7 @@ A failed query names what is missing instead of vanishing (00003 marker conventi
 #### Feature: SKILL.md gap consumption
 - **Description**: The skill reports partial coverage instead of implying a full sweep.
 - **Inputs**: Script output including markers and the gap count.
-- **Outputs**: Step 1 wording matches the search mechanism; step 3 flags "triage partial: N scopes unavailable" when the gap count is non-zero; the error-handling "Rate limited" row points at the markers.
+- **Outputs**: Step 1 wording matches the search mechanism; the bot-login list in step 1 (the **Author** line) names all four forms (`app/renovate`, `renovate[bot]`, `app/dependabot`, `dependabot[bot]`; today it omits `app/dependabot`, agoge report, finding 18); step 3 flags "triage partial: N scopes unavailable" when the gap count is non-zero; the error-handling "Rate limited" row points at the markers.
 - **Behavior**: Prose update only; tiering and action steps unchanged.
 
 #### Feature: gh stub search support
@@ -118,7 +118,7 @@ No hard dependencies. Soft sequencing: this PRD reuses the exact marker/gap-summ
 
 **Tasks**:
 - [ ] Extend the gh stub and fixtures: `gh search prs` replays fixture JSON per query axis (renovate author, dependabot author, title keywords); an env knob fails one chosen query; `gh api user/repos --paginate` returns an owner fixture (owner set = unique `.owner.login`) (no deps) - Acceptance: stub answers all three query shapes deterministically; the knob makes exactly one query exit non-zero; unsupported invocations still fail loud.
-- [ ] Write failing tests: happy path (renovate PR listed once under its repo header), dedupe (PR matching author and title queries appears once), injected query failure yields the `(unavailable: …)` marker plus non-zero gap count while other results still print, clean run ends with a zero-gap trailer, failed owner enumeration exits 1 with the existing stderr message `gh api user/repos failed; run 'gh auth status'`, empty owner list exits 1 with the existing "No repos found or gh not authenticated" message (no deps) - Acceptance: red before the rewrite; the existing `tests/list-dep-prs.bats` cases are updated or replaced, not silently deleted.
+- [ ] Write failing tests: happy path (renovate PR listed once under its repo header), dedupe (PR matching author and title queries appears once), injected query failure yields the `(unavailable: …)` marker plus non-zero gap count while other results still print, clean run ends with a zero-gap trailer, every `gh search prs` call carries `--archived=false` (asserted with the owner-qualifier check), failed owner enumeration exits 1 with the existing stderr message `gh api user/repos failed; run 'gh auth status'`, empty owner list exits 1 with the existing "No repos found or gh not authenticated" message (no deps) - Acceptance: red before the rewrite; the existing `tests/list-dep-prs.bats` cases are updated or replaced, not silently deleted.
 
 **Exit Criteria**: New suite fails for the right reasons; `tests/README.md` plan updated.
 
@@ -134,8 +134,8 @@ No hard dependencies. Soft sequencing: this PRD reuses the exact marker/gap-summ
 **Goal**: The skill consumes the new contract.
 
 **Tasks**:
-- [ ] Update SKILL.md: step 1 describes search-based discovery; step 3 flags partial triage when the gap count is non-zero; the error-handling rate-limit row references the markers (depends on: Phase 1) - Acceptance: no wording claims a full sweep when gaps exist.
-- [ ] CHANGELOG `Fixed` entry (rate-limited repos no longer vanish from dep triage; discovery is constant-call) (depends on: Phase 1) - Acceptance: entry under Unreleased.
+- [ ] Update SKILL.md: step 1 describes search-based discovery; the bot-login list names all four forms; step 3 flags partial triage when the gap count is non-zero; the error-handling rate-limit row references the markers (depends on: Phase 1) - Acceptance: no wording claims a full sweep when gaps exist; `rg -n "app/dependabot" skills/review-deps-prs/SKILL.md` returns a hit.
+- [ ] CHANGELOG `Fixed` entry (rate-limited repos no longer vanish from dep triage; discovery is constant-call; PRs in archived repos are no longer listed) (depends on: Phase 1) - Acceptance: entry under Unreleased.
 
 **Exit Criteria**: A simulated failed query produces a skill-level report that names the gap.
 
@@ -151,7 +151,7 @@ No hard dependencies. Soft sequencing: this PRD reuses the exact marker/gap-summ
 
 ## Risks
 
-- **Unscoped search queries all of GitHub**: owner scoping is mandatory; a bats assertion pins that the stub receives owner qualifiers so a regression cannot slip in.
+- **Unscoped search queries all of GitHub**: owner scoping is mandatory; a bats assertion pins that the stub receives owner qualifiers and `--archived=false` so a regression cannot slip in.
 - **Search net narrower than the regexes**: the jq filter can only narrow, never recover a PR the search missed, so the search terms must be a superset of every anchored pattern; fixtures include one title per regex branch to prove coverage.
 - **Bot author shape differs in search results**: `gh search prs` returns bot authors as `renovate[bot]` with `is_bot:false`; `gh pr list` returns `app/renovate` with `is_bot:true` (same report, finding 18). Classification must key on the login and accept both forms, never on `is_bot`.
 - **Search API quirks**: the search endpoint has its own 30 req/min budget — ample for <= 3 calls; results can be seconds-stale, acceptable for triage and noted in the script header.

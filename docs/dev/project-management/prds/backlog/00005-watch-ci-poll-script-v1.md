@@ -20,10 +20,10 @@ Anyone running watch-ci after a push: they get the same outcome with one tool ca
 One blocking script call that returns when CI finishes or limits are hit.
 
 #### Feature: Resolve target run
-- **Description**: Find the workflow run for the current branch HEAD.
-- **Inputs**: Current branch, `git rev-parse HEAD`, gh.
+- **Description**: Find the workflow run for the current commit.
+- **Inputs**: `git rev-parse HEAD`, gh.
 - **Outputs**: A run id, or a `RESULT: no_runs` outcome.
-- **Behavior**: `gh run list --branch <branch>` filtered to `headSha == HEAD`; if absent, wait 10s and retry once (a just-pushed run may not be registered yet); still absent -> report no_runs.
+- **Behavior**: `gh run list --commit "$(git rev-parse HEAD)" --limit 5 --json databaseId,status,conclusion,workflowName,createdAt,headSha`, and take the most recent run. No branch name is used, so a detached HEAD (a checked-out release tag) works. If absent, wait 10s and retry once (a just-pushed run may not be registered yet); still absent -> report no_runs. Amended 2026-12-13 (agoge report `docs/dev/project-management/audit-results/agoge-2026-12-11.md`, finding 11): the shipped step runs `gh run list --branch $(git branch --show-current)`, which on a detached HEAD becomes `--branch --limit` and fails with a gh usage error. `gh run list --help` documents `--commit` (checked 2026-12-13).
 
 #### Feature: Poll until completion
 - **Description**: Block until the run completes or the timeout fires.
@@ -38,10 +38,10 @@ One blocking script call that returns when CI finishes or limits are hit.
 - **Behavior**: Only on `conclusion: failure`; a log-fetch error prints an `(unavailable: ...)` marker instead of failing the whole watch.
 
 #### Feature: Notify via ntfy
-- **Description**: Optional push notification on completion.
-- **Inputs**: `NTFY_URL`, `NTFY_TOPIC` env vars; the conclusion and branch.
-- **Outputs**: A curl POST, or nothing when unset.
-- **Behavior**: Fire only when both vars are set; a notification failure is reported but never changes the exit outcome.
+- **Description**: Optional notification on completion, by the first rule that applies. This is the rule order that 0.5.2 shipped in `skills/watch-ci/SKILL.md` step 4; the script keeps it.
+- **Inputs**: The file `$HOME/.claude/hooks/notify.py` (when it exists); `NTFY_URL`, `NTFY_TOPIC` env vars; the conclusion, the repo and the branch (the short commit hash when HEAD is detached).
+- **Outputs**: One notification, or nothing when no rule applies.
+- **Behavior**: Rule 1: when `$HOME/.claude/hooks/notify.py` exists, run `python3 "$HOME/.claude/hooks/notify.py" --send "CI <conclusion>" "<repo> <branch>"`. Rule 2: when `NTFY_URL` and `NTFY_TOPIC` are both set, run `curl -sS --fail-with-body --netrc-optional -d "CI <conclusion> for <branch>" "${NTFY_URL}/${NTFY_TOPIC}"`. If rule 1 exits non-zero and rule 2 applies, fall through to rule 2 (agoge report, finding 25: another user's `notify.py` may expect a different interface, and today its failure stops the ntfy fallback). Report a notification error only when no rule delivered; a notification failure never changes the exit outcome. The tests run with `HOME` set to a temp directory, so the real hook never runs.
 
 #### Feature: Structured outcome
 - **Description**: A machine-readable final line plus matching exit code.
@@ -103,7 +103,7 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 
 **Tasks**:
 - [ ] Extend the gh stub/fixtures so `gh run list`/`gh run view` replay a scripted sequence (in_progress -> completed) and can simulate rate-limit stderr (no deps) - Acceptance: stub replays a sequence file deterministically.
-- [ ] Write failing `watch-run.bats`: success path, failure path with log collection, no_runs after retry, timeout with tiny `WATCH_CI_TIMEOUT_SECONDS`, ntfy fired only when both env vars set (no deps) - Acceptance: tests fail before the script exists.
+- [ ] Write failing `watch-run.bats`: success path, failure path with log collection, no_runs after retry, timeout with tiny `WATCH_CI_TIMEOUT_SECONDS`, ntfy fired only when both env vars set, a detached HEAD resolves the run by commit, a fake `notify.py` in the temp `HOME` is called when it exists, a `notify.py` that exits 1 falls through to ntfy (no deps) - Acceptance: tests fail before the script exists.
 
 **Exit Criteria**: Test list covers every RESULT value; all red.
 
@@ -120,7 +120,7 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 
 **Tasks**:
 - [ ] Rewrite SKILL.md to call the script and branch on RESULT; keep the debugging offer and error-handling table (depends on: Phase 1) - Acceptance: `rg -n 'sleep|every 30 seconds|poll again' skills/watch-ci/SKILL.md` returns nothing and `rg -n 'scripts/watch-run.sh' skills/watch-ci/SKILL.md` returns one hit.
-- [ ] CHANGELOG `Changed` entry (watch-ci now polls via a script) (depends on: Phase 1) - Acceptance: entry under Unreleased.
+- [ ] CHANGELOG `Changed` entry (watch-ci now polls via a script) and two `Fixed` entries prefixed `**watch-ci**:` (works on a detached HEAD; falls back to ntfy when the notify hook fails) (depends on: Phase 1) - Acceptance: the three entries are under Unreleased.
 
 **Exit Criteria**: `tests/lib/bats-core/bin/bats tests/watch-run.bats` green.
 
@@ -131,6 +131,8 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 - **Happy path**: completed/failure -> failed-job section, log-failed section, `RESULT: failure`, non-zero exit.
 - **Edge case**: no run for HEAD on first query, present on retry -> watched normally; absent on both -> `RESULT: no_runs`.
 - **Edge case**: timeout reached while in_progress -> `RESULT: timeout`, last-seen status reported.
+- **Edge case**: detached HEAD -> the run is found by commit; the notification names the short commit hash.
+- **Error case**: `notify.py` exists and exits 1, ntfy vars set -> the curl runs; no notification error is reported.
 - **Error case**: gh unauthenticated -> non-zero exit, documented message, no RESULT line.
 
 ## Risks
@@ -138,4 +140,5 @@ No dependencies - built first. Tests reuse the existing 00001 harness (temp repo
 - **Sleeps make tests slow**: all intervals env-overridable; tests set them near zero. Never hardcode the 30s/900s values inline.
 - **Polling semantics drift from gh's JSON shape**: the stub fixtures mirror real `gh run list/view --json` output captured once; a comment in the fixture notes the gh version.
 - **Long-blocking Bash call in the harness**: the Bash tool default timeout (120s) is below the 15-minute watch ceiling; SKILL.md must tell the agent to pass an explicit timeout when invoking the script.
-- **Default-branch coupling**: the script takes the current branch from git, never hardcodes `master`/`main`, consistent with the distributed-plugin rule (see PRD 00002).
+- **Default-branch coupling**: the script selects the run by commit and needs no branch name; it never hardcodes `master`/`main`, consistent with the distributed-plugin rule (see PRD 00002). Selecting by commit shows every run for that commit, not only the current branch's; that is intended.
+- **Double notification**: a failing hook may have acted before it failed, so the fall-through can send a second notification. Accepted.

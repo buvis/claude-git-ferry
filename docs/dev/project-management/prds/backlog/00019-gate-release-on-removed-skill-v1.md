@@ -15,7 +15,7 @@ Source: agoge run 2026-12-11, finding 8 of 27 (MEDIUM, verified, lane wendy), `d
 
 Refuse a release that deletes a `SKILL.md` since the last tag unless the changelog records the removal.
 
-In `dev/bin/release-checks`, after the existing loop:
+In `dev/bin/release-checks`, directly after the existing `SKILL.md` loop and before any later gate (PRD 00004 adds bats and shellcheck gates to this file first; this check must run before them, so that its tests do not depend on them):
 
 - `last_tag=$(git describe --tags --abbrev=0 2>/dev/null || true)`. If empty, skip the check.
 - `removed=$(git diff --name-status "$last_tag" -- 'skills/*/SKILL.md' | awk '$1 == "D" {print $2}')`.
@@ -25,8 +25,9 @@ In `dev/bin/release-checks`, after the existing loop:
 
 ### Must have
 - A repo with tag `v1`, a `skills/a/SKILL.md` deleted after the tag and no `### Removed` in `[Unreleased]`: `dev/bin/release-checks` exits 1 and stderr contains `skill removed since v1`.
-- The same repo with `### Removed` under `[Unreleased]`: exits 0.
-- A repo with no tags: the check is skipped, exit 0.
+- The same repo with `### Removed` under `[Unreleased]`: the output does not contain `skill removed since`.
+- A repo with no tags: the check is skipped, and the output does not contain `skill removed since`.
+- The last two tests do not assert the exit code: the gates that run after this check (PRD 00004) decide it, and the temp repo has no test suite.
 - No CHANGELOG entry: release tooling is not user-visible.
 
 ### Nice to have
@@ -39,7 +40,7 @@ In `dev/bin/release-checks`, after the existing loop:
 - **Responsibility**: the removed-skill gate and its test.
 - **Exports**: none
 - New symbols: `release-checks: refuses a skill deletion with no Removed entry`, `release-checks: allows a skill deletion recorded under Removed`, `release-checks: skips the removal check when no tag exists`
-- **Risk**: The release script runs `release-checks` before it stamps the changelog, so `[Unreleased]` still exists then; confirm that against the current `release-plugin` before relying on it. PRD 00004 also edits `release-checks` (bats and shellcheck gates); match by anchor text. A deliberate removal must write `### Removed` before it releases.
+- **Risk**: The shared release script (`scripts/release-plugin` in buvis/claude-plugins) first requires a non-empty `[Unreleased]` section, then runs `release-checks`, and stamps the changelog only after that, so `[Unreleased]` exists when this gate runs (read on 2026-12-13; nothing to confirm at build time). PRD 00004 also edits `release-checks` (bats and shellcheck gates); match by anchor text. A deliberate removal must write `### Removed` before it releases.
 
 ### Dependencies
 - release checks: No dependencies (foundation)
@@ -68,4 +69,4 @@ Control: removing skills/catchup/SKILL.md, whose scripts/ stays, was refused: `E
 
 ## Success Criteria
 
-- The three tests pass; `tests/lib/bats-core/bin/bats tests/` passes; `shellcheck --shell=bash -S warning tests/*.bats` and the CI shellcheck set exit 0.
+- The three tests pass; `tests/lib/bats-core/bin/bats tests/` passes; the two `shellcheck` commands of the "Lint shell scripts" step in `.github/workflows/ci.yml` exit 0.

@@ -40,7 +40,7 @@ Make Step 3 a hard stop and make Step 5 conditional on the user's reply.
 - **Responsibility**: Step 3 ends in a hard stop; Step 5 runs only after the reply.
 - **Exports**: none
 - New symbols: none
-- **Risk**: This is prose, and prose can still lose to a strong global instruction. After the edit, run the headless journey from the Test Strategy twice and record the result in the PR. If the model still pushes, add a take/skip list argument so an unattended caller passes its decision explicitly (a follow-up PRD, not this one).
+- **Risk**: This is prose, and prose can still lose to a strong global instruction. Not part of this PRD and not a task for its implementor: after it lands, the operator runs the headless journey from the Test Strategy twice (attended; listed in the follow-ups of the agoge report). If the model still pushes, a follow-up PRD adds a take/skip list argument so an unattended caller passes its decision explicitly.
 
 ### Dependencies
 - catchup-upstream skill: No dependencies (foundation)

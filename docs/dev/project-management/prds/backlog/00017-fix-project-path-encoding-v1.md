@@ -51,9 +51,9 @@ Real HOME: bash list-task-sessions.sh /private/var/folders/m6/.../T/tmp_gufxhcn/
 
 ### Phase 0: Fix
 - [ ] Add `load-memories: finds the memory dir for a project path containing an underscore`; watch it fail - Acceptance: `tests/lib/bats-core/bin/bats tests/load-memories.bats -f "underscore"` fails on the unmodified script.
-- [ ] Replace `tr '/.' '-'` with `sed 's/[^a-zA-Z0-9]/-/g'` in `load-memories.sh`, and in `list-task-sessions.sh` with its test only if the file exists (depends on: previous task) - Acceptance: `tests/lib/bats-core/bin/bats tests/load-memories.bats -f "underscore"` passes; `rg -n "tr '/\.' '-'" skills tests` returns nothing.
+- [ ] Replace `tr '/.' '-'` with `sed 's/[^a-zA-Z0-9]/-/g'` in `load-memories.sh`, and in `list-task-sessions.sh` with its test only if the file exists. In `tests/load-memories.bats` make the same replacement in the `enc=` helper and in the header comment, which both repeat the old expression (PRD 00011 may have reworded the comment; change whatever names `tr '/.' '-'`) (depends on: previous task) - Acceptance: `tests/lib/bats-core/bin/bats tests/load-memories.bats -f "underscore"` passes; `rg -n "tr '/\.' '-'" skills tests` returns nothing.
 - [ ] Add the `### Fixed` entry under `[Unreleased]` in `CHANGELOG.md` (depends on: previous task) - Acceptance: `rg -n "^- \*\*catchup\*\*: .*underscore|^- \*\*catchup\*\*: .*non-alphanumeric" CHANGELOG.md` returns a hit in `[Unreleased]`.
 
 ## Success Criteria
 
-- The named tests pass; `tests/lib/bats-core/bin/bats tests/` passes; the CI shellcheck set exits 0.
+- The named tests pass; `tests/lib/bats-core/bin/bats tests/` passes; the two `shellcheck` commands of the "Lint shell scripts" step in `.github/workflows/ci.yml` exit 0.

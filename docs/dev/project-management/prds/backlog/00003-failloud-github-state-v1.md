@@ -56,7 +56,8 @@ skills/catchup/scripts/
 └── github-state.sh        # Maps to: Trustworthy GitHub-state reporting
 skills/catchup/SKILL.md    # Maps to: Phase 5 surfaces partial state
 tests/
-└── github-state.bats      # Maps to: failure-vs-empty assertions (extends existing suite from 00001)
+├── github-state.bats      # Maps to: failure-vs-empty assertions (extends existing suite from 00001)
+└── helpers/stubs/gh       # stub knob GH_STUB_AUTH_MSG (EXTEND)
 ```
 
 ### Module: skills/catchup/scripts/github-state.sh
@@ -64,7 +65,7 @@ tests/
 - **Responsibility**: Survey GitHub state and report honestly, distinguishing failure from emptiness.
 - **Exports**:
   - the script's stdout contract: per-section markers plus a trailing gap summary
-- New symbols: `GIT_FERRY_PRIORITY_LABELS`, `GH_STUB_AUTH_MSG` (test stub knob in `tests/helpers/stubs/gh`)
+- New symbols: `GIT_FERRY_PRIORITY_LABELS`, `GH_STUB_AUTH_MSG`
 
 ### Module: skills/catchup/SKILL.md
 - **Maps to capability**: Skill consumption of gaps
@@ -105,7 +106,7 @@ No dependencies - built first. Tests extend the existing `tests/github-state.bat
 - [ ] Adopt `set -euo pipefail` in github-state.sh (assessment G8: adopt as touched) (depends on: Phase 0) - Acceptance: the full github-state suite passes under strict mode; unset-variable and mid-pipeline failures no longer pass silently.
 - [ ] Fix the pipe-defeated log guards at `skills/catchup/scripts/github-state.sh:115` and `skills/catchup/scripts/github-state.sh:138`: `gh run view … --log-failed 2>/dev/null | tail -100 || echo "(could not fetch logs)"` — the `|| echo` guards the pipeline's status, which is `tail`'s exit 0, so it can never fire. Capture the gh output first (explicit status check, per the marker convention) rather than relying on pipefail alone (depends on: Phase 0) - Acceptance: a stubbed failing `gh run view --log-failed` produces the failure marker, not silence or an empty log section.
 
-- [ ] Show gh's own message when the startup auth check fails (finding 15): at `skills/catchup/scripts/github-state.sh:14` capture the output of `gh auth status` instead of sending it to `/dev/null`; on failure print `ERROR: gh auth status failed:` followed by gh's own output, then the hint `(run 'gh auth login' if this is an authentication error)`, and exit 1 as today. Add a stub knob `GH_STUB_AUTH_MSG` (when non-empty, `auth status` prints that text on stderr and exits 1) and update the existing test `github-state: unauthenticated gh exits 1 with auth error` (depends on: Phase 0) - Acceptance: with `GH_STUB_AUTH_MSG="proxyconnect tcp: connection refused"` the output contains that text and the exit code is 1; the output no longer contains `gh not authenticated`.
+- [ ] Show gh's own message when the startup auth check fails (finding 15): at the `gh auth status` check near the top of `skills/catchup/scripts/github-state.sh`, capture the output of `gh auth status` instead of sending it to `/dev/null`; on failure print `ERROR: gh auth status failed:` followed by gh's own output, then the hint `(run 'gh auth login' if this is an authentication error)`, and exit 1 as today. Add a knob `GH_STUB_AUTH_MSG` to the stub `tests/helpers/stubs/gh` (when non-empty, `auth status` prints that text on stderr and exits 1) and update the existing test `github-state: unauthenticated gh exits 1 with auth error` (depends on: Phase 0) - Acceptance: with `GH_STUB_AUTH_MSG="proxyconnect tcp: connection refused"` the output contains that text and the exit code is 1; the output no longer contains `gh not authenticated`.
 
 **Exit Criteria**: github-state.bats green; shellcheck clean; no path collapses error into "(none)".
 
