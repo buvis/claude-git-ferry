@@ -16,7 +16,7 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
   No test shows that the model reads the marker and loads only the diffs it needs.
   Setup: a scratch repo with a feature branch of more than 4000 changed lines.
   Pass: the session does not run the full `git diff` again and reads selected files only.
-- [ ] Decide: how to run the agoge security lane (the model safeguards stopped it on 2026-12-13)
+- [x] Decide: how to run the agoge security lane (the model safeguards stopped it on 2026-12-13)
   State: the profile asserts the authorization (your edit, not committed). The lane was
   dispatched alone at `faeb511` on claude-fable-5-2. The cyber safeguards of that model
   stopped the agent before it returned a result. Lane status: unverified. The record is in
@@ -30,3 +30,5 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
   Option 3: drop the runtime lane for this repo. Write one PRD with bats regression
   tests for the seven probe areas in the profile row of trudy. This does not cover
   hostile text from GitHub that reaches the model.
+  Answer of the operator, 2026-12-13: option 1, Opus 5.5.
+- [ ] Run the agoge security lane on Opus 5.5 and write its report
