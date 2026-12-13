@@ -7,9 +7,26 @@ for skill_dir in skills/*/; do
   [ -f "$skill_dir/SKILL.md" ] || { echo "Error: $skill_dir missing SKILL.md" >&2; exit 1; }
 done
 
-if find skills -name 'test_*.py' -print -quit 2>/dev/null | grep -q .; then
-  test_dirs=$(find skills -name 'test_*.py' -exec dirname {} \; | sort -u)
-  for d in $test_dirs; do
-    (cd "$d" && uv run --with pytest python -m pytest -q)
-  done
+if [ ! -d tests ]; then
+  echo "Error: tests/ directory not found - this repo's bats suite is required" >&2
+  exit 1
 fi
+if [ ! -x tests/lib/bats-core/bin/bats ]; then
+  echo "Error: tests/lib/bats-core/bin/bats not found - run 'git submodule update --init' first" >&2
+  exit 1
+fi
+tests/lib/bats-core/bin/bats tests/
+
+if ! command -v shellcheck >/dev/null 2>&1; then
+  echo "Error: shellcheck not installed - install it (e.g. 'brew install shellcheck' or via mise) first" >&2
+  exit 1
+fi
+shellcheck -S warning \
+  skills/catchup/scripts/*.sh \
+  skills/review-deps-prs/scripts/*.sh \
+  dev/bin/release \
+  dev/bin/release-checks \
+  dev/bin/print-release-notes \
+  tests/helpers/common.bash \
+  tests/helpers/stubs/gh
+shellcheck --shell=bash -S warning tests/*.bats
