@@ -9,8 +9,24 @@ LIB="$BATS_TEST_DIRNAME/../lib/resolve-base.sh"
 STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
 
 # Source the resolver and call it; print its stdout for the test to assert on.
+# Resolve bash and git's absolute paths once, in the caller's normal PATH.
+# Several tests below narrow PATH to a dir with no `gh` to prove the
+# tiers that must work without it — but resolve_base_branch's own tiers 3-4
+# still shell out to `git`, so that narrowed dir must still resolve it.
+BASH_BIN="$(command -v bash)"
+GIT_BIN="$(command -v git)"
+
 call_resolver() {
-  bash -c "source '$LIB'; resolve_base_branch"
+  "$BASH_BIN" -c "source '$LIB'; resolve_base_branch"
+}
+
+# Build a PATH-stub dir with a `git` symlink but no `gh`, so `command -v gh`
+# genuinely fails without also breaking the resolver's own git calls.
+no_gh_path() {
+  local dir="$TEST_TEMP_DIR/no-gh"
+  mkdir -p "$dir"
+  ln -sf "$GIT_BIN" "$dir/git"
+  echo "$dir"
 }
 
 @test "resolve-base: tier 1 - origin/HEAD symref set to main" {
@@ -49,8 +65,7 @@ call_resolver() {
   git remote add origin "$TEST_TEMP_DIR/nonexistent"
   git update-ref refs/remotes/origin/main "$(git rev-parse HEAD)"
 
-  mkdir -p "$TEST_TEMP_DIR/empty"
-  PATH="$TEST_TEMP_DIR/empty" run call_resolver
+  PATH="$(no_gh_path)" run call_resolver
   [ "$status" -eq 0 ]
   [ "$output" = "main" ]
 }
@@ -59,8 +74,7 @@ call_resolver() {
   git remote add origin "$TEST_TEMP_DIR/nonexistent"
   git update-ref refs/remotes/origin/master "$(git rev-parse HEAD)"
 
-  mkdir -p "$TEST_TEMP_DIR/empty"
-  PATH="$TEST_TEMP_DIR/empty" run call_resolver
+  PATH="$(no_gh_path)" run call_resolver
   [ "$status" -eq 0 ]
   [ "$output" = "master" ]
 }
@@ -68,16 +82,14 @@ call_resolver() {
 @test "resolve-base: tier 4 - no remote at all, local main branch exists" {
   git branch -M main
 
-  mkdir -p "$TEST_TEMP_DIR/empty"
-  PATH="$TEST_TEMP_DIR/empty" run call_resolver
+  PATH="$(no_gh_path)" run call_resolver
   [ "$status" -eq 0 ]
   [ "$output" = "main" ]
 }
 
 @test "resolve-base: tier 4 fallback - no remote, local master branch exists" {
   # setup() already leaves the repo on a branch named master.
-  mkdir -p "$TEST_TEMP_DIR/empty"
-  PATH="$TEST_TEMP_DIR/empty" run call_resolver
+  PATH="$(no_gh_path)" run call_resolver
   [ "$status" -eq 0 ]
   [ "$output" = "master" ]
 }
@@ -85,8 +97,7 @@ call_resolver() {
 @test "resolve-base: tier 5 - nothing resolves, falls back to literal master" {
   git branch -M trunk
 
-  mkdir -p "$TEST_TEMP_DIR/empty"
-  PATH="$TEST_TEMP_DIR/empty" run call_resolver
+  PATH="$(no_gh_path)" run call_resolver
   [ "$status" -eq 0 ]
   [ "$output" = "master" ]
 }
