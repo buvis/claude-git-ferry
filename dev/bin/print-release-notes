@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Prints the CHANGELOG.md section body for one version.
+# Usage: dev/bin/print-release-notes <version>   (version WITHOUT brackets, e.g. 0.5.2)
+set -euo pipefail
+
+if [ "$#" -ne 1 ]; then
+  echo "Usage: print-release-notes <version>" >&2
+  exit 1
+fi
+
+VERSION="$1"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+CHANGELOG="$REPO_ROOT/CHANGELOG.md"
+
+if [ ! -f "$CHANGELOG" ]; then
+  echo "Error: $CHANGELOG not found" >&2
+  exit 1
+fi
+
+# Fixed-string match: $VERSION is never used as a regex.
+HEADING="## [$VERSION]"
+if ! grep -qF "$HEADING" "$CHANGELOG"; then
+  echo "Error: no CHANGELOG section for version $VERSION" >&2
+  exit 1
+fi
+
+# Opening heading needs exact full-line equality; any later "## [" line ends the section.
+NOTES=$(awk -v heading="$HEADING" '
+  $0 == heading { found=1; next }
+  found && index($0, "## [") == 1 { exit }
+  found { print }
+' "$CHANGELOG")
+
+# Trim leading/trailing blank-or-whitespace-only lines only; embedded blank lines are preserved.
+TRIMMED=$(printf '%s' "$NOTES" | sed -e '/[^[:space:]]/,$!d' -e ':a' -e '/^[[:space:]]*\n*$/{$d;N;ba' -e '}')
+
+if [ -z "$TRIMMED" ]; then
+  echo "Error: CHANGELOG section for $VERSION is empty" >&2
+  exit 1
+fi
+
+printf '%s' "$TRIMMED"

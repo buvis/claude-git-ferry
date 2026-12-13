@@ -181,6 +181,32 @@ authors in both login forms with titles that match no pattern.
 
 ---
 
+## dev/bin/print-release-notes
+
+Prints one version's `CHANGELOG.md` section body. It is maintainer release
+tooling, not a skill script.
+
+Branches (8 total):
+
+| # | Branch | Test | Covered |
+|---|--------|------|---------|
+| 1 | Argument count is not 1 - usage on stderr, exit 1 | `print-release-notes: called with no argument exits non-zero with empty stdout`, `print-release-notes: called with two arguments exits non-zero with empty stdout` | yes |
+| 2 | `CHANGELOG.md` missing two levels above the script - error naming the path, exit 1 | `print-release-notes: missing CHANGELOG.md exits non-zero naming the missing file` | yes |
+| 3 | Fixed-string `## [<version>]` heading absent - not-found error, exit 1 | `print-release-notes: unknown version exits non-zero with stderr message and empty stdout`, `print-release-notes: version that is a strict prefix of another heading's version is not found`, `print-release-notes: v-prefixed version is not found when only a bare heading exists` | yes |
+| 4 | awk opening match is exact full-line equality - a near-match heading does not open the section | `print-release-notes: near-match draft heading does not leak into the real section`, `print-release-notes: version containing a regex metacharacter matches exactly as a literal string` | yes |
+| 5 | Section ends at the next `## [` heading | `print-release-notes: newest version's section ends at the next heading` | yes |
+| 6 | Section ends at EOF (no later heading) | `print-release-notes: oldest version's section ends at EOF` | yes |
+| 7 | Trimmed section is empty (no lines, or only blank/whitespace lines) - error, exit 1 | `print-release-notes: section empty via two adjacent headings exits non-zero`, `print-release-notes: section empty via a single blank line exits non-zero`, `print-release-notes: section containing only spaces and tabs exits non-zero` | yes |
+| 8 | Trimmed section is non-empty - body on stdout, exit 0 | `print-release-notes: happy path prints the requested version's section body`, `print-release-notes: embedded blank line inside a section is preserved`, `print-release-notes: section body with a lower-level subheading and indented line is preserved intact` | yes |
+
+**Coverage: 8/8 = 100%**
+
+`print-release-notes: invoked from a different CWD still finds the real
+CHANGELOG.md` adds no branch. It proves that the script finds `CHANGELOG.md`
+from its own path, not from the current directory.
+
+---
+
 ## Summary
 
 | Script | Branches | Covered | % | Meets 80% |
@@ -192,8 +218,9 @@ authors in both login forms with titles that match no pattern.
 | list-task-sessions.sh | 8 | 8 | 100% | yes |
 | dump-tasks.sh | 6 | 6 | 100% | yes |
 | list-dep-prs.sh | 4 | 4 | 100% | yes |
+| dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 
-All seven scripts/files meet the 80% target. Two branches remain uncovered,
+All eight scripts/files meet the 80% target. Two branches remain uncovered,
 both genuine gaps rather than unreachable code: branch-diff.sh's silent-success
 fetch against a reachable `origin/<default>` ref, and github-state.sh's
 default-branch CI failures non-empty path (branch 10).
