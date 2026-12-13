@@ -31,4 +31,11 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
   tests for the seven probe areas in the profile row of trudy. This does not cover
   hostile text from GitHub that reaches the model.
   Answer of the operator, 2026-12-13: option 1, Opus 5.5.
-- [ ] Run the agoge security lane on Opus 5.5 and write its report
+- [x] Run the agoge security lane on Opus 5.5 and write its report
+  Result: 8 findings (1 verified, 6 mocked, 1 unverified), all accepted by the operator.
+  Report: `docs/dev/project-management/audit-results/agoge-2026-12-13.md`. Commit `dced43a`.
+- [ ] Run PRD 00022 require-bot-author-batch-merge
+  HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
+  Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
+- [ ] Run PRD 00023 fence-remote-text-in-catchup
+- [ ] Run PRD 00024 harden-upstream-remote-step
