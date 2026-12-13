@@ -1,0 +1,74 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "tests/README.md reports tier 1 as covered, and the resolver table as 8/8 = 100% covered. Row 1 and the precedence note rely on the two tests above, so the claim is false until they are fixed. Re-check the table after the fixture fix.",
+    "file": "tests/README.md:961",
+    "reason": "single-voice; and consequential on R1 — fixing R1's fixture makes the README claim true, so no separate work"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Phase 1 still says \"Run the scripts and read the files in parallel; don't serialize\", but the new \"Recent default branch\" prose needs branch-diff.sh's printed `Base branch:` before `git log \"$BASE\"` can run. Say explicitly that this one command waits for branch-diff.sh, or the model may run it in parallel with $BASE undefined.",
+    "file": "skills/catchup/SKILL.md:34",
+    "reason": "single-voice; the adjacent 3/4 row R2 reworks the same $BASE-capture prose block"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The `gh` failure test launches Bash without `-e`, so it can still pass if the fallback guard is removed. Run the resolver under `bash -e` to pin the required behavior.",
+    "file": "tests/resolve-base.bats:20",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The `main` feature-branch test uses only a local base. It leaves the required `origin/main` happy path and successful fetch untested. Use a reachable `main` remote, advance it after cloning, and assert that the diff uses the refreshed base.",
+    "file": "tests/branch-diff.bats:54",
+    "reason": "single-voice; documented coverage gap, not a defect in shipped behavior"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The `main` GitHub-state tests check labels only. They pass if the count is `?` or if the CI query still targets `master`. Give the refs different commit counts, assert the exact `main` count, and make the stub return a failure only for `--branch main`.",
+    "file": "tests/github-state.bats:109",
+    "reason": "single-voice; documented coverage gap"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The required `repo.json` extension is missing. The stub instead duplicates the repository JSON and query handling. Add `defaultBranchRef` to the fixture and reuse the existing query path, with explicit branch values in regression cases that require them.",
+    "file": "tests/helpers/stubs/gh:60",
+    "reason": "single-voice duplicate of the 3/4 row R3, which carries the same fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The tier-1 and precedence tests run the real `gh`, because PATH is not stubbed or narrowed. Once the fixture sets origin/HEAD this stops mattering, but until then an authenticated gh in a GitHub checkout could change the result. Stub PATH or use no_gh_path for determinism.",
+    "file": "tests/resolve-base.bats:1265",
+    "reason": "single-voice; the reviewer's own text says R1's fixture fix makes it moot"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The PRD says to reference the resolver via `${CLAUDE_PLUGIN_ROOT}/lib/resolve-base.sh` with a `$(dirname \"$0\")` fallback. The scripts source it only through a dirname-relative path (`BASH_SOURCE` + `../../../lib`). That is functionally equivalent and arguably more correct, because the placeholder does not resolve inside scripts. It is still a literal deviation from the amendment.",
+    "file": "skills/catchup/scripts/branch-diff.sh:8",
+    "reason": "single-voice; the design doc's Interfaces & contracts mandates the BASH_SOURCE form precisely because ${CLAUDE_PLUGIN_ROOT} does not expand inside a script — the implementation follows the design, not a deviation"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Coverage gaps, both documented in tests/README.md. A reachable `origin/<default>` ref with a successful fetch is untested. Default-branch CI failures being non-empty (README branch 10) is untested, so the `gh run list --branch \"$BASE_BRANCH\"` failure path is never exercised. The \"unreleased count\" test asserts only the prefix `Unreleased commits on main since v0.2.1:`, not that the count is real.",
+    "file": "tests/github-state.bats:109",
+    "reason": "single-voice; gaps are already declared in tests/README.md rather than hidden"
+  }
+]
