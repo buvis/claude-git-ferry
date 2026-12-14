@@ -164,20 +164,29 @@ Branches (6 total):
 
 ## skills/review-deps-prs/scripts/list-dep-prs.sh
 
-Branches (4 total):
+These tests pin the NEW `gh search prs`-based contract (owner flags, scope
+guard, dedupe, per-query truncation and gap-count reporting) ahead of the
+script rewrite — PRD-driven, not yet implemented. Branch enumeration below
+is against that target contract, not the current `gh pr list`-based script;
+running the suite today is expected to show 8 of 9 cases RED, with only the
+enumeration-failure case (branch 1, unchanged by the rewrite) passing.
+
+Branches (9 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
 | 1 | `gh api user/repos` fails - print message on stderr, exit 1 | `list-dep-prs: failed repo enumeration exits 1 with a message` | yes |
-| 2 | `REPOS` empty - print no-repos message, exit 1 | `list-dep-prs: no repos prints the no-repos message and exits 1` | yes |
-| 3 | `PRS` non-empty for a repo - print header + PR data | `list-dep-prs: populated repo lists the dependency PR under a repo header` | yes |
-| 4 | `PRS` empty for a repo - silently skip that repo | `list-dep-prs: repo with PRs but none matching dep filter produces no repo section` | yes |
+| 2 | Owner list empty (`user-repos.json` is `[]`) - print no-repos message on stderr, exit 1 | `list-dep-prs: empty owner list exits 1 with the no-repos message` | yes |
+| 3 | Happy path: a `search prs` result for one query prints once under its repo header, with a `Gap count: 0` trailer | `list-dep-prs: happy path renovate-author query PR appears once under its repo header with Gap count 0` | yes |
+| 4 | Dedupe: the same repo+number PR returned by two different queries prints once | `list-dep-prs: a PR in both the dependabot and title fixtures is deduped to one appearance` | yes |
+| 5 | Scope guard: a PR under a known owner but whose repo is absent from `ALLOWED_REPOS_JSON` is dropped | `list-dep-prs: scope guard drops a PR whose repo is absent from ALLOWED_REPOS_JSON` | yes |
+| 6 | `GIT_FERRY_DEP_PR_LIMIT` reached for one query - that query's results are capped and a `(truncated: ... query, limit N)` line is printed | `list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker` | yes |
+| 7 | One query fails - `(unavailable: ... query)` printed, `Gap count` incremented, the other queries' results still print | `list-dep-prs: a failed title-keywords query reports unavailable and Gap count 1, other queries still print` | yes |
+| 8 | Every `search prs` call carries one `--owner` flag per fixture owner plus `--archived=false` | `list-dep-prs: every search prs call carries one --owner per fixture owner and --archived=false` | yes |
+| 9 | The title-keywords query's `OR` tokens are passed as separate argv elements, not folded into one larger token | `list-dep-prs: the title query's OR tokens reach gh as separate argv elements` | yes |
 
-**Coverage: 4/4 = 100%**
-
-The organization-repo and bot-login tests exercise data paths of branch 3, not
-branches of their own: an org repo that `gh repo list` never returns, and bot
-authors in both login forms with titles that match no pattern.
+**Coverage: 9/9 = 100%** (against the target contract; see the RED-suite note
+above for status against the current, not-yet-rewritten script).
 
 ---
 
@@ -306,7 +315,7 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | load-memories.sh | 5 | 4 | 80% | yes |
 | list-task-sessions.sh | 8 | 8 | 100% | yes |
 | dump-tasks.sh | 6 | 6 | 100% | yes |
-| list-dep-prs.sh | 4 | 4 | 100% | yes |
+| list-dep-prs.sh | 9 | 9 | 100% | yes |
 | watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |
