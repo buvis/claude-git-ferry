@@ -61,18 +61,22 @@ PRD 00007 (prune-worktrees) STALLED at the cycle-2 review cap
 CRITICAL) and now sits in `prds/hold/`; 4 more triage stubs were minted
 (00039-00042). It is NOT re-selected.
 
-Current PRD: `00008-search-dep-prs-v1.md`, in `wip/` (selected this
-session). Replaces `skills/review-deps-prs/scripts/list-dep-prs.sh`'s
-per-repo `gh pr list` fan-out (up to 200 serial calls) with <=3 owner-scoped
-`gh search prs` queries plus explicit per-query failure markers
-(`(unavailable: ...)`) and a gap count, reusing PRD 00003's marker
-convention. No code dependency on 00002/00003/00004/00005 (all in `hold/`)
-or 00007; unblocked. 13 PRDs remain in the backlog after this one.
+PRD 00008 (search-dep-prs) STALLED at the cycle-2 review cap
+(`cap_regression`, one unresolved HIGH — R2, SKILL.md:36 truncation
+wording — regressed against cycle-1 rework commit 02af50e) and now sits in
+`prds/hold/`; 2 more triage stubs were minted (00043-00044). Not
+re-selected.
+
+PRD 00009 (gate-dep-merges-on-ci) is DONE (3/3 tasks, cycle 1, no
+deferred items). It gates dependency-PR batch merges on CI check state.
 
 Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 00003 (six more cosmetic/misleading-output bugs from the same agoge audit)
 and explicitly defers to both 00002 and 00003 landing first; 00003 being
 stalled (not done) means 00015 stays blocked too.
+
+12 PRDs remain in `backlog/`; 10 PRDs sit in `hold/` (stalls) plus 20
+triage stubs minted from review findings.
 
 ## Related context
 
