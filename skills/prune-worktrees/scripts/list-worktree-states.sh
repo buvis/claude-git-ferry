@@ -38,17 +38,24 @@ fi
 
 [ -n "$base" ] || base="$(resolve_base_branch)"
 
-# Resolve the base to a verified commit once: a bare short name can be a
-# dangling tier-5 fallback ("master" on a repo with neither a local nor a
-# remote-tracking branch of that name), and every ancestry check below must
+# Resolve the base to a verified commit, once, the first time anything
+# actually needs ancestry against it: a bare short name can be a dangling
+# tier-5 fallback ("master" on a repo with neither a local nor a
+# remote-tracking branch of that name), and every ancestry check must
 # compare against an actual commit, not a short name that could also match a
-# same-named tag.
-base_ref="$(git rev-parse --verify -q "refs/heads/$base" 2>/dev/null)" \
-  || base_ref="$(git rev-parse --verify -q "refs/remotes/origin/$base" 2>/dev/null)" \
-  || { echo "list-worktree-states: base branch '$base' does not resolve" >&2; exit 1; }
+# same-named tag. Lazy so a repo whose only worktree is the primary one (no
+# ancestry needed at all) is unaffected by a base that does not resolve.
+base_ref=""
+resolve_and_verify_base_ref() {
+  [ -n "$base_ref" ] && return 0
+  base_ref="$(git rev-parse --verify -q "refs/heads/$base" 2>/dev/null)" \
+    || base_ref="$(git rev-parse --verify -q "refs/remotes/origin/$base" 2>/dev/null)" \
+    || { echo "list-worktree-states: base branch '$base' does not resolve" >&2; exit 1; }
+}
 
 # --orphans: local branches merged into base that no worktree has checked out.
 if [ "$orphans" = yes ]; then
+  resolve_and_verify_base_ref
   checked_out=$'\n'
   while IFS= read -r line; do
     case "$line" in
@@ -114,6 +121,7 @@ classify() {
     return
   fi
 
+  resolve_and_verify_base_ref
   counts="$(git rev-list --left-right --count "$base_ref...$tip")"
   behind="${counts%%[[:space:]]*}"
   ahead="${counts##*[[:space:]]}"
