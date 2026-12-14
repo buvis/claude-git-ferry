@@ -290,3 +290,120 @@ EOF
   [ "$status" -eq 0 ]
   [ "$output" = $'### Added\n- Top-level item.\n  - nested item' ]
 }
+
+@test "print-release-notes: dated Keep a Changelog heading opens the section" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.5.2] - 2026-12-10
+Fixed a bug.
+
+## [0.5.1] - 2026-10-25
+Older.
+EOF
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.5.2"
+  [ "$status" -eq 0 ]
+  [ "$output" = "Fixed a bug." ]
+}
+
+@test "print-release-notes: dated oldest section ends at EOF" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.5.2] - 2026-12-10
+Fixed a bug.
+
+## [0.5.1] - 2026-10-25
+Older.
+EOF
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.5.1"
+  [ "$status" -eq 0 ]
+  [ "$output" = "Older." ]
+}
+
+@test "print-release-notes: dated heading does not match a shorter version prefix" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.5.0] - 2026-10-10
+Body for 0.5.0.
+EOF
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.5"
+  [ "$status" -eq 1 ]
+  [ -z "$output" ]
+  [ "${#stderr_lines[@]}" -eq 1 ]
+}
+
+@test "print-release-notes: a space-separated draft heading does not supply the body" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.5.2] - draft
+Draft body.
+
+## [0.5.2] - 2026-12-10
+Real body.
+EOF
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.5.2"
+  [ "$status" -eq 0 ]
+  [ "$output" = "Real body." ]
+}
+
+@test "print-release-notes: the real-CHANGELOG inventory parse matches exactly what the extractor opens" {
+  fixture="$TEST_TEMP_DIR/inventory-$RANDOM$RANDOM.md"
+  printf '## [Unreleased]\n\n## [0.5.2] - 2026-12-10\nFixed.\n\n## [0.5.1]-draft\nDraft.\n\n## [0.4.0]\t-\t2026-08-26\nOlder.\n' >"$fixture"
+
+  mapfile -t versions < <(sed -n 's/^## \[\([0-9][^]]*\)\][[:space:]][[:space:]]*-[[:space:]][[:space:]]*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][[:space:]]*$/\1/p' "$fixture")
+
+  [ "${#versions[@]}" -eq 2 ]
+  [ "${versions[0]}" = "0.5.2" ]
+  [ "${versions[1]}" = "0.4.0" ]
+}
+
+@test "print-release-notes: repeated identical heading does not merge two sections" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.2.0]
+First body.
+
+## [0.2.0]
+Second body.
+EOF
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.0"
+  [ "$status" -eq 0 ]
+  [ "$output" = "First body." ]
+}
+
+@test "print-release-notes: successful output ends with exactly one newline" {
+  root="$(make_fixture_repo)"
+  cat >"$root/CHANGELOG.md" <<'EOF'
+## [0.2.1]
+Fixed a bug.
+
+## [0.1.0]
+Initial release.
+EOF
+
+  out_file="$TEST_TEMP_DIR/stdout-$RANDOM$RANDOM"
+  env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.2.1" >"$out_file"
+  last_byte="$(tail -c 1 "$out_file" | od -An -c | tr -d ' ')"
+  [ "$last_byte" = '\n' ]
+}
+
+@test "print-release-notes: every released version in the real CHANGELOG.md extracts" {
+  mapfile -t versions < <(sed -n 's/^## \[\([0-9][^]]*\)\][[:space:]][[:space:]]*-[[:space:]][[:space:]]*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][[:space:]]*$/\1/p' "$BATS_TEST_DIRNAME/../CHANGELOG.md")
+
+  [ "${#versions[@]}" -ge 3 ]
+
+  found_newest=0
+  for v in "${versions[@]}"; do
+    if [ "$v" = "0.5.2" ]; then
+      found_newest=1
+    fi
+    run --separate-stderr "$SCRIPT" "$v"
+    [ "$status" -eq 0 ]
+    [ -n "$output" ]
+  done
+  [ "$found_newest" -eq 1 ]
+}
