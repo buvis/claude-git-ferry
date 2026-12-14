@@ -44,15 +44,14 @@ reusable once a human un-parks it (`mv` to `backlog/`) — the design is not
 invalidated by the planning-stage stall, only the task split was too wide
 for the gate.
 
-Current PRD: `00004-harden-release-pipeline-v1.md`, moved to `wip/` from
-backlog. Adds `dev/bin/print-release-notes` (CHANGELOG section extractor,
-bats-tested) and reworks `dev/bin/release-checks` to actually run the bats
-suite + shellcheck instead of a no-op `test_*.py` glob that never matches
-anything in this repo. Maintainer tooling only — explicitly no CHANGELOG
-entry per the PRD's own scope note. The branch guard, `gh release create`,
-and historical-tag backfill are explicitly OUT of scope — they live in
-`buvis/claude-plugins`' `scripts/release-plugin`, recorded there as a
-separate intake item. 18 PRDs remain in the backlog after this one.
+PRD 00004 (harden-release-pipeline) also STALLED — cycle 2 cap-out with a
+regression (`cap_regression`, R2 @ 939265c) — and now sits in `prds/hold/`
+alongside 00002/00003, with 8 more triage stubs minted (00029-00032 the
+newest; 00025-00028 from 00002's earlier stall) and their deferred rows in
+`202512131200-deferred.json`.
+
+Current PRD: `00005-watch-ci-poll-script-v1.md`, in `wip/` (selected this
+session). 16 PRDs remain in the backlog after this one.
 
 Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 00003 (six more cosmetic/misleading-output bugs from the same agoge audit)
