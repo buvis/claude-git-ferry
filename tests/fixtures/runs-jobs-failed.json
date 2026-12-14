@@ -1,0 +1,8 @@
+{
+  "jobs": [
+    {
+      "name": "test",
+      "conclusion": "failure"
+    }
+  ]
+}

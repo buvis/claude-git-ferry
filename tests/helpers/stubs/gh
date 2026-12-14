@@ -50,6 +50,15 @@ emit() { # emit <fixture-file>
     fi
 }
 
+has_flag() { # has_flag <flag> <args...>
+    local want="$1"
+    shift
+    for arg in "$@"; do
+        [[ "$arg" == "$want" ]] && return 0
+    done
+    return 1
+}
+
 cmd="${1:-}"
 sub="${2:-}"
 
@@ -122,11 +131,61 @@ case "$cmd $sub" in
             else
                 emit runs.json
             fi
+        elif [[ -n "${GH_STUB_NO_RUNS:-}" ]]; then
+            printf '[]'
+        elif [[ -n "${GH_STUB_NO_RUNS_ONCE:-}" ]]; then
+            pos_file="${GH_STUB_RUN_LIST_STATE:-$TEST_TEMP_DIR/.run-list-pos}"
+            pos="$( [[ -f "$pos_file" ]] && cat "$pos_file" || echo 0 )"
+            printf '%s' "$((pos + 1))" >"$pos_file"
+            if [[ "$pos" -eq 0 ]]; then
+                printf '[]'
+            elif [[ -n "${GH_STUB_RUN_SEQUENCE:-}" ]]; then
+                jq -c '.[0].databaseId = 9100' "$FIX/runs.json"
+            else
+                emit runs.json
+            fi
+        elif [[ -n "${GH_STUB_RUN_SEQUENCE:-}" ]]; then
+            jq -c '.[0].databaseId = 9100' "$FIX/runs.json"
         else
             emit runs.json
         fi
         ;;
-    "run view") exit 0 ;;
+    "run view")
+        if has_flag "--log-failed" "$@"; then
+            if [[ -n "${GH_STUB_LOG_FAILED_FAIL:-}" ]]; then
+                exit 1
+            fi
+            if [[ -n "${GH_STUB_RUN_SEQUENCE:-}" || -n "${GH_STUB_LOG_FAILED_FAIL:-}" ]]; then
+                echo "##[error] test failed: assertion mismatch"
+            else
+                exit 0
+            fi
+        elif has_flag "--json" "$@" && [[ "$*" == *"jobs"* ]]; then
+            emit runs-jobs-failed.json
+        elif has_flag "--json" "$@" && [[ "$*" == *"status,conclusion"* ]]; then
+            pos_file="${GH_STUB_RUN_SEQUENCE_STATE:-$TEST_TEMP_DIR/.run-seq-pos}"
+            pos="$( [[ -f "$pos_file" ]] && cat "$pos_file" || echo 0 )"
+            printf '%s' "$((pos + 1))" >"$pos_file"
+
+            if [[ -n "${GH_STUB_RATE_LIMIT_ON_CALL:-}" && "$((pos + 1))" -eq "${GH_STUB_RATE_LIMIT_ON_CALL}" ]]; then
+                echo "API rate limit exceeded" >&2
+            fi
+
+            IFS=';' read -ra pairs <<<"${GH_STUB_RUN_SEQUENCE:-completed:success}"
+            idx="$pos"
+            [[ "$idx" -ge "${#pairs[@]}" ]] && idx=$((${#pairs[@]} - 1))
+            pair="${pairs[$idx]}"
+            status_val="${pair%%:*}"
+            conclusion_val="${pair#*:}"
+            if [[ -z "$conclusion_val" ]]; then
+                jq -n --arg status "$status_val" '{status: $status, conclusion: null}'
+            else
+                jq -n --arg status "$status_val" --arg conclusion "$conclusion_val" '{status: $status, conclusion: $conclusion}'
+            fi
+        else
+            exit 0
+        fi
+        ;;
     *)
         echo "gh stub: unsupported invocation: $*" >&2
         exit 1
