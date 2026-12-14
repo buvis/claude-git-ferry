@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **watch-ci**: an unrecognized run conclusion now reports the same token to the notification and the `RESULT:` line, and still collects failure detail.
 - **review-deps-prs**: discovery now runs a constant number of `gh search prs` calls instead of one `gh pr list` call per repo, so a rate-limited repo no longer drops out of triage silently and an archived repo's PRs are no longer listed.
 - **review-deps-prs**: discovery no longer aborts when a PR has a null or missing author, and the renovate/dependabot author-axis searches now chunk owners the same way the title search does, so an account with 7 or more owners no longer silently loses author-axis coverage.
+- **review-deps-prs**: dependency PR merges (individual and batch) are now gated on CI check status; red or pending PRs are skipped loudly with a follow-up hint instead of being merged on unprotected repos.
 
 ## [0.5.2] - 2026-12-10
 
