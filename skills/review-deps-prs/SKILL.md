@@ -75,6 +75,34 @@ gh pr review --repo {repo} {number} --approve
 
 Report results (success/failure) for each action.
 
+### Verdict table
+
+Classify a PR's `statusCheckRollup` entries and `mergeable` field into one verdict: **green**, **red**, **pending**, **no-checks**, or **conflicting**. `mergeable: CONFLICTING` always wins and verdicts as conflicting regardless of checks. Otherwise: empty rollup is no-checks; if every entry is green, the verdict is green; if any entry is red, the verdict is red (red beats pending); else if any entry is pending, the verdict is pending.
+
+| Value | Kind | Verdict |
+|-------|------|---------|
+| `SUCCESS` | check-run conclusion | green |
+| `SKIPPED` | check-run conclusion | green |
+| `NEUTRAL` | check-run conclusion | green |
+| `FAILURE` | check-run conclusion | red |
+| `CANCELLED` | check-run conclusion | red |
+| `TIMED_OUT` | check-run conclusion | red |
+| `ACTION_REQUIRED` | check-run conclusion | red |
+| `STALE` | check-run conclusion | red |
+| `STARTUP_FAILURE` | check-run conclusion | red |
+| `QUEUED` | check-run status | pending |
+| `IN_PROGRESS` | check-run status | pending |
+| `PENDING` | check-run status | pending |
+| `WAITING` | check-run status | pending |
+| `REQUESTED` | check-run status | pending |
+| `SUCCESS` | commit-status state | green |
+| `FAILURE` | commit-status state | red |
+| `ERROR` | commit-status state | red |
+| `PENDING` | commit-status state | pending |
+| `EXPECTED` | commit-status state | pending |
+| *(empty rollup)* | — | no-checks |
+| *(any other/unrecognized value)* | — | red (unknown -> not-green: skip, quoting the raw value) |
+
 ## Error Handling
 
 | Situation | Action |
