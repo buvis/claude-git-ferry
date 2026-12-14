@@ -50,8 +50,12 @@ alongside 00002/00003, with 8 more triage stubs minted (00029-00032 the
 newest; 00025-00028 from 00002's earlier stall) and their deferred rows in
 `202512131200-deferred.json`.
 
-Current PRD: `00005-watch-ci-poll-script-v1.md`, in `wip/` (selected this
-session). 16 PRDs remain in the backlog after this one.
+PRD 00005 (watch-ci-poll-script) also stalled during its review-rework loop
+(loop state/review state recorded across several commits ending `07c1b91`)
+and now sits in `prds/hold/` alongside 00001-00004.
+
+Current PRD: `00006-plugin-consistency-lint-v1.md`, in `wip/` (selected this
+session). 15 PRDs remain in the backlog after this one.
 
 Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 00003 (six more cosmetic/misleading-output bugs from the same agoge audit)

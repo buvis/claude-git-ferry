@@ -73,3 +73,9 @@
 {"id":"e7930ad3","ended_at":1797212307,"elapsed_s":369,"outcome":"ok","detail":null}
 {"id":"fc89a538","ended_at":1797212310,"elapsed_s":372,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797212485,"phase":"build","prd":"00005-watch-ci-poll-script-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797212506,"phase":"build","prd":"00006-plugin-consistency-lint-v1.md"}
+{"id":"1fb6a487","kind":"ivan","task":"1","queued_at":1797213755,"prompt_bytes":18345}
+{"id":"7731760c","kind":"ivan","task":"1","queued_at":1797213976,"prompt_bytes":8507}
+{"id":"1fb6a487","ended_at":1797214086,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"7731760c","ended_at":1797214086,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797214086,"phase":"build","prd":"00006-plugin-consistency-lint-v1.md"}
