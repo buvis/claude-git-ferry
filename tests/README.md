@@ -164,17 +164,10 @@ Branches (6 total):
 
 ## skills/review-deps-prs/scripts/list-dep-prs.sh
 
-These tests pin the NEW `gh search prs`-based contract (owner flags, scope
-guard, dedupe, per-query truncation and gap-count reporting) ahead of the
-script rewrite — PRD-driven, not yet implemented. Branch enumeration below
-is against that target contract, not the current `gh pr list`-based script;
-running the suite today (strengthened per an adversarial review that found
-the original 9 cases gameable by a hard-coded script) is expected to show
-11 of 14 cases RED. Two further cases (the non-matching-title-PR absence
-and the renovate-empty-array absence) pass vacuously against the current
-script too, since it never produces output containing those PR IDs either;
-they become meaningful once the rewrite lands. Only the enumeration-failure
-case (branch 1, unchanged by the rewrite) passes for the intended reason.
+These tests pin the `gh search prs`-based contract (owner flags, scope
+guard, dedupe, per-query truncation and gap-count reporting), strengthened
+per an adversarial review that found the original 9 cases gameable by a
+hard-coded script. All 14 cases pass against the rewritten script.
 
 Branches (14 total):
 
@@ -195,8 +188,7 @@ Branches (14 total):
 | 13 | Every `search prs` call (exactly 3 for a 2-owner account) carries `--owner` flags for every fixture owner, `--archived=false`, `--state open`, `--limit 200` and the full `--json` field list | `list-dep-prs: every search prs call carries the owner, state, archived, limit and json flags, exactly 3 calls` | yes |
 | 14 | The title-keywords query's exact 5-term/4-`OR` token sequence is passed as separate argv elements, in order, not folded into fewer/joined tokens | `list-dep-prs: the title query's search terms and OR operators reach gh as separate, exact argv elements in order` | yes |
 
-**Coverage: 14/14 = 100%** (against the target contract; see the RED-suite
-note above for status against the current, not-yet-rewritten script).
+**Coverage: 14/14 = 100%**
 
 ---
 
