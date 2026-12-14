@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **watch-ci**: a permanently rate-limited run now still reaches `RESULT: timeout` instead of polling forever, and the timeout now sends a notification.
 - **watch-ci**: a `gh` transport failure is now reported as an explicit `ERROR:` line instead of silently becoming `no_runs` or an "unknown" status.
 - **watch-ci**: an unrecognized run conclusion now reports the same token to the notification and the `RESULT:` line, and still collects failure detail.
+- **review-deps-prs**: discovery now runs a constant number of `gh search prs` calls instead of one `gh pr list` call per repo, so a rate-limited repo no longer drops out of triage silently and an archived repo's PRs are no longer listed.
 
 ## [0.5.2] - 2026-12-10
 
