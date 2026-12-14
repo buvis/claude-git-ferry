@@ -48,7 +48,7 @@ RESULTS=""
 run_query() {
     local axis="$1" result count
     shift
-    if ! result=$(gh search prs "$@") || ! count=$(jq 'length' <<<"$result"); then
+    if ! result=$(gh search prs "$@") || ! count=$(jq -e 'if type == "array" then length else error("not an array") end' <<<"$result"); then
         echo "(unavailable: $axis query)"
         GAPS=$((GAPS + 1))
         return 0
