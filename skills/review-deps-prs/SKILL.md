@@ -17,8 +17,8 @@ Run the discovery script:
 "${CLAUDE_SKILL_DIR}/scripts/list-dep-prs.sh"
 ```
 
-This discovers repos via `gh api user/repos` (own, collaborator and organization repos) and finds dependency PRs by:
-- **Author**: the renovate or dependabot bot, in either login form `gh` reports (`app/renovate`, `renovate[bot]`, `dependabot[bot]`)
+This runs 3 owner-scoped `gh search prs` queries against every repo the token can reach (own, collaborator and organization repos): one by renovate author, one by dependabot author, and one by title keywords, chunked across owners when the owner-operator budget requires more than one query to cover them all. It finds dependency PRs by:
+- **Author**: the renovate or dependabot bot, in any login form `gh` reports (`app/renovate`, `renovate[bot]`, `app/dependabot`, `dependabot[bot]`)
 - **Title pattern**: starts with "chore(deps):", "fix(deps):", "bump", "update", "[security]"
 
 ### 2. Classify into tiers
@@ -32,6 +32,8 @@ Group each PR into one of three tiers:
 | **Minor/patch** | Everything else | Lowest — usually safe |
 
 ### 3. Present summary
+
+If the script's trailing Gap count is non-zero, prepend "⚠ triage partial: <N> scopes unavailable" to the summary.
 
 Present grouped results to the user:
 
@@ -80,4 +82,4 @@ Report results (success/failure) for each action.
 | `gh` not authenticated | Stop with message |
 | No repos found | Stop with message |
 | PR merge fails (CI not passing, conflicts) | Report failure, continue with remaining |
-| Rate limited | Report and stop |
+| Rate limited | Report the named (unavailable: ...) scope and continue; see the trailing gap count |
