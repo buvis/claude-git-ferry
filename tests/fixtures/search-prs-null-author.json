@@ -1,0 +1,11 @@
+[
+  {
+    "number": 401,
+    "title": "chore(deps): bump something to v2",
+    "author": null,
+    "labels": [],
+    "createdAt": "2026-12-01T00:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/401",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  }
+]

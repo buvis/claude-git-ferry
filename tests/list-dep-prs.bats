@@ -242,11 +242,87 @@ EOF
   GH_STUB_SEARCH_RENOVATE_FAIL=1 GH_STUB_SEARCH_DEPENDABOT_FAIL=1 \
     PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"(unavailable: renovate-author query)"* ]]
-  [[ "$output" == *"(unavailable: dependabot-author query)"* ]]
+  # user-repos.json carries exactly two owners (buvis, acme), which fit in
+  # one author-axis chunk, so the axis still names its owner chunk like the
+  # title-keywords axis does.
+  [[ "$output" == *"(unavailable: renovate-author[owners: buvis,acme] query)"* ]]
+  [[ "$output" == *"(unavailable: dependabot-author[owners: buvis,acme] query)"* ]]
   [[ "$output" == *"=== Gap count: 2 ==="* ]]
   # title-keywords query is healthy; its matches still print.
   [[ "$output" == *"pull/301"* ]]
+}
+
+@test "list-dep-prs: seven owners split each author-axis query into owner-chunked calls within the operator budget" {
+  make_stub_path
+  call_log="$TEST_TEMP_DIR/search-calls.log"
+  cat >"$STUB_BIN/gh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+FIX="$FIX"
+if [[ "\$1 \$2" == "api user/repos" ]]; then
+  cat "\$FIX/user-repos-many-owners.json"
+  exit 0
+fi
+if [[ "\$1 \$2" == "search prs" ]]; then
+  printf '%s\n' "\$*" >>"$call_log"
+  printf '[]'
+  exit 0
+fi
+echo "stub: unsupported: \$*" >&2
+exit 1
+EOF
+  chmod +x "$STUB_BIN/gh"
+
+  run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ -f "$call_log" ]
+
+  # Seven owners need two chunks per author axis (6 + 1): GitHub's 5-operator
+  # limit means a single author query can carry at most 6 owners (N-1 ORs).
+  renovate_calls=$(grep -c -- "--author app/renovate" "$call_log")
+  dependabot_calls=$(grep -c -- "--author app/dependabot" "$call_log")
+  [ "$renovate_calls" -eq 2 ]
+  [ "$dependabot_calls" -eq 2 ]
+
+  while IFS= read -r call; do
+    if [[ "$call" == *"--author app/renovate"* || "$call" == *"--author app/dependabot"* ]]; then
+      owner_count=$(grep -o -- "--owner" <<<"$call" | wc -l)
+      [ "$owner_count" -le 6 ]
+    fi
+  done <"$call_log"
+}
+
+@test "list-dep-prs: a PR with a null author does not abort the run and still matches by title" {
+  make_stub_path
+  cat >"$STUB_BIN/gh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+FIX="$FIX"
+if [[ "\$1 \$2" == "api user/repos" ]]; then
+  cat "\$FIX/user-repos.json"
+  exit 0
+fi
+if [[ "\$1 \$2" == "search prs" ]]; then
+  if [[ "\$*" == *"--match title"* ]]; then
+    cat "\$FIX/search-prs-null-author.json"
+    exit 0
+  fi
+  printf '[]'
+  exit 0
+fi
+echo "stub: unsupported: \$*" >&2
+exit 1
+EOF
+  chmod +x "$STUB_BIN/gh"
+
+  run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"pull/401"* ]]
+  [[ "$output" == *"=== Gap count: 0 ==="* ]]
+}
+
+@test "list-dep-prs: the script header notes that search results can be seconds-stale" {
+  grep -qi "stale" "$SCRIPT"
 }
 
 @test "list-dep-prs: every search query failing (both authors and every title chunk) exits 1" {

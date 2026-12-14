@@ -1,0 +1,9 @@
+[
+  { "full_name": "o1/r", "owner": { "login": "o1" } },
+  { "full_name": "o2/r", "owner": { "login": "o2" } },
+  { "full_name": "o3/r", "owner": { "login": "o3" } },
+  { "full_name": "o4/r", "owner": { "login": "o4" } },
+  { "full_name": "o5/r", "owner": { "login": "o5" } },
+  { "full_name": "o6/r", "owner": { "login": "o6" } },
+  { "full_name": "o7/r", "owner": { "login": "o7" } }
+]
