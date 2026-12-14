@@ -6,12 +6,13 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../lib" && pwd)/resolve-base.sh"
 
 base=""
+orphans=no
 stale_days="${GIT_FERRY_WORKTREE_STALE_DAYS:-14}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) base="$2"; shift 2 ;;
     --stale-days) stale_days="$2"; shift 2 ;;
-    --orphans) shift ;;
+    --orphans) orphans=yes; shift ;;
     *) echo "list-worktree-states: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -22,6 +23,25 @@ if ! porcelain="$(git worktree list --porcelain)"; then
 fi
 
 [ -n "$base" ] || base="$(resolve_base_branch)"
+
+# --orphans: local branches merged into base that no worktree has checked out.
+if [ "$orphans" = yes ]; then
+  checked_out=$'\n'
+  while IFS= read -r line; do
+    case "$line" in
+      "branch refs/heads/"*) checked_out+="${line#branch refs/heads/}"$'\n' ;;
+    esac
+  done <<< "$porcelain"
+
+  printf 'branch\tlast_commit_date\n'
+  while IFS= read -r name; do
+    [ -n "$name" ] && [ "$name" != "$base" ] || continue
+    [[ "$checked_out" != *$'\n'"$name"$'\n'* ]] || continue
+    git merge-base --is-ancestor "refs/heads/$name" "$base" || continue
+    printf '%s\t%s\n' "$name" "$(git log -1 --format=%cI "refs/heads/$name")"
+  done < <(git for-each-ref --format='%(refname:short)' refs/heads/)
+  exit 0
+fi
 
 # Conflict prediction needs git merge-tree --write-tree (git 2.38+).
 merge_tree=yes
