@@ -91,6 +91,43 @@
       "reason": "rework cap reached with this finding unresolved; classified by autopilot cap-check as a regression introduced by this cycle's own rework (commit 939265c)",
       "prd": "00004-harden-release-pipeline-v1.md",
       "op_id": "c2c89ef8952d-dd2"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R1 07728a2",
+      "op_id": "d49be5d36f9c",
+      "prd": "00005-watch-ci-poll-script-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R1: an unrecognized gh conclusion is printed verbatim as the RESULT line (RESULT: skipped / timed_out / unknown), breaking the PRD contract that the last stdout line is one of success|failure|cancelled|timeout|no_runs. Regression introduced by this cycle rework commit 07728a2 (skills/watch-ci/scripts/watch-run.sh:165).",
+      "severity": "high",
+      "consensus": "4/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00005-watch-ci-poll-script-v1.md",
+      "op_id": "d49be5d36f9c-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R2: the rate-limited branch continues before parsing status, dropping a completed status in the same response; the non-rate-limit sleep is not capped to the remaining timeout budget, so the timeout can overshoot by up to one poll interval (skills/watch-ci/scripts/watch-run.sh:88).",
+      "severity": "high",
+      "consensus": "3/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00005-watch-ci-poll-script-v1.md",
+      "op_id": "d49be5d36f9c-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R5: the SKILL.md RESULT table documents only the five contract values, so the extra RESULT tokens the script can emit have no defined action for the agent (skills/watch-ci/SKILL.md:25).",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00005-watch-ci-poll-script-v1.md",
+      "op_id": "d49be5d36f9c-dd2"
     }
   ]
 }
