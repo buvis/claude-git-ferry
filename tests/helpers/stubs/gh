@@ -117,6 +117,10 @@ case "$cmd $sub" in
         fi
         ;;
     "run list")
+        if [[ -n "${GH_STUB_RUN_LIST_FAIL:-}" ]]; then
+            echo "network error: could not resolve gh.example.com" >&2
+            exit 1
+        fi
         # When GH_STUB_BRANCH_FAIL is set, emit failure runs for non-master branches.
         if [[ -n "${GH_STUB_BRANCH_FAIL:-}" ]]; then
             branch_arg=""
@@ -167,8 +171,16 @@ case "$cmd $sub" in
             pos="$( [[ -f "$pos_file" ]] && cat "$pos_file" || echo 0 )"
             printf '%s' "$((pos + 1))" >"$pos_file"
 
+            if [[ -n "${GH_STUB_RATE_LIMIT_ALWAYS:-}" ]]; then
+                echo "API rate limit exceeded" >&2
+                exit 0
+            fi
             if [[ -n "${GH_STUB_RATE_LIMIT_ON_CALL:-}" && "$((pos + 1))" -eq "${GH_STUB_RATE_LIMIT_ON_CALL}" ]]; then
                 echo "API rate limit exceeded" >&2
+            fi
+            if [[ -n "${GH_STUB_VIEW_FAIL_ON_CALL:-}" && "$((pos + 1))" -eq "${GH_STUB_VIEW_FAIL_ON_CALL}" ]]; then
+                echo "network error" >&2
+                exit 1
             fi
 
             IFS=';' read -ra pairs <<<"${GH_STUB_RUN_SEQUENCE:-completed:success}"

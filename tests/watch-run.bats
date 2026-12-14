@@ -186,3 +186,72 @@ EOF
   [[ "$output" == *"ERROR: gh not authenticated (run 'gh auth login')"* ]]
   [[ "$output" != *"RESULT:"* ]]
 }
+
+@test "watch-run: a run that stays rate-limited every poll still reaches RESULT timeout" {
+  make_stub_path
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="in_progress:" GH_STUB_RATE_LIMIT_ALWAYS=1 \
+    WATCH_CI_POLL_SECONDS=1 WATCH_CI_TIMEOUT_SECONDS=2 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"RESULT: timeout"* ]]
+}
+
+@test "watch-run: a gh run-view transport failure is reported, not swallowed" {
+  make_stub_path
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="in_progress:" GH_STUB_VIEW_FAIL_ON_CALL=1 \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=2 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [[ "$output" == *"ERROR: gh run view failed:"* ]]
+  [[ "$output" == *"network error"* ]]
+}
+
+@test "watch-run: a gh run-list transport failure on both attempts is reported, not swallowed" {
+  make_stub_path
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_LIST_FAIL=1 \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=2 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"ERROR: gh run list failed:"* ]]
+  [[ "$output" == *"RESULT: no_runs"* ]]
+}
+
+@test "watch-run: a transient run-view failure retains the last seen status across the timeout" {
+  make_stub_path
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="in_progress:" GH_STUB_VIEW_FAIL_ON_CALL=2 \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=1 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"last status: in_progress"* ]]
+  [[ "$output" == *"RESULT: timeout"* ]]
+}
+
+@test "watch-run: timeout sends a timeout notification" {
+  make_stub_path
+  make_curl_stub
+  CURL_LOG="$TEST_TEMP_DIR/curl.log"
+  HOME="$TEST_TEMP_DIR/home-empty" \
+    PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="in_progress:" CURL_LOG="$CURL_LOG" \
+    NTFY_URL="https://ntfy.example.com" NTFY_TOPIC="watch-ci" \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=1 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"RESULT: timeout"* ]]
+  [ -f "$CURL_LOG" ]
+  grep -q -- "-d CI timeout for" "$CURL_LOG"
+}
+
+@test "watch-run: an unrecognized conclusion reports it verbatim in both notify and RESULT, with failure detail" {
+  make_stub_path
+  make_curl_stub
+  CURL_LOG="$TEST_TEMP_DIR/curl.log"
+  HOME="$TEST_TEMP_DIR/home-empty" \
+    PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="completed:skipped" CURL_LOG="$CURL_LOG" \
+    NTFY_URL="https://ntfy.example.com" NTFY_TOPIC="watch-ci" \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=5 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"RESULT: skipped"* ]]
+  [[ "$output" == *"--- Failed jobs ---"* ]]
+  [ -f "$CURL_LOG" ]
+  grep -q -- "-d CI skipped for" "$CURL_LOG"
+}
