@@ -95,7 +95,7 @@ EOF
 
   run --separate-stderr --keep-empty-lines env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.3.0"
   [ "$status" -eq 0 ]
-  [ "$output" = $'Line one.\n\nLine two.' ]
+  [ "$output" = $'Line one.\n\nLine two.\n' ]
 }
 
 @test "print-release-notes: newest version's section ends at the next heading" {
@@ -288,7 +288,7 @@ EOF
 
   run --separate-stderr --keep-empty-lines env -u TEST_TEMP_DIR "$root/dev/bin/print-release-notes" "0.6.0"
   [ "$status" -eq 0 ]
-  [ "$output" = $'### Added\n- Top-level item.\n  - nested item' ]
+  [ "$output" = $'### Added\n- Top-level item.\n  - nested item\n' ]
 }
 
 @test "print-release-notes: dated Keep a Changelog heading opens the section" {

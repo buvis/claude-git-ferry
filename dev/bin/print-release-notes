@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 # Prints the CHANGELOG.md section body for one version.
 # Usage: dev/bin/print-release-notes <version>   (version WITHOUT brackets, e.g. 0.5.2)
+#
+# A heading opens the section when the line starts with the literal
+# "## [<version>]" AND the rest of the line is either whitespace-only or exactly
+# the Keep a Changelog date suffix " - YYYY-MM-DD". So "## [0.5.2]",
+# "## [Unreleased]" and "## [0.5.2] - 2026-12-10" match, while "## [0.5.2]-draft"
+# and "## [0.5.2] - draft" do not. The section ends at the next "## [" line or at
+# EOF, so the newest section ends at the next heading and the oldest ends at EOF.
+# Leading and trailing blank-or-whitespace-only lines are trimmed; embedded blank
+# lines are preserved.
 set -euo pipefail
 
 if [ "$#" -ne 1 ]; then
@@ -17,21 +26,38 @@ if [ ! -f "$CHANGELOG" ]; then
   exit 1
 fi
 
-# Fixed-string, full-line match: $VERSION is never used as a regex.
-HEADING="## [$VERSION]"
-if ! grep -qxF -- "$HEADING" "$CHANGELOG"; then
+# HEADING travels through the environment, not through `awk -v`, because -v
+# interprets backslash escapes in the value.
+export HEADING="## [$VERSION]"
+
+set +e
+NOTES=$(awk '
+  BEGIN { heading = ENVIRON["HEADING"]; hlen = length(heading) }
+  function opens(line,   rest) {
+    if (substr(line, 1, hlen) != heading) return 0
+    rest = substr(line, hlen + 1)
+    if (rest ~ /^[[:space:]]*$/) return 1
+    return (rest ~ /^[[:space:]]+-[[:space:]]+[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][[:space:]]*$/)
+  }
+  !found && opens($0) { found = 1; next }
+  found && index($0, "## [") == 1 { exit }
+  found { print }
+  END { if (!found) exit 9 }
+' "$CHANGELOG")
+awk_status=$?
+set -e
+
+if [ "$awk_status" -eq 9 ]; then
   echo "Error: no CHANGELOG section for version $VERSION" >&2
   exit 1
 fi
+if [ "$awk_status" -ne 0 ]; then
+  echo "Error: failed to read $CHANGELOG (awk exit $awk_status)" >&2
+  exit 1
+fi
 
-# Opening heading needs exact full-line equality; any later "## [" line ends the section.
-NOTES=$(awk -v heading="$HEADING" '
-  $0 == heading { found=1; next }
-  found && index($0, "## [") == 1 { exit }
-  found { print }
-' "$CHANGELOG")
-
-# Trim leading/trailing blank-or-whitespace-only lines only; embedded blank lines are preserved.
+# Trim leading/trailing blank-or-whitespace-only lines only; embedded blank lines
+# are preserved.
 TRIMMED=$(printf '%s' "$NOTES" | sed -e '/[^[:space:]]/,$!d' -e ':a' -e '/^[[:space:]]*\n*$/{$d;N;ba' -e '}')
 
 if [ -z "$TRIMMED" ]; then
@@ -39,4 +65,4 @@ if [ -z "$TRIMMED" ]; then
   exit 1
 fi
 
-printf '%s' "$TRIMMED"
+printf '%s\n' "$TRIMMED"
