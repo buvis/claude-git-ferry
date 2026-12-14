@@ -16,6 +16,12 @@ set -euo pipefail
 
 REPO_ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 
+if [ ! -f "$REPO_ROOT/.claude-plugin/plugin.json" ]; then
+  echo "Usage: dev/bin/lint-plugin [repo-root]" >&2
+  echo "error: '$REPO_ROOT' has no .claude-plugin/plugin.json; not a plugin repo root" >&2
+  exit 2
+fi
+
 VIOLATIONS=()
 
 SCRIPT_REF_RE='\$\{CLAUDE_SKILL_DIR\}/scripts/[A-Za-z0-9_.-]+'

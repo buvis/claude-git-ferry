@@ -15,6 +15,12 @@ FIXTURES="$BATS_TEST_DIRNAME/fixtures/lint-plugin"
   [[ "$output" == *"LINT: ok"* ]]
 }
 
+@test "lint-plugin: bogus repo-root exits 2 with usage on stderr, never a false LINT: ok" {
+  run "$SCRIPT" "$FIXTURES/does-not-exist"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Usage: dev/bin/lint-plugin [repo-root]"* ]]
+}
+
 @test "lint-plugin: missing-script flags a referenced script that does not exist" {
   run "$SCRIPT" "$FIXTURES/missing-script"
   [ "$status" -eq 1 ]
