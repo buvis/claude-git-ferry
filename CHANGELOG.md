@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **watch-ci**: resolves the CI run by commit instead of branch name, so it works on a detached HEAD.
 - **watch-ci**: falls back to the ntfy notification when the `notify.py` hook fails, instead of dropping the notification silently.
 - **watch-ci**: a branch name containing shell syntax reaches the notification as literal text and never executes, closing a command-injection path.
+- **watch-ci**: a permanently rate-limited run now still reaches `RESULT: timeout` instead of polling forever, and the timeout now sends a notification.
+- **watch-ci**: a `gh` transport failure is now reported as an explicit `ERROR:` line instead of silently becoming `no_runs` or an "unknown" status.
+- **watch-ci**: an unrecognized run conclusion now reports the same token to the notification and the `RESULT:` line, and still collects failure detail.
 
 ## [0.5.2] - 2026-12-10
 
