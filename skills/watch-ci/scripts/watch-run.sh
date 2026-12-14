@@ -21,10 +21,16 @@ if ! gh auth status &>/dev/null 2>&1; then
 fi
 
 resolve_run() {
-    local json id attempt
+    local json id attempt err_file err
     for attempt in 1 2; do
+        err_file=$(mktemp)
         json=$(gh run list --commit "$(git rev-parse HEAD)" --limit 5 \
-            --json databaseId,status,conclusion,workflowName,createdAt,headSha 2>/dev/null || echo "[]")
+            --json databaseId,status,conclusion,workflowName,createdAt,headSha 2>"$err_file" || echo "[]")
+        err=$(cat "$err_file")
+        rm -f "$err_file"
+        if [[ -n "$err" ]]; then
+            echo "ERROR: gh run list failed: $err" >&2
+        fi
         id=$(jq -r '.[0].databaseId // empty' <<<"$json" 2>/dev/null || true)
         if [[ -n "$id" ]]; then
             RUN_ID="$id"
@@ -40,9 +46,16 @@ resolve_run() {
 
 poll_run() {
     local interval="$WATCH_CI_POLL_SECONDS"
-    local err_file json err status_val conclusion_val
+    local err_file json err status_val conclusion_val last_status="" remaining
     SECONDS=0
     while true; do
+        if ((SECONDS >= WATCH_CI_TIMEOUT_SECONDS)); then
+            echo "last status: ${last_status:-unknown}"
+            notify timeout
+            echo "RESULT: timeout"
+            exit 1
+        fi
+
         err_file=$(mktemp)
         json=$(gh run view "$RUN_ID" --json status,conclusion 2>"$err_file" || echo "{}")
         err=$(cat "$err_file")
@@ -52,22 +65,24 @@ poll_run() {
             ((interval == 0)) && interval=1
             interval=$((interval * 2))
             ((interval > 60)) && interval=60
+            remaining=$((WATCH_CI_TIMEOUT_SECONDS - SECONDS))
+            ((remaining < 0)) && remaining=0
+            ((interval > remaining)) && interval=$remaining
             sleep "$interval"
             continue
         fi
 
+        if [[ -n "$err" ]]; then
+            echo "ERROR: gh run view failed: $err" >&2
+        fi
+
         status_val=$(jq -r '.status // empty' <<<"$json" 2>/dev/null || true)
         conclusion_val=$(jq -r '.conclusion // empty' <<<"$json" 2>/dev/null || true)
+        [[ -n "$status_val" ]] && last_status="$status_val"
 
         if [[ "$status_val" == "completed" ]]; then
             CONCLUSION="$conclusion_val"
             return 0
-        fi
-
-        if ((SECONDS >= WATCH_CI_TIMEOUT_SECONDS)); then
-            echo "last status: ${status_val:-unknown}"
-            echo "RESULT: timeout"
-            exit 1
         fi
 
         sleep "$interval"
@@ -147,8 +162,10 @@ case "$CONCLUSION" in
         exit 1
         ;;
     *)
-        notify "$CONCLUSION"
-        echo "RESULT: failure"
+        token="${CONCLUSION:-unknown}"
+        report_failure
+        notify "$token"
+        echo "RESULT: $token"
         exit 1
         ;;
 esac
