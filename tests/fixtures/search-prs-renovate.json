@@ -1,0 +1,11 @@
+[
+  {
+    "number": 101,
+    "title": "chore(deps): update dependency eslint to v8.57.0",
+    "author": { "login": "renovate[bot]" },
+    "labels": [{ "name": "dependencies" }],
+    "createdAt": "2026-11-01T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/101",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  }
+]

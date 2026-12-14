@@ -1,0 +1,11 @@
+[
+  {
+    "number": 202,
+    "title": "chore(deps): bump express from 4.17.1 to 4.17.3",
+    "author": { "login": "dependabot[bot]" },
+    "labels": [{ "name": "dependencies" }],
+    "createdAt": "2026-11-02T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/202",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  }
+]

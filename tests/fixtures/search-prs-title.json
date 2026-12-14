@@ -1,0 +1,56 @@
+[
+  {
+    "number": 301,
+    "title": "chore(deps): bump lodash from 4.17.20 to 4.17.21",
+    "author": { "login": "someuser" },
+    "labels": [],
+    "createdAt": "2026-11-03T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/301",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  },
+  {
+    "number": 302,
+    "title": "Bump axios to 1.2.3",
+    "author": { "login": "someuser" },
+    "labels": [],
+    "createdAt": "2026-11-04T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/302",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  },
+  {
+    "number": 303,
+    "title": "Update dependency react to v18",
+    "author": { "login": "someuser" },
+    "labels": [],
+    "createdAt": "2026-11-05T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/303",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  },
+  {
+    "number": 304,
+    "title": "[security] Fix vulnerable package in transitive dep",
+    "author": { "login": "someuser" },
+    "labels": [],
+    "createdAt": "2026-11-06T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/304",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  },
+  {
+    "number": 305,
+    "title": "fix(deps): resolve CVE in urllib3",
+    "author": { "login": "someuser" },
+    "labels": [],
+    "createdAt": "2026-11-07T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/305",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  },
+  {
+    "number": 202,
+    "title": "chore(deps): bump express from 4.17.1 to 4.17.3",
+    "author": { "login": "dependabot[bot]" },
+    "labels": [{ "name": "dependencies" }],
+    "createdAt": "2026-11-02T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/202",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  }
+]

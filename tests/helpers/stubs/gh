@@ -218,6 +218,33 @@ case "$cmd $sub" in
             exit 0
         fi
         ;;
+    "search prs")
+        if [[ -n "${GH_STUB_SEARCH_CALL_LOG:-}" ]]; then
+            printf '%s\n' "$*" >>"$GH_STUB_SEARCH_CALL_LOG"
+        fi
+        if [[ "$*" == *"--author app/renovate"* ]]; then
+            if [[ -n "${GH_STUB_SEARCH_RENOVATE_FAIL:-}" ]]; then
+                echo "gh stub: search prs (renovate-author query) failed" >&2
+                exit 1
+            fi
+            emit search-prs-renovate.json
+        elif [[ "$*" == *"--author app/dependabot"* ]]; then
+            if [[ -n "${GH_STUB_SEARCH_DEPENDABOT_FAIL:-}" ]]; then
+                echo "gh stub: search prs (dependabot-author query) failed" >&2
+                exit 1
+            fi
+            emit search-prs-dependabot.json
+        elif [[ "$*" == *"--match title"* ]]; then
+            if [[ -n "${GH_STUB_SEARCH_TITLE_FAIL:-}" ]]; then
+                echo "gh stub: search prs (title-keywords query) failed" >&2
+                exit 1
+            fi
+            emit search-prs-title.json
+        else
+            echo "gh stub: unsupported invocation: $*" >&2
+            exit 1
+        fi
+        ;;
     *)
         echo "gh stub: unsupported invocation: $*" >&2
         exit 1
