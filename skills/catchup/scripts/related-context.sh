@@ -17,8 +17,6 @@ if [ -z "$BASE" ]; then
     BASE=$(resolve_base_branch)
 fi
 
-# Branch fragment: empty on detached HEAD or when on the base branch.
-# Strip the prefix before the first slash, then dashes/underscores to spaces.
 BRANCH_TOPIC=""
 CURRENT=$(git branch --show-current)
 if [ -n "$CURRENT" ] && [ "$CURRENT" != "$BASE" ]; then
@@ -26,8 +24,6 @@ if [ -n "$CURRENT" ] && [ "$CURRENT" != "$BASE" ]; then
     BRANCH_TOPIC=$(printf '%s' "$BRANCH_TOPIC" | tr '_-' '  ')
 fi
 
-# PRD fragment: only when exactly one wip PRD exists. Prefer its Problem
-# Statement paragraph; fall back to its title.
 PRD_TOPIC=""
 WIP_DIR="docs/dev/project-management/prds/wip"
 shopt -s nullglob
