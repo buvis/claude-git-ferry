@@ -221,7 +221,9 @@ EOF
   GIT_FERRY_DEP_PR_LIMIT=1 GH_STUB_SEARCH_CALL_LOG="$TEST_TEMP_DIR/search-calls.log" \
     PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"(truncated: renovate-author query, limit 1)"* ]]
+  # user-repos.json's two owners fit in one author-axis chunk, so the axis
+  # still names its owner chunk like the title-keywords axis does.
+  [[ "$output" == *"(truncated: renovate-author[owners: buvis,acme] query, limit 1)"* ]]
   [ -f "$TEST_TEMP_DIR/search-calls.log" ]
   grep -q -- "--limit 1" "$TEST_TEMP_DIR/search-calls.log"
 }

@@ -1,11 +1,13 @@
 #!/bin/bash
 # List dependency update PRs across all repos the authenticated user has access to
 # Detects by author (app/renovate, renovate[bot], app/dependabot, dependabot[bot]) and title patterns
+# Search results can be a few seconds stale relative to GitHub's live state.
 
 set -euo pipefail
 
 LIMIT="${GIT_FERRY_DEP_PR_LIMIT:-200}"
 TITLE_CHUNK_SIZE=2
+AUTHOR_CHUNK_SIZE=6
 
 # Every repo the token can reach: own, collaborator and organization repos.
 # One call; `--paginate` concatenates one JSON array per page, and jq reads
@@ -29,11 +31,6 @@ OWNERS=()
 while IFS= read -r owner; do
     OWNERS+=("$owner")
 done < <(jq -r '.[]' <<<"$OWNERS_JSON")
-
-OWNER_FLAGS=()
-for owner in "${OWNERS[@]}"; do
-    OWNER_FLAGS+=(--owner "$owner")
-done
 
 COMMON_FLAGS=(--state open --archived=false --limit "$LIMIT"
     --json "number,title,author,labels,createdAt,url,repository")
@@ -60,8 +57,27 @@ run_query() {
     fi
 }
 
-run_query renovate-author "${OWNER_FLAGS[@]}" --author app/renovate "${COMMON_FLAGS[@]}"
-run_query dependabot-author "${OWNER_FLAGS[@]}" --author app/dependabot "${COMMON_FLAGS[@]}"
+# GitHub allows 5 boolean operators per query: an author query with N owners
+# needs N-1 ORs, so each author axis runs once per chunk of 6 owners.
+for ((i = 0; i < ${#OWNERS[@]}; i += AUTHOR_CHUNK_SIZE)); do
+    CHUNK_OWNERS=("${OWNERS[@]:i:AUTHOR_CHUNK_SIZE}")
+    CHUNK_FLAGS=()
+    for owner in "${CHUNK_OWNERS[@]}"; do
+        CHUNK_FLAGS+=(--owner "$owner")
+    done
+    CHUNK_NAMES=$(IFS=,; echo "${CHUNK_OWNERS[*]}")
+    run_query "renovate-author[owners: $CHUNK_NAMES]" "${CHUNK_FLAGS[@]}" --author app/renovate "${COMMON_FLAGS[@]}"
+done
+
+for ((i = 0; i < ${#OWNERS[@]}; i += AUTHOR_CHUNK_SIZE)); do
+    CHUNK_OWNERS=("${OWNERS[@]:i:AUTHOR_CHUNK_SIZE}")
+    CHUNK_FLAGS=()
+    for owner in "${CHUNK_OWNERS[@]}"; do
+        CHUNK_FLAGS+=(--owner "$owner")
+    done
+    CHUNK_NAMES=$(IFS=,; echo "${CHUNK_OWNERS[*]}")
+    run_query "dependabot-author[owners: $CHUNK_NAMES]" "${CHUNK_FLAGS[@]}" --author app/dependabot "${COMMON_FLAGS[@]}"
+done
 
 # GitHub allows 5 boolean operators per query: the title terms use 4 and
 # N owners add N-1, so the title query runs once per chunk of 2 owners.
@@ -81,7 +97,7 @@ jq -r -s --argjson ALLOWED "$ALLOWED_REPOS_JSON" '
   (add // [])
   | map(select(.repository.nameWithOwner as $r | any($ALLOWED[]; . == $r)))
   | map(select(
-      (.author.login | test("^(app/)?(renovate|dependabot)(\\[bot\\])?$")) or
+      ((.author.login // "") | test("^(app/)?(renovate|dependabot)(\\[bot\\])?$")) or
       (.title | test("^(chore\\(deps\\)|bump |update |\\[security\\])"; "i")) or
       (.title | test("^fix\\(deps\\)"; "i"))
     ))
