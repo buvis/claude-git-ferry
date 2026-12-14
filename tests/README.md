@@ -246,46 +246,53 @@ frontmatter, version agreement across `.claude-plugin/plugin.json`,
 `.claude-plugin/marketplace.json` and `CHANGELOG.md`, and the README skill
 table. Maintainer tooling, not a skill script.
 
-Branches (27 total):
+Branches (32 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
 | 1 | `script-ref`: a referenced script path does not exist | `lint-plugin: missing-script flags a referenced script that does not exist` | yes |
-| 2 | `script-ref`: a referenced path exists but is a directory | `lint-plugin: directory-as-script flags a referenced path that is a directory` | yes |
+| 2 | `script-ref`: a referenced path exists but is a directory | `lint-plugin: directory-as-script flags a referenced path that is a directory, and its contents separately` | yes |
 | 3 | `script-ref`: a referenced path is a regular file but not executable | `lint-plugin: nonexecutable-script flags a referenced script that is not executable` | yes |
 | 4 | `script-ref`: a referenced path is a regular, executable file - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0`, `lint-plugin: sourced-lib-exempt does not flag a helper sourced via the anchored BASH_SOURCE idiom` | yes |
-| 5 | `script-ref` reverse: a `scripts/` file is neither referenced nor sourced | `lint-plugin: unreferenced-script flags a script no SKILL.md references` | yes |
-| 6 | `script-ref` reverse: a `scripts/` file is sourced via the anchored `${BASH_SOURCE[0]}` idiom - exempt | `lint-plugin: sourced-lib-exempt does not flag a helper sourced via the anchored BASH_SOURCE idiom` | yes |
-| 7 | `script-ref` reverse: a file nested under a referenced-but-invalid (directory) path is excluded, no duplicate violation | `lint-plugin: directory-as-script flags a referenced path that is a directory` | yes |
-| 8 | `script-ref` reverse: a skill has no `scripts/` directory - early return, no violation | `lint-plugin: two-violations reports the aggregate count across two check classes` | yes |
-| 9 | `script-ref`/`frontmatter`: the repo has no `skills/` directory at all - both scans skipped | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement`, `lint-plugin: malformed-json flags an unparseable plugin.json`, `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
-| 10 | `frontmatter`: first line isn't `---`, or no closing `---` within 20 lines | `lint-plugin: bad-frontmatter flags a SKILL.md with no closing frontmatter block` | yes |
-| 11 | `frontmatter`: `name:` key absent from the block | (none) | no |
-| 12 | `frontmatter`: `description:` key absent from the block | (none) | no |
-| 13 | `frontmatter`: `name:`'s value doesn't equal the skill directory | (none) | no |
-| 14 | `frontmatter`: well-formed block - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0` (and every other fixture with a valid SKILL.md) | yes |
-| 15 | `version`: a source fails to parse (invalid JSON) | `lint-plugin: malformed-json flags an unparseable plugin.json` | yes |
-| 16 | `version`: a source's value doesn't match the `X.Y.Z` shape | `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
-| 17 | `version`: `plugin.json` and `CHANGELOG.md` disagree (both valid shape) | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement` | yes |
-| 18 | `version`: `plugin.json` and `marketplace.json` disagree (both valid shape) | (none) | no |
-| 19 | `version`: all three sources agree - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0` | yes |
-| 20 | `version`: newest `## [...]` heading selected by position, skipping a leading `## [Unreleased]` but never an older, merely valid-looking heading further down | `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
-| 21 | `readme-table`: a row matches the well-formed `` | `name` | ... | `` shape | `lint-plugin: clean tree prints LINT: ok and exits 0` (and most others) | yes |
-| 22 | `readme-table`: a row doesn't match that shape | `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
-| 23 | `readme-table`: scan keeps going past a malformed row instead of stopping | `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
-| 24 | `readme-table`: an unrelated table using the same row shape, above or below the skill table, is never read as skill rows | `lint-plugin: readme-unrelated-table/above ignores an unrelated table above the skill table`, `lint-plugin: readme-unrelated-table/below ignores an unrelated table below the skill table` | yes |
-| 25 | `readme-table`: a `skills/<skill>/` directory has no matching README row | `lint-plugin: readme-drift flags both a missing skill and a stale row`, `lint-plugin: two-violations reports the aggregate count across two check classes` | yes |
-| 26 | `readme-table`: a README row names a nonexistent skill directory | `lint-plugin: readme-drift flags both a missing skill and a stale row`, `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
-| 27 | `readme-table`: `README.md` doesn't exist - check skipped, no violation | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement`, `lint-plugin: malformed-json flags an unparseable plugin.json`, `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+| 5 | `script-ref`: a nested reference (e.g. `scripts/lib/foo.sh`) resolves by its full relative path, not truncated at the first `/` | `lint-plugin: nested-script-ref resolves a nested scripts/lib/foo.sh reference with no false directory violation` | yes |
+| 6 | `script-ref` reverse: a `scripts/` file is neither referenced nor sourced | `lint-plugin: unreferenced-script flags a script no SKILL.md references` | yes |
+| 7 | `script-ref` reverse: a `scripts/` file is sourced via the anchored `${BASH_SOURCE[0]}` idiom - exempt | `lint-plugin: sourced-lib-exempt does not flag a helper sourced via the anchored BASH_SOURCE idiom` | yes |
+| 8 | `script-ref` reverse: a file nested under a referenced-but-invalid (directory) path is a separate, exact-path violation, never covered by the directory reference | `lint-plugin: directory-as-script flags a referenced path that is a directory, and its contents separately` | yes |
+| 9 | `script-ref` reverse: an unsourced file sharing a basename with a referenced top-level script (different path) is still flagged | `lint-plugin: sourced-lib-exempt-same-skill-basename flags an unsourced same-basename file (path-exactness)` | yes |
+| 10 | `script-ref` reverse: an unrelated skill's own unreferenced/unsourced file, same basename as another skill's exempted helper, is still flagged (same-skill scoping) | `lint-plugin: sourced-lib-exempt-other-skill-basename flags an unrelated skill's own unsourced lib file (same-skill scoping)` | yes |
+| 11 | `script-ref` reverse: a non-anchored `source ./lib/foo.sh` line is never recognized as an exemption | `lint-plugin: sourced-lib-exempt-nonanchored flags a helper sourced via a non-anchored source line` | yes |
+| 12 | `script-ref` reverse: a skill has no `scripts/` directory - early return, no violation | `lint-plugin: two-violations reports the aggregate count across two check classes` | yes |
+| 13 | `script-ref` reverse: a skill has no `SKILL.md` - the reverse scan still runs, with an empty referenced set | (none) | no |
+| 14 | `script-ref`/`frontmatter`: the repo has no `skills/` directory at all - both scans skipped | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement`, `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+| 15 | `frontmatter`: first line isn't `---`, or no closing `---` within 20 lines | `lint-plugin: bad-frontmatter flags a SKILL.md with no closing frontmatter block` | yes |
+| 16 | `frontmatter`: `name:` key absent from the block | `lint-plugin: bad-frontmatter-missing-name flags a SKILL.md with no name: key` | yes |
+| 17 | `frontmatter`: `description:` key absent from the block | `lint-plugin: bad-frontmatter-missing-description flags a SKILL.md with no description: key` | yes |
+| 18 | `frontmatter`: `name:`'s value doesn't equal the skill directory | `lint-plugin: bad-frontmatter-name-mismatch flags name: not equal to the directory` | yes |
+| 19 | `frontmatter`: well-formed block - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0` (and every other fixture with a valid SKILL.md) | yes |
+| 20 | `version`: a source fails to parse (invalid JSON) | `lint-plugin: malformed-json flags an unparseable plugin.json` | yes |
+| 21 | `version`: a source's value doesn't match the `X.Y.Z` shape | `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+| 22 | `version`: `plugin.json` and `CHANGELOG.md` disagree (both valid shape) | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement` | yes |
+| 23 | `version`: `plugin.json` and `marketplace.json` disagree (both valid shape) | `lint-plugin: version-skew-marketplace flags plugin.json/marketplace.json disagreement` | yes |
+| 24 | `version`: `.claude-plugin/marketplace.json` is missing - itself a violation, never a silent skip | `lint-plugin: version-missing-marketplace flags a missing marketplace.json instead of silently passing` | yes |
+| 25 | `version`: `CHANGELOG.md` is missing - itself a violation | `lint-plugin: version-missing-changelog flags a missing CHANGELOG.md instead of silently passing` | yes |
+| 26 | `version`: `CHANGELOG.md` has no released heading (only `[Unreleased]`) - itself a violation | `lint-plugin: version-no-released-heading flags a CHANGELOG.md with no released heading` | yes |
+| 27 | `version`: all three sources agree - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0` | yes |
+| 28 | `version`: newest `## [...]` heading selected by position, skipping a leading `## [Unreleased]` but never an older, merely valid-looking heading further down | `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+| 29 | `readme-table`: a row matches the well-formed `` | `name` | ... | `` shape | `lint-plugin: clean tree prints LINT: ok and exits 0` (and most others) | yes |
+| 30 | `readme-table`: a row doesn't match that shape | `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
+| 31 | `readme-table`: scan keeps going past a malformed row instead of stopping | `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
+| 32 | `readme-table`: an unrelated table using the same row shape, above or below the skill table, is never read as skill rows | `lint-plugin: readme-unrelated-table/above ignores an unrelated table above the skill table`, `lint-plugin: readme-unrelated-table/below ignores an unrelated table below the skill table` | yes |
+| 33 | `readme-table`: a `skills/<skill>/` directory has no matching README row | `lint-plugin: readme-drift flags both a missing skill and a stale row`, `lint-plugin: two-violations reports the aggregate count across two check classes` | yes |
+| 34 | `readme-table`: a README row names a nonexistent skill directory | `lint-plugin: readme-drift flags both a missing skill and a stale row`, `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
+| 35 | `readme-table`: `README.md` is missing - itself a violation, never a silent skip | `lint-plugin: readme-missing flags a missing README.md instead of silently passing` | yes |
 
-**Coverage: 23/27 = 85%**
+**Coverage: 34/35 = 97%**
 
-Uncovered branches are all in the `frontmatter` and `version` checks' less-common
-paths: a missing `name:`/`description:` key, a `name:` value that disagrees
-with the directory, and a `plugin.json`/`marketplace.json`-only mismatch (the
-`version-skew` fixture exercises the `plugin.json`/`CHANGELOG.md` mismatch pair
-instead). None of these are unreachable code; the fixture set simply doesn't
-isolate them as their own case.
+The one uncovered branch is `script-ref` reverse running with an empty
+referenced set when a skill's `SKILL.md` is missing entirely - the orphan
+report for that skill's `scripts/` tree still runs (fixed alongside the
+nested-path truncation), but no fixture isolates a missing-`SKILL.md` case on
+its own. Not unreachable code; the fixture set simply doesn't exercise it.
 
 ---
 
@@ -302,7 +309,7 @@ isolate them as their own case.
 | list-dep-prs.sh | 4 | 4 | 100% | yes |
 | watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
-| dev/bin/lint-plugin | 27 | 23 | 85% | yes |
+| dev/bin/lint-plugin | 35 | 34 | 97% | yes |
 
 All ten scripts/files meet the 80% target. Uncovered branches are genuine
 gaps rather than unreachable code: branch-diff.sh's silent-success fetch
@@ -310,6 +317,5 @@ against a reachable `origin/<default>` ref, github-state.sh's default-branch
 CI failures non-empty path (branch 10), watch-run.sh's `gh`-not-installed
 preflight (already covered identically for github-state.sh) plus its
 untested `cancelled`/unrecognized `conclusion` branches, and
-dev/bin/lint-plugin's missing `name:`/`description:` frontmatter keys, a
-`name:`/directory mismatch, and a `plugin.json`/`marketplace.json`-only
-version mismatch.
+dev/bin/lint-plugin's `script-ref` reverse scan running with an empty
+referenced set when a skill's `SKILL.md` is missing entirely.

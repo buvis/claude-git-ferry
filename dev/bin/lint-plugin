@@ -24,7 +24,7 @@ fi
 
 VIOLATIONS=()
 
-SCRIPT_REF_RE='\$\{CLAUDE_SKILL_DIR\}/scripts/[A-Za-z0-9_.-]+'
+SCRIPT_REF_RE='\$\{CLAUDE_SKILL_DIR\}/scripts/[A-Za-z0-9_./-]+'
 SOURCE_ANCHOR_RE='^[[:space:]]*source[[:space:]]+"\$\(dirname[[:space:]]+"\$\{BASH_SOURCE\[0\]\}"\)/([^"]+)"[[:space:]]*$'
 SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+$'
 README_ROW_RE='^\| `([a-z0-9-]+)` \|'
@@ -48,43 +48,38 @@ check_script_ref_one() {
   local skill
   skill="$(basename "$skill_dir")"
   local md="$skill_dir/SKILL.md"
-  [ -f "$md" ] || return 0
-
-  local raw_matches=()
-  mapfile -t raw_matches < <(grep -oE "$SCRIPT_REF_RE" "$md") || true
 
   local referenced=()
-  local m name path
-  for m in "${raw_matches[@]}"; do
-    name="${m#*/scripts/}"
-    referenced+=("$name")
-    path="$skill_dir/scripts/$name"
-    if [ ! -e "$path" ]; then
-      VIOLATIONS+=("VIOLATION: script-ref: $skill/SKILL.md references missing scripts/$name")
-    elif [ -d "$path" ]; then
-      VIOLATIONS+=("VIOLATION: script-ref: $skill/SKILL.md references scripts/$name, which is a directory, not a script")
-    elif [ -f "$path" ] && [ ! -x "$path" ]; then
-      VIOLATIONS+=("VIOLATION: script-ref: $skill/scripts/$name referenced but not executable")
-    fi
-  done
+  if [ -f "$md" ]; then
+    local raw_matches=()
+    mapfile -t raw_matches < <(grep -oE "$SCRIPT_REF_RE" "$md") || true
 
+    local m name path
+    for m in "${raw_matches[@]}"; do
+      name="${m#*/scripts/}"
+      referenced+=("$name")
+      path="$skill_dir/scripts/$name"
+      if [ ! -e "$path" ]; then
+        VIOLATIONS+=("VIOLATION: script-ref: $skill/SKILL.md references missing scripts/$name")
+      elif [ -d "$path" ]; then
+        VIOLATIONS+=("VIOLATION: script-ref: $skill/SKILL.md references scripts/$name, which is a directory, not a script")
+      elif [ -f "$path" ] && [ ! -x "$path" ]; then
+        VIOLATIONS+=("VIOLATION: script-ref: $skill/scripts/$name referenced but not executable")
+      fi
+    done
+  fi
+
+  # Reverse direction runs even when SKILL.md is missing (an orphan scripts/
+  # tree is still an orphan); referenced stays empty in that case.
   check_script_ref_reverse "$skill" "$skill_dir" "${referenced[@]:-}"
 }
 
-# Reverse direction: every file under scripts/ must be referenced, sourced
-# as a helper, or nested under a path a SKILL.md already references (that
-# path's own validity is this skill's forward-direction problem, not a
-# second, duplicate orphan report for its contents).
-check_script_ref_reverse() {
-  local skill="$1" skill_dir="$2"
-  shift 2
-  local referenced=("$@")
-
-  local scripts_dir="$skill_dir/scripts"
-  [ -d "$scripts_dir" ] || return 0
-
-  local discovered=()
-  mapfile -t discovered < <(cd "$scripts_dir" && find . -type f -print | sed 's#^\./##')
+# Collects every scripts/<rel> path exempted by the anchored BASH_SOURCE
+# source idiom, one per discovered file that sources a sibling this way.
+collect_source_exemptions() {
+  local scripts_dir="$1"
+  shift
+  local discovered=("$@")
 
   local exempted=()
   local f full line rel dir_of_f resolved
@@ -104,28 +99,43 @@ check_script_ref_reverse() {
       fi
     done < "$full"
   done
+  printf '%s\n' "${exempted[@]}"
+}
 
-  local d ref is_exempt is_referenced
+# Reverse direction: every file under scripts/ must be referenced (by its
+# exact relative path, never a basename or prefix match) or sourced as a
+# helper. A referenced directory covers nothing beneath it; the design
+# requires an exact path match and a separate finding per orphan file.
+check_script_ref_reverse() {
+  local skill="$1" skill_dir="$2"
+  shift 2
+  local referenced=("$@")
+
+  local scripts_dir="$skill_dir/scripts"
+  [ -d "$scripts_dir" ] || return 0
+
+  local discovered=()
+  mapfile -t discovered < <(cd "$scripts_dir" && find . -type f -print | sed 's#^\./##')
+
+  local exempted=()
+  mapfile -t exempted < <(collect_source_exemptions "$scripts_dir" "${discovered[@]:-}")
+
+  local d ref is_referenced
   for d in "${discovered[@]}"; do
     is_referenced=0
     if [ "${#referenced[@]}" -gt 0 ]; then
       for ref in "${referenced[@]}"; do
-        [ -z "$ref" ] && continue
-        if [ "$d" = "$ref" ] || [[ "$d" == "$ref/"* ]]; then
-          is_referenced=1
-          break
-        fi
+        [ "$d" = "$ref" ] && is_referenced=1 && break
       done
     fi
     [ "$is_referenced" -eq 1 ] && continue
 
-    is_exempt=0
     if [ "${#exempted[@]}" -gt 0 ]; then
       for ref in "${exempted[@]}"; do
-        [ "$d" = "$ref" ] && is_exempt=1 && break
+        [ "$d" = "$ref" ] && is_referenced=1 && break
       done
     fi
-    [ "$is_exempt" -eq 1 ] && continue
+    [ "$is_referenced" -eq 1 ] && continue
 
     VIOLATIONS+=("VIOLATION: script-ref: skills/$skill/scripts/$d is not referenced by $skill/SKILL.md")
   done
@@ -179,8 +189,57 @@ check_frontmatter_one() {
   fi
 }
 
+# Reads one X.Y.Z version out of a JSON file via jq, recording a violation
+# and failing (exit 1) on a jq error or a non-semver value. On success
+# leaves the value in LAST_VERSION. Never run inside a $(...) subshell: the
+# VIOLATIONS append must land in the caller's array, not a subshell copy.
+read_json_version() {
+  local file="$1" filter="$2" long_label="$3" short_label="$4"
+  LAST_VERSION=""
+  local out status
+  out="$(jq -r "$filter" "$file" 2>/dev/null)" && status=0 || status=$?
+  if [ "$status" -ne 0 ]; then
+    VIOLATIONS+=("VIOLATION: version: failed to read $long_label (jq exit $status)")
+    return 1
+  fi
+  if [[ "$out" =~ $SEMVER_RE ]]; then
+    LAST_VERSION="$out"
+    return 0
+  fi
+  VIOLATIONS+=("VIOLATION: version: $short_label is not a valid X.Y.Z version (got '$out')")
+  return 1
+}
+
+# Reads the newest non-[Unreleased] "## [X.Y.Z]" CHANGELOG heading. Same
+# LAST_VERSION/no-subshell contract as read_json_version.
+read_changelog_version() {
+  local changelog="$1"
+  LAST_VERSION=""
+  local heading_line raw_label
+  heading_line="$(awk '
+    /^## \[/ {
+      if (!skipped && $0 ~ /^## \[Unreleased\]/) { skipped = 1; next }
+      print; exit
+    }
+  ' "$changelog")" || true
+  if [ -z "$heading_line" ]; then
+    VIOLATIONS+=("VIOLATION: version: CHANGELOG.md has no released heading")
+    return 1
+  fi
+  raw_label="$(printf '%s\n' "$heading_line" | sed -E 's/^## \[([^]]*)\].*/\1/')"
+  if [[ "$raw_label" =~ $SEMVER_RE ]]; then
+    LAST_VERSION="$raw_label"
+    return 0
+  fi
+  VIOLATIONS+=("VIOLATION: version: CHANGELOG.md is not a valid X.Y.Z version (got '$raw_label')")
+  return 1
+}
+
 # Check: version — plugin.json, marketplace.json and the newest CHANGELOG
-# heading must all be valid X.Y.Z and agree with plugin.json.
+# heading must all be valid X.Y.Z and agree with plugin.json. Every source
+# runs unconditionally: a missing marketplace.json/CHANGELOG.md, or a
+# CHANGELOG with no released heading, is itself a violation, never a silent
+# skip.
 check_version() {
   local plugin_json="$REPO_ROOT/.claude-plugin/plugin.json"
   local marketplace_json="$REPO_ROOT/.claude-plugin/marketplace.json"
@@ -189,49 +248,27 @@ check_version() {
   local plugin_version="" marketplace_version="" changelog_version=""
   local plugin_ok=0 marketplace_ok=0 changelog_ok=0
 
-  if [ -f "$plugin_json" ]; then
-    local out status
-    out="$(jq -r '.version' "$plugin_json" 2>/dev/null)" && status=0 || status=$?
-    if [ "$status" -ne 0 ]; then
-      VIOLATIONS+=("VIOLATION: version: failed to read .claude-plugin/plugin.json (jq exit $status)")
-    elif [[ "$out" =~ $SEMVER_RE ]]; then
-      plugin_version="$out"
-      plugin_ok=1
-    else
-      VIOLATIONS+=("VIOLATION: version: plugin.json is not a valid X.Y.Z version (got '$out')")
-    fi
+  if [ -f "$plugin_json" ] && read_json_version "$plugin_json" '.version' '.claude-plugin/plugin.json' 'plugin.json'; then
+    plugin_version="$LAST_VERSION"
+    plugin_ok=1
   fi
 
   if [ -f "$marketplace_json" ]; then
-    local out2 status2
-    out2="$(jq -r '.plugins[0].version' "$marketplace_json" 2>/dev/null)" && status2=0 || status2=$?
-    if [ "$status2" -ne 0 ]; then
-      VIOLATIONS+=("VIOLATION: version: failed to read .claude-plugin/marketplace.json (jq exit $status2)")
-    elif [[ "$out2" =~ $SEMVER_RE ]]; then
-      marketplace_version="$out2"
+    if read_json_version "$marketplace_json" '.plugins[0].version' '.claude-plugin/marketplace.json' 'marketplace.json'; then
+      marketplace_version="$LAST_VERSION"
       marketplace_ok=1
-    else
-      VIOLATIONS+=("VIOLATION: version: marketplace.json is not a valid X.Y.Z version (got '$out2')")
     fi
+  else
+    VIOLATIONS+=("VIOLATION: version: .claude-plugin/marketplace.json is missing")
   fi
 
   if [ -f "$changelog" ]; then
-    local heading_line raw_label
-    heading_line="$(awk '
-      /^## \[/ {
-        if (!skipped && $0 ~ /^## \[Unreleased\]/) { skipped = 1; next }
-        print; exit
-      }
-    ' "$changelog")" || true
-    if [ -n "$heading_line" ]; then
-      raw_label="$(printf '%s\n' "$heading_line" | sed -E 's/^## \[([^]]*)\].*/\1/')"
-      if [[ "$raw_label" =~ $SEMVER_RE ]]; then
-        changelog_version="$raw_label"
-        changelog_ok=1
-      else
-        VIOLATIONS+=("VIOLATION: version: CHANGELOG.md is not a valid X.Y.Z version (got '$raw_label')")
-      fi
+    if read_changelog_version "$changelog"; then
+      changelog_version="$LAST_VERSION"
+      changelog_ok=1
     fi
+  else
+    VIOLATIONS+=("VIOLATION: version: CHANGELOG.md is missing")
   fi
 
   if [ "$plugin_ok" -eq 1 ] && [ "$marketplace_ok" -eq 1 ] && [ "$plugin_version" != "$marketplace_version" ]; then
@@ -242,14 +279,12 @@ check_version() {
   fi
 }
 
-# Check: readme-table — the skill table in README.md must list exactly the
-# directories under skills/, and every row must be well-formed.
-check_readme_table() {
-  local readme="$REPO_ROOT/README.md"
-  local skills_dir="$REPO_ROOT/skills"
-  [ -f "$readme" ] || return 0
-
-  local names=()
+# Scans README.md's skill table (anchored on its own header row) into the
+# global NAMES array, recording a violation for each malformed row but
+# scanning past it rather than stopping.
+scan_readme_table() {
+  local readme="$1"
+  NAMES=()
   local header_seen=0 in_table=0 line
 
   while IFS= read -r line; do
@@ -266,7 +301,7 @@ check_readme_table() {
     case "$line" in
       '|'*)
         if [[ "$line" =~ $README_ROW_RE ]]; then
-          names+=("${BASH_REMATCH[1]}")
+          NAMES+=("${BASH_REMATCH[1]}")
         else
           VIOLATIONS+=("VIOLATION: readme-table: malformed row in skill table: $line")
         fi
@@ -276,6 +311,21 @@ check_readme_table() {
         ;;
     esac
   done < "$readme"
+}
+
+# Check: readme-table — the skill table in README.md must list exactly the
+# directories under skills/, and every row must be well-formed. A missing
+# README.md is itself a violation, never a silent skip.
+check_readme_table() {
+  local readme="$REPO_ROOT/README.md"
+  local skills_dir="$REPO_ROOT/skills"
+  if [ ! -f "$readme" ]; then
+    VIOLATIONS+=("VIOLATION: readme-table: README.md is missing")
+    return
+  fi
+
+  scan_readme_table "$readme"
+  local names=("${NAMES[@]}")
 
   local dirs=()
   if [ -d "$skills_dir" ]; then

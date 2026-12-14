@@ -41,11 +41,12 @@ FIXTURES="$BATS_TEST_DIRNAME/fixtures/lint-plugin"
   [[ "$output" == *"LINT: 1 violation"* ]]
 }
 
-@test "lint-plugin: directory-as-script flags a referenced path that is a directory" {
+@test "lint-plugin: directory-as-script flags a referenced path that is a directory, and its contents separately" {
   run "$SCRIPT" "$FIXTURES/directory-as-script"
   [ "$status" -eq 1 ]
   [[ "$output" == *"VIOLATION: script-ref: sample/SKILL.md references scripts/run.sh, which is a directory, not a script"* ]]
-  [[ "$output" == *"LINT: 1 violation"* ]]
+  [[ "$output" == *"VIOLATION: script-ref: skills/sample/scripts/run.sh/placeholder is not referenced by sample/SKILL.md"* ]]
+  [[ "$output" == *"LINT: 2 violations"* ]]
 }
 
 @test "lint-plugin: bad-frontmatter flags a SKILL.md with no closing frontmatter block" {
@@ -87,6 +88,34 @@ FIXTURES="$BATS_TEST_DIRNAME/fixtures/lint-plugin"
   run "$SCRIPT" "$FIXTURES/version-skew-marketplace"
   [ "$status" -eq 1 ]
   [[ "$output" == *"VIOLATION: version: plugin.json (1.0.0) != marketplace.json (1.0.1)"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: version-missing-marketplace flags a missing marketplace.json instead of silently passing" {
+  run "$SCRIPT" "$FIXTURES/version-missing-marketplace"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: version: .claude-plugin/marketplace.json is missing"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: version-missing-changelog flags a missing CHANGELOG.md instead of silently passing" {
+  run "$SCRIPT" "$FIXTURES/version-missing-changelog"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: version: CHANGELOG.md is missing"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: version-no-released-heading flags a CHANGELOG.md with no released heading" {
+  run "$SCRIPT" "$FIXTURES/version-no-released-heading"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: version: CHANGELOG.md has no released heading"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: readme-missing flags a missing README.md instead of silently passing" {
+  run "$SCRIPT" "$FIXTURES/readme-missing"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: readme-table: README.md is missing"* ]]
   [[ "$output" == *"LINT: 1 violation"* ]]
 }
 
@@ -149,6 +178,12 @@ FIXTURES="$BATS_TEST_DIRNAME/fixtures/lint-plugin"
   [[ "$output" == *"VIOLATION: script-ref:"* ]]
   [[ "$output" == *"VIOLATION: readme-table:"* ]]
   [[ "$output" == *"LINT: 2 violations"* ]]
+}
+
+@test "lint-plugin: nested-script-ref resolves a nested scripts/lib/foo.sh reference with no false directory violation" {
+  run "$SCRIPT" "$FIXTURES/nested-script-ref"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"LINT: ok"* ]]
 }
 
 @test "lint-plugin: sourced-lib-exempt does not flag a helper sourced via the anchored BASH_SOURCE idiom" {
