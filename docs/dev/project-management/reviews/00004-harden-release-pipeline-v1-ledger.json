@@ -1,58 +1,17 @@
 [
-  {
-    "cycle": 1,
-    "disposition": "discarded",
-    "severity": "medium",
-    "issue": "A `grep` read error produces its own diagnostic followed by a misleading version-not-found message",
-    "file": "dev/bin/print-release-notes:22",
-    "reason": "single-voice"
-  },
-  {
-    "cycle": 1,
-    "disposition": "discarded",
-    "severity": "medium",
-    "issue": "The unknown-version and empty-section tests accept any one-line error, and the fixtures leave trimming of leading and trailing spaces or tabs untested",
-    "file": "tests/print-release-notes.bats:42",
-    "reason": "single-voice"
-  },
-  {
-    "cycle": 1,
-    "disposition": "discarded",
-    "severity": "medium",
-    "issue": "The fixture helper uses two random values for uniqueness that Bats already provides through its per-test temporary directory",
-    "file": "tests/print-release-notes.bats:20",
-    "reason": "single-voice"
-  },
-  {
-    "cycle": 1,
-    "disposition": "discarded",
-    "severity": "low",
-    "issue": "The header comment contradicts the tests and the README. It says \"newest section ends at EOF, every other section ends at the next heading\". The tests at tests/print-release-notes.bats:101 and :116 (and the README table) have it the other way: newest ends at the next heading, oldest ends at EOF. The design doc contains the same error. Fix the comment.",
-    "file": "tests/print-release-notes.bats:7",
-    "reason": "single-voice; the R2 rework rewrites this header comment anyway"
-  },
-  {
-    "cycle": 1,
-    "disposition": "discarded",
-    "severity": "low",
-    "issue": "`release-checks` hardcodes `skills/catchup/scripts/*.sh` and `skills/review-deps-prs/scripts/*.sh`. The spec says \"all `*.sh` under `skills/**/scripts/`\". A new skill with scripts would silently go unlinted. The current files are all covered.",
-    "file": "dev/bin/release-checks:25",
-    "reason": "single-voice; the design's Review log already settled this deliberately — the `**` glob and the find/mapfile alternatives were both rejected as blockers, and CI's own explicit list is reused on purpose"
-  },
-  {
-    "cycle": 1,
-    "disposition": "discarded",
-    "severity": "low",
-    "issue": "The supplied green preflight run covers the success path. The required negative runs and fail-first replay need separate evidence",
-    "file": "N/A",
-    "reason": "single-voice; superseded by R5, which is a fix task that runs and records the negative cases"
-  },
-  {
-    "cycle": 1,
-    "disposition": "discarded",
-    "severity": "medium",
-    "issue": "dev/bin/release-checks fails when safe.bareRepository is explicit because bats tests in resolve-base.bats fail",
-    "file": "dev/bin/release-checks:19",
-    "reason": "single-voice, and not reproducible: this cycle's own gate run of the same command at the same HEAD was 72 ok / 0 not ok / exit 0 (docs/dev/tmp/gate-88643c4.log). The two failures come from the reviewer sandbox's own safe.bareRepository=explicit git setting against resolve-base.bats's bare fixture remotes - a latent fragility of PRD 00002's tests, not of 00004's diff"
-  }
+  {"cycle":1,"disposition":"discarded","severity":"medium","issue":"A `grep` read error produces its own diagnostic followed by a misleading version-not-found message","file":"dev/bin/print-release-notes:22","reason":"single-voice"},
+  {"cycle":1,"disposition":"discarded","severity":"medium","issue":"The unknown-version and empty-section tests accept any one-line error, and the fixtures leave trimming of leading and trailing spaces or tabs untested","file":"tests/print-release-notes.bats:42","reason":"single-voice"},
+  {"cycle":1,"disposition":"discarded","severity":"medium","issue":"The fixture helper uses two random values for uniqueness that Bats already provides through its per-test temporary directory","file":"tests/print-release-notes.bats:20","reason":"single-voice"},
+  {"cycle":1,"disposition":"discarded","severity":"low","issue":"The header comment contradicts the tests and the README. It says \"newest section ends at EOF, every other section ends at the next heading\". The tests at tests/print-release-notes.bats:101 and :116 (and the README table) have it the other way: newest ends at the next heading, oldest ends at EOF. The design doc contains the same error. Fix the comment.","file":"tests/print-release-notes.bats:7","reason":"single-voice; the R2 rework rewrites this header comment anyway"},
+  {"cycle":1,"disposition":"discarded","severity":"low","issue":"`release-checks` hardcodes `skills/catchup/scripts/*.sh` and `skills/review-deps-prs/scripts/*.sh`. The spec says \"all `*.sh` under `skills/**/scripts/`\". A new skill with scripts would silently go unlinted. The current files are all covered.","file":"dev/bin/release-checks:25","reason":"single-voice; the design's Review log already settled this deliberately — the `**` glob and the find/mapfile alternatives were both rejected as blockers, and CI's own explicit list is reused on purpose"},
+  {"cycle":1,"disposition":"discarded","severity":"low","issue":"The supplied green preflight run covers the success path. The required negative runs and fail-first replay need separate evidence","file":"N/A","reason":"single-voice; superseded by R5, which is a fix task that runs and records the negative cases"},
+  {"cycle":1,"disposition":"discarded","severity":"medium","issue":"dev/bin/release-checks fails when safe.bareRepository is explicit because bats tests in resolve-base.bats fail","file":"dev/bin/release-checks:19","reason":"single-voice, and not reproducible: this cycle's own gate run of the same command at the same HEAD was 72 ok / 0 not ok / exit 0 (docs/dev/tmp/gate-88643c4.log). The two failures come from the reviewer sandbox's own safe.bareRepository=explicit git setting against resolve-base.bats's bare fixture remotes - a latent fragility of PRD 00002's tests, not of 00004's diff"},
+  {"cycle":2,"disposition":"discarded","severity":"medium","issue":"The extractor accepts more than the PRD's stated \"## [X.Y.Z]\" heading. It also opens on \"## [X.Y.Z] - YYYY-MM-DD\" (and whitespace-only trailing text). This is needed because the real CHANGELOG uses dated headings (CHANGELOG.md:14-74), so it is justified. The PRD text does not mention it, and the unspecified behaviour is a small scope extension.","file":"dev/bin/print-release-notes:36","reason":"single-voice; and the reviewer himself calls the behaviour justified - the dated form is exactly what the cycle-1 CRITICAL required, so this is a PRD-text gap, not a code defect"},
+  {"cycle":2,"disposition":"discarded","severity":"medium","issue":"The rewritten not-found diagnostic still echoes embedded newlines from the version argument, breaking the one-line stderr contract","file":"dev/bin/print-release-notes:51","reason":"single-voice; a newline-bearing version argument is not a release-pipeline input (callers pass a semver tag), the behaviour fails closed with exit 1 and empty stdout, and the same finding was already settled as single-voice in cycle 1"},
+  {"cycle":2,"disposition":"discarded","severity":"medium","issue":"`set +e` and `set -e` toggle error handling around the awk call. A guarded assignment can capture the same status while keeping error handling enabled","file":"dev/bin/print-release-notes:33","reason":"single-voice; a style preference over a working idiom - the toggle is scoped to one statement and the exit-9 status is checked immediately after"},
+  {"cycle":2,"disposition":"discarded","severity":"low","issue":"The header comment of the bats file still says \"newest section ends at EOF, every other section ends at the next heading\" and \"Exact-string heading match\" (tests/print-release-notes.bats:4-7). This is backwards, and the dated-heading predicate is not described.","file":"tests/print-release-notes.bats:7","reason":"single-voice; carried from the cycle-1 discard of the same comment. It is folded into the R1 cap-overflow record's documentation scope, so the triage stub owns it"},
+  {"cycle":2,"disposition":"discarded","severity":"low","issue":"No rework commit records direct-invocation evidence for the cycle-1 R5 negative cases. It is closed by recording the three runs in the task completion note.","file":"dev/bin/release-checks:10","reason":"single-voice; evidence-recording gap already settled as single-voice in cycle 1 (R13), and Blake independently confirmed the three failure paths by reading dev/bin/release-checks:10-23 this cycle"},
+  {"cycle":2,"disposition":"discarded","severity":"low","issue":"The extra `shellcheck --shell=bash -S warning tests/*.bats` and the tests/helpers files go beyond the PRD's literal file set. They mirror CI, so this is acceptable.","file":"dev/bin/release-checks:30","reason":"single-voice; the reviewer calls it acceptable in the finding itself - it is the PRD's \"same file set CI lints\" requirement being met"},
+  {"cycle":2,"disposition":"discarded","severity":"low","issue":"Prior finding R5 remains open in the supplied completion record. The green preflight run does not record the three required negative checks","file":"dev/bin/release-checks:10","reason":"single-voice; duplicate of the R7 evidence-recording note discarded above"},
+  {"cycle":2,"disposition":"discarded","severity":"low","issue":"Both dispatch logs record two completions for each cycle-1 reviewer ID, with conflicting elapsed times","file":"docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl:48","reason":"single-voice, and out of scope: this is autopilot's own telemetry, not 00004's diff. Bob himself files it under KNOWN as not affecting the release hook or the extractor"}
 ]

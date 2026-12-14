@@ -47,6 +47,50 @@
       "detail": "module_drift; note /Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/autopilot/split-notes/00003-failloud-github-state-v1.md",
       "op_id": "e0d376189075",
       "prd": "00003-failloud-github-state-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R2 939265c",
+      "op_id": "c2c89ef8952d",
+      "prd": "00004-harden-release-pipeline-v1.md"
+    },
+    {
+      "type": "critical-audit",
+      "cycle": 1,
+      "issue": "print-release-notes cannot extract any real CHANGELOG section: it opens a section only on exact full-line equality with \"## [<version>]\", while every released heading in this repo carries a date suffix (## [0.5.2] - 2026-12-10). Orchestrator-verified: dev/bin/print-release-notes 0.5.2 exits 1 with \"no CHANGELOG section for version 0.5.2\".",
+      "severity": "critical",
+      "consensus": "3/4",
+      "file": "dev/bin/print-release-notes:21",
+      "action": "audit record only - fixed in cycle 1 rework per PRD 00194 (a CRITICAL blocks until it is fixed)",
+      "reason": "Critical severity, always deferred as the audit trail; the fix task is created in this cycle",
+      "prd": "00004-harden-release-pipeline-v1.md",
+      "op_id": "c2c89ef8952d-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "R1: tests/README.md was not re-enumerated for the cycle-1 rework. The dev/bin/print-release-notes branch table (tests/README.md:189-202, Summary row :221, prose :223) still describes the removed grep -qxF / $0 == heading branches and still reports 8/8 = 100%. The dated-suffix whitelist, the repeated-heading guard, the exit-9 not-found signal, the trailing newline and the real-CHANGELOG test have no rows, and the awk-read-failure branch is not listed as uncovered.",
+      "severity": "high",
+      "consensus": "4/4",
+      "file": "tests/README.md:189",
+      "regression": false,
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00004-harden-release-pipeline-v1.md",
+      "op_id": "c2c89ef8952d-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "R2: test-quality cluster in the cycle-1 rework's new bats cases - the real-CHANGELOG inventory test duplicates test 7's sed expression and never calls the extractor (:356, :395); both inventory tests use mapfile -t, which needs Bash 4 while macOS ships Bash 3.2, so the release gate goes red on the system shell; the dated-prefix regression test also passes against the pre-change extractor (:324); and the ENVIRON[\"HEADING\"] hardening has no test.",
+      "severity": "high",
+      "consensus": "2/4",
+      "file": "tests/print-release-notes.bats:356",
+      "regression": true,
+      "regression_commit": "939265c",
+      "reason": "rework cap reached with this finding unresolved; classified by autopilot cap-check as a regression introduced by this cycle's own rework (commit 939265c)",
+      "prd": "00004-harden-release-pipeline-v1.md",
+      "op_id": "c2c89ef8952d-dd2"
     }
   ]
 }

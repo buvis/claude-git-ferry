@@ -49,3 +49,9 @@
 {"id":"bb049975","ended_at":1797207282,"elapsed_s":1251,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797207335,"phase":"review","prd":"00004-harden-release-pipeline-v1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797208050,"phase":"review","prd":"00004-harden-release-pipeline-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797208082,"phase":"review","prd":"00004-harden-release-pipeline-v1.md"}
+{"id":"f8ba4d77","kind":"bob","task":"review-00004-c2","queued_at":1797208158,"prompt_bytes":19815}
+{"id":"bd92434f","kind":"carl","task":"review-00004-c2","queued_at":1797208158,"prompt_bytes":12948}
+{"id":"f8ba4d77","ended_at":1797208560,"elapsed_s":402,"outcome":"ok","detail":null}
+{"id":"bd92434f","ended_at":1797208563,"elapsed_s":405,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797208760,"phase":"build","prd":"00004-harden-release-pipeline-v1.md"}
