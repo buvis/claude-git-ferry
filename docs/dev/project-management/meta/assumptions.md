@@ -63,3 +63,13 @@
 - Scope guard uses `any($ALLOWED[]; . == $r)` instead of `index($r)` — equivalent result, index() on a non-unique array also works but `any` reads clearer for this check.
 - A search query whose JSON is not an array (parse succeeds but shape is wrong) is treated as unavailable (gap), not a fatal error — fixed in the per-task review to use `jq -e 'if type=="array" then length else error end'` instead of a bare `jq 'length'`, which would have mis-counted non-array output as a success and later broken the `jq -s` combine step.
 - Deferred to a later review (not fixed in this task, out of file scope or design-level): the two author queries still pass every owner unchunked, so an account with 7+ owners (N-1 ORs > 4-operator budget) would break both author queries every run — this matches the design doc's own "any realistic owner count" assumption, so flagged for the PRD-level review rather than changed here. `skills/review-deps-prs/SKILL.md` still describes the old discovery path (task 4's job). `tests/README.md`'s coverage table doesn't enumerate 3 untested source branches (malformed `user/repos` JSON, malformed search-result JSON, a 3rd title chunk) — cosmetic, left for the PRD-level review.
+
+## PRD 00010-related-context-relevance-v1
+
+### Task 1 — Write engram stub and related-context fixtures
+
+- `@REPO@` is substituted with `$PWD` (the stub's working directory at call time), since the contract says "the test repo's working directory" but names no specific env var.
+- `ENGRAM_STUB_LOG`, when set, logs all of argv (including `--scope` and its value) one line per entry, then additionally the scope value and call number as extra lines, for `query` calls; `index`/`status` calls log only their argv (no scope/call-number lines).
+- The per-call position-counter file lives at `${TEST_TEMP_DIR:-/tmp}/.engram-query-pos` rather than unconditionally under `$TEST_TEMP_DIR`, so the task's own verify command (which runs with `TEST_TEMP_DIR` unset) still works.
+- `rows-self.tsv`'s two rows and `rows-mixed.tsv`'s self row both point at `prds/wip/prd-problem.md`; `rows-mixed.tsv`'s non-self row points at a fictional, non-existent-on-disk path (`prds/done/00005-other-feature.md`), since the contract only requires the path to be "clearly different."
+- `ENGRAM_STUB_FAIL_SUBCMD` for `index` or `status` ignores `ENGRAM_STUB_FAIL_SCOPE` entirely (always fails unconditionally when selected), since scope is described only in the context of `query`'s repo/portfolio calls.

@@ -75,7 +75,10 @@ Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 and explicitly defers to both 00002 and 00003 landing first; 00003 being
 stalled (not done) means 00015 stays blocked too.
 
-12 PRDs remain in `backlog/`; 10 PRDs sit in `hold/` (stalls) plus 20
+PRD 00010 (related-context-relevance) is now IN PROGRESS in `wip/` (batch
+202512131200, build gate, cycle 1).
+
+11 PRDs remain in `backlog/`; 10 PRDs sit in `hold/` (stalls) plus 20
 triage stubs minted from review findings.
 
 ## Related context

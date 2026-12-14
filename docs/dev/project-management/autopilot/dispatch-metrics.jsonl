@@ -168,3 +168,9 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1797230100,"phase":"done","prd":"00009-gate-dep-merges-on-ci-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797230126,"phase":"done","prd":"00009-gate-dep-merges-on-ci-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797230197,"phase":"build","prd":"00010-related-context-relevance-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797230211,"phase":"build","prd":"00010-related-context-relevance-v1.md"}
+{"id":"8e771951","kind":"ivan","task":"1","queued_at":1797231217,"prompt_bytes":16989}
+{"id":"f017857c","kind":"ivan","task":"1","queued_at":1797231225,"prompt_bytes":16989}
+{"id":"f017857c","ended_at":1797231402,"elapsed_s":177,"outcome":"ok","detail":null}
+{"id":"8e771951","ended_at":1797231491,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797231491,"phase":"build","prd":"00010-related-context-relevance-v1.md"}
