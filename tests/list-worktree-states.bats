@@ -452,13 +452,17 @@ assert_orphans() {
   git -C "$TEST_TEMP_DIR" branch master-old master
   git -C "$TEST_TEMP_DIR" branch dirty-copy master
   git -C "$TEST_TEMP_DIR" branch feature/orphan master
+  # Prefixes of a checked-out branch or the base: no worktree of their own.
+  git -C "$TEST_TEMP_DIR" branch merge master
+  git -C "$TEST_TEMP_DIR" branch dirt master
+  git -C "$TEST_TEMP_DIR" branch maste master
 
   run --separate-stderr list_states --orphans
   [ "$status" -eq 0 ]
   [ "${lines[0]}" = "$ORPHAN_HEADER" ]
-  [ "${#lines[@]}" -eq 6 ]
+  [ "${#lines[@]}" -eq 9 ]
   # master is the base; merged and dirty are merged but checked out.
-  assert_orphans dirty-copy feature/orphan master-old merged-old orphan-candidate
+  assert_orphans dirt dirty-copy feature/orphan maste master-old merge merged-old orphan-candidate
 }
 
 @test "list-worktree-states --orphans: a branch without a worktree is listed only when merged into base" {
@@ -489,8 +493,9 @@ assert_orphans() {
 }
 
 @test "list-worktree-states --orphans: last_commit_date is each branch's own last commit date" {
-  # An older commit on base, branched off, then base moves on.
-  GIT_AUTHOR_DATE="2026-10-01T12:00:00Z" GIT_COMMITTER_DATE="2026-10-01T12:00:00Z" \
+  # An older commit on base, branched off, then base moves on. Its author
+  # date differs from its committer date; the column is the committer date.
+  GIT_AUTHOR_DATE="2026-09-01T08:00:00Z" GIT_COMMITTER_DATE="2026-10-01T12:00:00Z" \
     git -C "$TEST_TEMP_DIR" commit -q --allow-empty -m "old base commit"
   git -C "$TEST_TEMP_DIR" branch aged-orphan
   git -C "$TEST_TEMP_DIR" commit -q --allow-empty -m "newer base commit"
@@ -500,7 +505,8 @@ assert_orphans() {
   assert_orphans aged-orphan orphan-candidate
   [ "$(orphan_date aged-orphan)" = "$(git -C "$TEST_TEMP_DIR" log -1 --format=%cI aged-orphan)" ]
   [[ "$(orphan_date aged-orphan)" == 2026-10-01T* ]]
-  [ "$(orphan_date orphan-candidate)" = "$(git -C "$TEST_TEMP_DIR" log -1 --format=%cI orphan-candidate)" ]
+  [ "$(orphan_date aged-orphan)" != "$(git -C "$TEST_TEMP_DIR" log -1 --format=%aI aged-orphan)" ]
+  [ "$(orphan_date orphan-candidate)" ="$(git -C "$TEST_TEMP_DIR" log -1 --format=%cI orphan-candidate)" ]
   [ "$(orphan_date aged-orphan)" != "$(orphan_date orphan-candidate)" ]
 }
 
@@ -512,11 +518,18 @@ assert_orphans() {
   [ "$status" -eq 0 ]
   assert_orphans orphan-candidate
 
+  branches_before="$(git -C "$TEST_TEMP_DIR" branch --format='%(refname)')"
+  trees_before="$(git -C "$TEST_TEMP_DIR" worktree list --porcelain)"
+
   run --separate-stderr list_states --orphans --base merge-ready
   [ "$status" -eq 0 ]
   [ "${lines[0]}" = "$ORPHAN_HEADER" ]
   # orphan-candidate is not merged into merge-ready; merged is checked out.
   assert_orphans ready-orphan
+
+  # Pure read with --base too: no branch or worktree was deleted or added.
+  [ "$(git -C "$TEST_TEMP_DIR" branch --format='%(refname)')" = "$branches_before" ]
+  [ "$(git -C "$TEST_TEMP_DIR" worktree list --porcelain)" = "$trees_before" ]
 }
 
 @test "list-worktree-states --orphans: the base branch is excluded even when no worktree has it checked out" {
@@ -530,6 +543,97 @@ assert_orphans() {
   # master is merged into ahead-base but checked out in the primary tree.
   assert_orphans orphan-candidate
   [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "list-worktree-states --orphans: without --base, merged means merged into the repo's default branch, not master" {
+  repo="$BATS_TEST_TMPDIR/trunk-repo"
+  git init -q "$repo"
+  git -C "$repo" config user.email "test@example.com"
+  git -C "$repo" config user.name "Test"
+  git -C "$repo" commit -q --allow-empty -m init
+  git -C "$repo" branch -M trunk
+  # master forks at init and gets a commit trunk lacks; no worktree keeps it.
+  git -C "$repo" branch master
+  git -C "$repo" worktree add -q "$BATS_TEST_TMPDIR/trunk-repo-master" master
+  git -C "$BATS_TEST_TMPDIR/trunk-repo-master" commit -q --allow-empty -m "master only"
+  git -C "$repo" worktree remove "$BATS_TEST_TMPDIR/trunk-repo-master"
+  git -C "$repo" branch master-merged master
+  # trunk gets a commit master lacks.
+  git -C "$repo" commit -q --allow-empty -m "trunk only"
+  git -C "$repo" branch trunk-merged
+  # origin/HEAD names trunk as the default branch (no network needed).
+  git -C "$repo" update-ref refs/remotes/origin/trunk trunk
+  git -C "$repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk
+  cd "$repo" || return 1
+
+  run --separate-stderr list_states --orphans
+  [ "$status" -eq 0 ]
+  [ "${lines[0]}" = "$ORPHAN_HEADER" ]
+  # Merged into trunk: trunk-merged. master and master-merged hold a commit
+  # trunk lacks, so neither is merged into the default branch.
+  assert_orphans trunk-merged
+}
+
+@test "list-worktree-states --orphans: the primary tree's non-base branch is never an orphan, an unchecked-out master is" {
+  # The primary tree leaves master for a topic branch at the same commit.
+  git -C "$TEST_TEMP_DIR" switch -q -c primary-topic
+  # ahead-base: master plus one commit, with no worktree left.
+  add_topic_worktree ahead-base master
+  commit_in_topic ahead-base ahead.txt "ahead"
+  git -C "$TEST_TEMP_DIR" worktree remove "$TEST_TEMP_DIR/tree-ahead-base"
+
+  run --separate-stderr list_states --orphans --base ahead-base
+  [ "$status" -eq 0 ]
+  [ "${lines[0]}" = "$ORPHAN_HEADER" ]
+  # primary-topic is merged but checked out in the primary tree. master is
+  # merged, is not the base, and no worktree has it checked out.
+  assert_orphans master orphan-candidate
+}
+
+@test "list-worktree-states --orphans: lists only local branches, never tags or remote-tracking refs" {
+  # Refs on a commit merged into base, none of them a local branch.
+  git -C "$TEST_TEMP_DIR" tag light-tag master
+  git -C "$TEST_TEMP_DIR" tag -a -m "release" annotated-tag master
+  git -C "$TEST_TEMP_DIR" update-ref refs/remotes/origin/remote-only master
+
+  run --separate-stderr list_states --orphans
+  [ "$status" -eq 0 ]
+  [ "${lines[0]}" = "$ORPHAN_HEADER" ]
+  assert_orphans orphan-candidate
+  [[ "$output" != *light-tag* && "$output" != *annotated-tag* && "$output" != *remote-only* ]]
+}
+
+@test "list-worktree-states --orphans: a branch merged into base by a merge commit is an orphan" {
+  # feature-merged has its own commit, then base merges it with --no-ff.
+  add_topic_worktree feature-merged master
+  commit_in_topic feature-merged feature.txt "feature work"
+  git -C "$TEST_TEMP_DIR" worktree remove "$TEST_TEMP_DIR/tree-feature-merged"
+  git -C "$TEST_TEMP_DIR" merge -q --no-ff -m "merge feature-merged" feature-merged
+  # The branch tip is a second parent, not on base's first-parent line.
+  [ "$(git -C "$TEST_TEMP_DIR" rev-parse master^2)" = "$(git -C "$TEST_TEMP_DIR" rev-parse feature-merged)" ]
+
+  run --separate-stderr list_states --orphans
+  [ "$status" -eq 0 ]
+  [ "${lines[0]}" = "$ORPHAN_HEADER" ]
+  assert_orphans feature-merged orphan-candidate
+}
+
+@test "list-worktree-states --orphans: never prunes a worktree whose directory was deleted" {
+  # Delete the directory behind git's back: the worktree entry is now prunable.
+  rm -rf "$TEST_TEMP_DIR/wt-merge-ready"
+  trees_before="$(git -C "$TEST_TEMP_DIR" worktree list --porcelain)"
+  [[ "$trees_before" == *prunable* ]]
+  branches_before="$(git -C "$TEST_TEMP_DIR" branch --format='%(refname)')"
+
+  run --separate-stderr list_states --orphans
+  [ "$status" -eq 0 ]
+  [ "${lines[0]}" = "$ORPHAN_HEADER" ]
+  # merge-ready is ahead of base, so it is not an orphan either way.
+  assert_orphans orphan-candidate
+
+  # The stale entry is still registered; no branch changed.
+  [ "$(git -C "$TEST_TEMP_DIR" worktree list --porcelain)" = "$trees_before" ]
+  [ "$(git -C "$TEST_TEMP_DIR" branch --format='%(refname)')" = "$branches_before" ]
 }
 
 @test "list-worktree-states --orphans: a repo with no orphan branches prints only the header and exits 0" {
