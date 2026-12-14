@@ -56,3 +56,5 @@
 {"id":"bd92434f","ended_at":1797208563,"elapsed_s":405,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797208760,"phase":"build","prd":"00004-harden-release-pipeline-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797208778,"phase":"build","prd":"00005-watch-ci-poll-script-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797209621,"phase":"build","prd":"00005-watch-ci-poll-script-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797210381,"phase":"review","prd":"00005-watch-ci-poll-script-v1.md"}
