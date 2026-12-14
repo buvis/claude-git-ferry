@@ -38,3 +38,12 @@
 - "Default branch" for the no-`--base` case means whatever `resolve_base_branch` returns; the strengthened test uses its tier-1 `origin/HEAD` symref path so it resolves with no network and no `gh` call.
 - A branch whose worktree directory was deleted (`prunable` porcelain entry) still counts as checked out for the orphans subtraction — the contract does not say explicitly, but the test picks a fixture (`merge-ready`, already ahead of base) where the expected orphan list is the same either way, so the assumption carries no risk to the assertion.
 - `--orphans` candidate branches are resolved via `git for-each-ref --format='%(refname:short)' refs/heads/` (local branches only, excluding tags and remote-tracking refs) and merged-status via `git merge-base --is-ancestor`, matching the default mode's own ancestry primitive so a `--no-ff` merge is handled correctly.
+
+## PRD 00008-search-dep-prs-v1
+
+### Task 1 — Extend gh stub and fixtures for gh search prs
+
+- Named the new argv-capture env var `GH_STUB_SEARCH_CALL_LOG` (distinct from the existing `GH_STUB_CALL_LOG` used by `run view`) since the task said "following the precedent," not "reuse the same variable," and reusing it would conflict with the unrelated `run view` timestamp-logging use.
+- Dispatched the three `search prs` sub-cases by substring match on `"$*"` rather than parsing flags positionally, since the task only requires distinguishing by "the full received argv" and this is simpler and robust to flag ordering.
+- Picked concrete fixture content (PR numbers, titles, dates, URLs) since the task was silent on exact values; chose titles that each uniquely match one anchored regex branch, and duplicated the dependabot PR (number 202, `acme/org-repo`) into `search-prs-title.json` per the design doc's note that this enables a later dedupe test.
+- Did not add a scope-guard fixture variant (a PR from an allowed owner but a repo outside the allowlist) — mentioned in the design doc's test-strategy section as a future bats case, but not in this task's explicit fixture list; left for the later task that builds the bats cases.
