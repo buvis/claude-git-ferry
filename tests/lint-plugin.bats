@@ -2,7 +2,6 @@
 # Characterizes dev/bin/lint-plugin — one @test per fixture case in
 # tests/fixtures/lint-plugin/<case>/, asserting the violation lines and exit
 # code the design doc's Interfaces & contracts section specifies.
-# dev/bin/lint-plugin does not exist yet, so every test must fail red.
 
 load helpers/common
 
@@ -56,10 +55,38 @@ FIXTURES="$BATS_TEST_DIRNAME/fixtures/lint-plugin"
   [[ "$output" == *"LINT: 1 violation"* ]]
 }
 
+@test "lint-plugin: bad-frontmatter-missing-name flags a SKILL.md with no name: key" {
+  run "$SCRIPT" "$FIXTURES/bad-frontmatter-missing-name"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: frontmatter: sample/SKILL.md missing name:"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: bad-frontmatter-missing-description flags a SKILL.md with no description: key" {
+  run "$SCRIPT" "$FIXTURES/bad-frontmatter-missing-description"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: frontmatter: sample/SKILL.md missing description:"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: bad-frontmatter-name-mismatch flags name: not equal to the directory" {
+  run "$SCRIPT" "$FIXTURES/bad-frontmatter-name-mismatch"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: frontmatter: sample/SKILL.md name 'wrong-name' != directory 'sample'"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
 @test "lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement" {
   run "$SCRIPT" "$FIXTURES/version-skew"
   [ "$status" -eq 1 ]
   [[ "$output" == *"VIOLATION: version: plugin.json (1.0.0) != CHANGELOG.md (1.0.1)"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: version-skew-marketplace flags plugin.json/marketplace.json disagreement" {
+  run "$SCRIPT" "$FIXTURES/version-skew-marketplace"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: version: plugin.json (1.0.0) != marketplace.json (1.0.1)"* ]]
   [[ "$output" == *"LINT: 1 violation"* ]]
 }
 
@@ -129,4 +156,26 @@ FIXTURES="$BATS_TEST_DIRNAME/fixtures/lint-plugin"
   [ "$status" -eq 0 ]
   [[ "$output" == *"LINT: ok"* ]]
   [[ "$output" != *"scripts/lib/foo.sh is not referenced"* ]]
+}
+
+@test "lint-plugin: sourced-lib-exempt-same-skill-basename flags an unsourced same-basename file (path-exactness)" {
+  run "$SCRIPT" "$FIXTURES/sourced-lib-exempt-same-skill-basename"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: script-ref: skills/sample/scripts/lib/foo.sh is not referenced by sample/SKILL.md"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: sourced-lib-exempt-other-skill-basename flags an unrelated skill's own unsourced lib file (same-skill scoping)" {
+  run "$SCRIPT" "$FIXTURES/sourced-lib-exempt-other-skill-basename"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: script-ref: skills/other/scripts/lib/foo.sh is not referenced by other/SKILL.md"* ]]
+  [[ "$output" != *"skills/sample/scripts/lib/foo.sh is not referenced"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
+}
+
+@test "lint-plugin: sourced-lib-exempt-nonanchored flags a helper sourced via a non-anchored source line" {
+  run "$SCRIPT" "$FIXTURES/sourced-lib-exempt-nonanchored"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"VIOLATION: script-ref: skills/sample/scripts/lib/foo.sh is not referenced by sample/SKILL.md"* ]]
+  [[ "$output" == *"LINT: 1 violation"* ]]
 }
