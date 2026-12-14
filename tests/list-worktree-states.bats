@@ -506,7 +506,7 @@ assert_orphans() {
   [ "$(orphan_date aged-orphan)" = "$(git -C "$TEST_TEMP_DIR" log -1 --format=%cI aged-orphan)" ]
   [[ "$(orphan_date aged-orphan)" == 2026-10-01T* ]]
   [ "$(orphan_date aged-orphan)" != "$(git -C "$TEST_TEMP_DIR" log -1 --format=%aI aged-orphan)" ]
-  [ "$(orphan_date orphan-candidate)" ="$(git -C "$TEST_TEMP_DIR" log -1 --format=%cI orphan-candidate)" ]
+  [ "$(orphan_date orphan-candidate)" = "$(git -C "$TEST_TEMP_DIR" log -1 --format=%cI orphan-candidate)" ]
   [ "$(orphan_date aged-orphan)" != "$(orphan_date orphan-candidate)" ]
 }
 
