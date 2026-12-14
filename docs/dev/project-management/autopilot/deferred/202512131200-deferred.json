@@ -128,6 +128,18 @@
       "cycle": 2,
       "prd": "00005-watch-ci-poll-script-v1.md",
       "op_id": "d49be5d36f9c-dd2"
+    },
+    {
+      "type": "review-finding-low",
+      "task": "3",
+      "detail": "Pat per-task review of dev/bin/lint-plugin flagged several LOW-severity gaps not fixed in-scope: missing manifest/README silently skips version/readme-table checks instead of flagging; no dedup of duplicate script-ref violations; while-read EOF-no-trailing-newline edge case; bash>=4.4 array-expansion portability; redundant || true after mapfile; tests/README.md coverage table missing 4 frontmatter/marketplace-mismatch fixture branches; one table row has unescaped pipes breaking GFM rendering. Deferred, not blocking.",
+      "prd": "00006-plugin-consistency-lint-v1.md"
+    },
+    {
+      "type": "review-finding-low",
+      "task": "3",
+      "detail": "Pat per-task review of dev/bin/lint-plugin flagged several LOW-severity gaps not fixed in-scope: missing manifest/README silently skips version/readme-table checks instead of flagging; no dedup of duplicate script-ref violations; while-read EOF-no-trailing-newline edge case; bash>=4.4 array-expansion portability; redundant || true after mapfile; tests/README.md coverage table missing 4 frontmatter/marketplace-mismatch fixture branches; one table row has unescaped pipes breaking GFM rendering. Deferred, not blocking.",
+      "prd": "00006-plugin-consistency-lint-v1.md"
     }
   ]
 }
