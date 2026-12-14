@@ -70,11 +70,20 @@ EOF
 
 @test "watch-run: rate-limited run still respects the timeout and honors the doubled sleep" {
   make_stub_path
-  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="in_progress:" GH_STUB_RATE_LIMIT_ON_CALL=1 \
-    WATCH_CI_POLL_SECONDS=1 WATCH_CI_TIMEOUT_SECONDS=2 WATCH_CI_RETRY_SECONDS=0 \
+  CALL_LOG="$TEST_TEMP_DIR/call.log"
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="in_progress:;in_progress:;completed:success" \
+    GH_STUB_RATE_LIMIT_ON_CALL=1 GH_STUB_CALL_LOG="$CALL_LOG" \
+    WATCH_CI_POLL_SECONDS=1 WATCH_CI_TIMEOUT_SECONDS=30 WATCH_CI_RETRY_SECONDS=0 \
     run bash "$SCRIPT"
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"RESULT: timeout"* ]]
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"RESULT: success"* ]]
+  [ -f "$CALL_LOG" ]
+  # Call 1 rate-limits (no doubling applied yet, poll interval was 1s before
+  # the double); call 2 arrives after the first doubled sleep (>= 2s): the
+  # un-doubled interval would only wait 1s, so this gap proves the double.
+  mapfile -t ts <"$CALL_LOG"
+  gap=$(( ts[1] - ts[0] ))
+  [ "$gap" -ge 2 ]
 }
 
 @test "watch-run: ntfy not fired and not reported sent when neither notify.py nor NTFY vars are set" {
@@ -119,6 +128,27 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$output" == *"RESULT: success"* ]]
   grep -q -- "$short_sha" "$CURL_LOG"
+}
+
+@test "watch-run: the run is resolved by the exact HEAD commit, not merely a --branch lookup" {
+  make_stub_path
+  head_sha="$(git rev-parse HEAD)"
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="completed:success" \
+    GH_STUB_REQUIRE_COMMIT="$head_sha" \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=5 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"RESULT: success"* ]]
+}
+
+@test "watch-run: a run-list query for the wrong commit reports no_runs instead of a stale match" {
+  make_stub_path
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="completed:success" \
+    GH_STUB_REQUIRE_COMMIT="0000000000000000000000000000000000dead" \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=5 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"RESULT: no_runs"* ]]
 }
 
 @test "watch-run: a fake notify.py in the temp HOME is called when it exists" {
@@ -166,15 +196,28 @@ EOF
   make_stub_path
   make_curl_stub
   CURL_LOG="$TEST_TEMP_DIR/curl.log"
-  git checkout -q -b 'feat/$(touch;canary)'
-  HOME="$TEST_TEMP_DIR/home-empty" \
+  home_dir="$TEST_TEMP_DIR/home"
+  mkdir -p "$home_dir/.claude/hooks"
+  notify_log="$TEST_TEMP_DIR/notify.log"
+  cat >"$home_dir/.claude/hooks/notify.py" <<EOF
+#!/usr/bin/env python3
+import sys
+with open("$notify_log", "a") as f:
+    f.write(repr(sys.argv[1:]) + "\\n")
+sys.exit(1)
+EOF
+  chmod +x "$home_dir/.claude/hooks/notify.py"
+  git checkout -q -b 'feat/$(touch${IFS}canary)'
+  HOME="$home_dir" \
     PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="completed:success" CURL_LOG="$CURL_LOG" \
     NTFY_URL="https://ntfy.example.com" NTFY_TOPIC="watch-ci" \
     WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=5 WATCH_CI_RETRY_SECONDS=0 \
     run bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  grep -qF -- 'feat/$(touch;canary)' "$CURL_LOG"
+  grep -qF -- 'feat/$(touch${IFS}canary)' "$CURL_LOG"
   [ ! -f "$TEST_TEMP_DIR/canary" ]
+  [ -f "$notify_log" ]
+  grep -qF -- 'feat/$(touch${IFS}canary)' "$notify_log"
 }
 
 @test "watch-run: gh unauthenticated exits 1 with the auth message and no RESULT line" {
@@ -238,6 +281,46 @@ EOF
   [[ "$output" == *"RESULT: timeout"* ]]
   [ -f "$CURL_LOG" ]
   grep -q -- "-d CI timeout for" "$CURL_LOG"
+}
+
+@test "watch-run: a cancelled run reports RESULT cancelled and sends a cancelled notification" {
+  make_stub_path
+  make_curl_stub
+  CURL_LOG="$TEST_TEMP_DIR/curl.log"
+  HOME="$TEST_TEMP_DIR/home-empty" \
+    PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="completed:cancelled" CURL_LOG="$CURL_LOG" \
+    NTFY_URL="https://ntfy.example.com" NTFY_TOPIC="watch-ci" \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=5 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"RESULT: cancelled"* ]]
+  [ -f "$CURL_LOG" ]
+  grep -q -- "-d CI cancelled for" "$CURL_LOG"
+}
+
+@test "watch-run: gh not installed exits 1 with the install message and no RESULT line" {
+  bash_bin="$(command -v bash)"
+  no_gh_dir="$TEST_TEMP_DIR/no-gh-path"
+  mkdir -p "$no_gh_dir"
+  ln -s "$bash_bin" "$no_gh_dir/bash"
+  PATH="$no_gh_dir" \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=5 WATCH_CI_RETRY_SECONDS=0 \
+    run "$bash_bin" "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"ERROR: gh CLI not installed"* ]]
+  [[ "$output" != *"RESULT:"* ]]
+}
+
+@test "watch-run: a failed jobs query and a failed log-failed both show their unavailable markers" {
+  make_stub_path
+  PATH="$STUBS:$STUB_BIN:$PATH" GH_STUB_RUN_SEQUENCE="completed:failure" GH_STUB_JOBS_FAIL=1 \
+    GH_STUB_LOG_FAILED_FAIL=1 \
+    WATCH_CI_POLL_SECONDS=0 WATCH_CI_TIMEOUT_SECONDS=5 WATCH_CI_RETRY_SECONDS=0 \
+    run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"(unavailable: gh run view --json jobs failed)"* ]]
+  [[ "$output" == *"(unavailable: gh run view --log-failed failed)"* ]]
+  [[ "$output" == *"RESULT: failure"* ]]
 }
 
 @test "watch-run: an unrecognized conclusion reports it verbatim in both notify and RESULT, with failure detail" {

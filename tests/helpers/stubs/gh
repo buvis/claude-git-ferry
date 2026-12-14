@@ -121,6 +121,19 @@ case "$cmd $sub" in
             echo "network error: could not resolve gh.example.com" >&2
             exit 1
         fi
+        if [[ -n "${GH_STUB_REQUIRE_COMMIT:-}" ]]; then
+            commit_arg=""
+            for ((i = 1; i <= $#; i++)); do
+                if [[ "${!i}" == "--commit" ]]; then
+                    j=$((i + 1))
+                    commit_arg="${!j:-}"
+                fi
+            done
+            if [[ -z "$commit_arg" || "$commit_arg" != "${GH_STUB_REQUIRE_COMMIT}" ]]; then
+                printf '[]'
+                exit 0
+            fi
+        fi
         # When GH_STUB_BRANCH_FAIL is set, emit failure runs for non-master branches.
         if [[ -n "${GH_STUB_BRANCH_FAIL:-}" ]]; then
             branch_arg=""
@@ -165,11 +178,18 @@ case "$cmd $sub" in
                 exit 0
             fi
         elif has_flag "--json" "$@" && [[ "$*" == *"jobs"* ]]; then
+            if [[ -n "${GH_STUB_JOBS_FAIL:-}" ]]; then
+                exit 1
+            fi
             emit runs-jobs-failed.json
         elif has_flag "--json" "$@" && [[ "$*" == *"status,conclusion"* ]]; then
             pos_file="${GH_STUB_RUN_SEQUENCE_STATE:-$TEST_TEMP_DIR/.run-seq-pos}"
             pos="$( [[ -f "$pos_file" ]] && cat "$pos_file" || echo 0 )"
             printf '%s' "$((pos + 1))" >"$pos_file"
+
+            if [[ -n "${GH_STUB_CALL_LOG:-}" ]]; then
+                printf '%s\n' "$(date +%s)" >>"$GH_STUB_CALL_LOG"
+            fi
 
             if [[ -n "${GH_STUB_RATE_LIMIT_ALWAYS:-}" ]]; then
                 echo "API rate limit exceeded" >&2
