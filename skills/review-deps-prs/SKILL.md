@@ -63,17 +63,34 @@ After presenting the summary, offer:
 
 ### 5. Execute actions
 
-For each merge:
+For each merge, individual or batch, verify check state before merging — never run `gh pr merge` without this preceding step:
+
 ```bash
-gh pr merge --repo {repo} {number} --squash
+gh pr view --repo {repo} {number} --json statusCheckRollup,mergeable
 ```
+
+Classify the result with the verdict table below. Then:
+
+- **green** or **no-checks**: merge.
+  ```bash
+  gh pr merge --repo {repo} {number} --squash
+  ```
+- **red**, **pending**, or **conflicting**: skip — do not merge. Record the reason for the results report.
+
+Batch merge ("merge all minor/patch", "merge all security"): verify each candidate PR in the tier the same way, merge only green/no-checks verdicts, and accumulate skips with their reasons. One red or pending PR never aborts the batch — continue with the rest.
+
+Where a repo has auto-merge enabled, `gh pr merge --auto` may be offered as an alternative that delegates the gate to GitHub. The explicit verify-then-merge gate above stays the default, because auto-merge is unavailable exactly on the unprotected repos this gate exists for.
 
 For each approve:
 ```bash
 gh pr review --repo {repo} {number} --approve
 ```
 
-Report results (success/failure) for each action.
+Report results in three buckets:
+
+- **Merged**: PRs that passed the gate and merged successfully.
+- **Skipped**: PRs the gate declined to merge, each with its reason — "checks failing", "checks pending", "merge conflict", or the raw unknown verdict value — and a follow-up hint: "checks failing"/"checks pending" -> re-run after CI goes green, or use watch-ci on that repo; "merge conflict" -> use resolve-git-conflicts.
+- **Failed**: PRs where the gate passed (green or no-checks) but the `gh pr merge` command itself errored.
 
 ### Verdict table
 
@@ -109,5 +126,6 @@ Classify a PR's `statusCheckRollup` entries and `mergeable` field into one verdi
 |-----------|--------|
 | `gh` not authenticated | Stop with message |
 | No repos found | Stop with message |
-| PR merge fails (CI not passing, conflicts) | Report failure, continue with remaining |
+| Checks failing or pending (verdict red/pending/conflicting) | Skip — do not merge; report the reason and a follow-up hint, continue with remaining |
+| PR merge fails (merge command errors after a green/no-checks verdict) | Report failure, continue with remaining |
 | Rate limited | Report the named (unavailable: ...) scope and continue; see the trailing gap count |
