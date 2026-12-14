@@ -5,17 +5,31 @@ set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../lib" && pwd)/resolve-base.sh"
 
+validate_stale_days() {
+  case "$1" in
+    ''|*[!0-9]*)
+      echo "list-worktree-states: --stale-days value must be a non-negative integer: '$1'" >&2
+      exit 2
+      ;;
+  esac
+}
+
 base=""
 orphans=no
 stale_days="${GIT_FERRY_WORKTREE_STALE_DAYS:-14}"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --base) base="$2"; shift 2 ;;
-    --stale-days) stale_days="$2"; shift 2 ;;
+    --base)
+      [ $# -ge 2 ] || { echo "list-worktree-states: --base requires a value" >&2; exit 2; }
+      base="$2"; shift 2 ;;
+    --stale-days)
+      [ $# -ge 2 ] || { echo "list-worktree-states: --stale-days requires a value" >&2; exit 2; }
+      stale_days="$2"; shift 2 ;;
     --orphans) orphans=yes; shift ;;
     *) echo "list-worktree-states: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
+validate_stale_days "$stale_days"
 
 if ! porcelain="$(git worktree list --porcelain)"; then
   echo "list-worktree-states: not a git repository (git worktree list failed)" >&2
@@ -24,22 +38,32 @@ fi
 
 [ -n "$base" ] || base="$(resolve_base_branch)"
 
+# Resolve the base to a verified commit once: a bare short name can be a
+# dangling tier-5 fallback ("master" on a repo with neither a local nor a
+# remote-tracking branch of that name), and every ancestry check below must
+# compare against an actual commit, not a short name that could also match a
+# same-named tag.
+base_ref="$(git rev-parse --verify -q "refs/heads/$base" 2>/dev/null)" \
+  || base_ref="$(git rev-parse --verify -q "refs/remotes/origin/$base" 2>/dev/null)" \
+  || { echo "list-worktree-states: base branch '$base' does not resolve" >&2; exit 1; }
+
 # --orphans: local branches merged into base that no worktree has checked out.
 if [ "$orphans" = yes ]; then
   checked_out=$'\n'
   while IFS= read -r line; do
     case "$line" in
-      "branch refs/heads/"*) checked_out+="${line#branch refs/heads/}"$'\n' ;;
+      "branch refs/heads/"*) checked_out+="${line#branch }"$'\n' ;;
     esac
   done <<< "$porcelain"
 
+  base_full_ref="refs/heads/$base"
   printf 'branch\tlast_commit_date\n'
-  while IFS= read -r name; do
-    [ -n "$name" ] && [ "$name" != "$base" ] || continue
-    [[ "$checked_out" != *$'\n'"$name"$'\n'* ]] || continue
-    git merge-base --is-ancestor "refs/heads/$name" "$base" || continue
-    printf '%s\t%s\n' "$name" "$(git log -1 --format=%cI "refs/heads/$name")"
-  done < <(git for-each-ref --format='%(refname:short)' refs/heads/)
+  while IFS= read -r ref; do
+    name="${ref#refs/heads/}"
+    [ "$ref" != "$base_full_ref" ] || continue
+    [[ "$checked_out" != *$'\n'"$ref"$'\n'* ]] || continue
+    printf '%s\t%s\n' "$name" "$(git log -1 --format=%cI "$ref")"
+  done < <(git for-each-ref --format='%(refname)' --merged "$base_ref" refs/heads/)
   exit 0
 fi
 
@@ -63,19 +87,23 @@ emit() {
 }
 
 # Classify one porcelain record: path, short branch (empty if detached),
-# primary (yes/no), prunable (yes/no).
+# primary (yes/no), prunable (yes/no), the worktree's HEAD commit object id.
 classify() {
-  local path="$1" branch="$2" primary="$3" prunable="$4"
-  local label="${branch:-(detached)}" tip="${branch:-HEAD}"
-  local dirty=no date epoch counts ahead behind
+  local path="$1" branch="$2" primary="$3" prunable="$4" head_sha="$5"
+  local label="${branch:-(detached)}" tip="${head_sha:-HEAD}"
+  local dirty=no date epoch status_out counts ahead behind
 
   if [ "$prunable" = yes ]; then
     emit "$path" "$label" prunable "" "" "" "" directory-missing
     return
   fi
 
-  [ -z "$(git -C "$path" status --porcelain)" ] || dirty=yes
-  date="$(git -C "$path" log -1 --format=%cI "$tip")"
+  if ! status_out="$(git -C "$path" status --porcelain --untracked-files=all)"; then
+    echo "list-worktree-states: git status failed for $path" >&2
+    exit 1
+  fi
+  [ -z "$status_out" ] || dirty=yes
+  read -r date epoch <<< "$(git -C "$path" log -1 --format='%cI %ct' "$tip")"
 
   if [ "$primary" = yes ]; then
     emit "$path" "$label" main "" "" "$dirty" "$date" primary-worktree
@@ -86,7 +114,7 @@ classify() {
     return
   fi
 
-  counts="$(git rev-list --left-right --count "$base...$tip")"
+  counts="$(git rev-list --left-right --count "$base_ref...$tip")"
   behind="${counts%%[[:space:]]*}"
   ahead="${counts##*[[:space:]]}"
 
@@ -94,15 +122,14 @@ classify() {
     emit "$path" "$label" dirty "$ahead" "$behind" "$dirty" "$date" uncommitted-changes
     return
   fi
-  if [ "$ahead" -eq 0 ] && git merge-base --is-ancestor "$tip" "$base"; then
+  if [ "$ahead" -eq 0 ] && git merge-base --is-ancestor "$tip" "$base_ref"; then
     emit "$path" "$label" merged "$ahead" "$behind" "$dirty" "$date" merged-into-base
     return
   fi
-  if [ "$merge_tree" = yes ] && ! git merge-tree --write-tree "$base" "$tip" >/dev/null 2>&1; then
+  if [ "$merge_tree" = yes ] && ! git merge-tree --write-tree "$base_ref" "$tip" >/dev/null 2>&1; then
     emit "$path" "$label" conflict "$ahead" "$behind" "$dirty" "$date" predicted-conflict
     return
   fi
-  epoch="$(git -C "$path" log -1 --format=%ct "$tip")"
   if [ "$epoch" -lt $(( now - stale_days * 86400 )) ]; then
     emit "$path" "$label" stale "$ahead" "$behind" "$dirty" "$date" unmerged-commits-stale
     return
@@ -116,18 +143,19 @@ classify() {
 
 printf 'path\tbranch\tstate\tahead\tbehind\tdirty\tlast_commit_date\tgc_safe\treason\n'
 
-path="" branch="" prunable=no primary=yes
+path="" branch="" head_sha="" prunable=no primary=yes
 while IFS= read -r line || [ -n "$path" ]; do
   case "$line" in
     "worktree "*) path="${line#worktree }" ;;
+    "HEAD "*) head_sha="${line#HEAD }" ;;
     "branch "*) branch="${line#branch refs/heads/}" ;;
     prunable*) prunable=yes ;;
     "")
       if [ -n "$path" ]; then
-        classify "$path" "$branch" "$primary" "$prunable"
+        classify "$path" "$branch" "$primary" "$prunable" "$head_sha"
         primary=no
       fi
-      path="" branch="" prunable=no
+      path="" branch="" head_sha="" prunable=no
       ;;
   esac
 done <<< "$porcelain"

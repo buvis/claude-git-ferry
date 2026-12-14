@@ -680,3 +680,64 @@ assert_orphans() {
   lower="$(printf '%s' "$stderr" | tr '[:upper:]' '[:lower:]')"
   [[ "$lower" == *git* || "$lower" == *repo* ]]
 }
+
+@test "list-worktree-states: a --base that resolves to nothing exits 1 with a stderr message, not a raw git error" {
+  run --separate-stderr list_states --base does-not-exist-anywhere
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"does-not-exist-anywhere"* ]]
+}
+
+@test "list-worktree-states --orphans: a --base that resolves to nothing exits 1 with a stderr message" {
+  run --separate-stderr list_states --orphans --base does-not-exist-anywhere
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"does-not-exist-anywhere"* ]]
+}
+
+@test "list-worktree-states: a repo whose only worktree is primary is unaffected by an unresolved default base" {
+  repo="$TEST_TEMP_DIR/solo-no-base"
+  git init -q "$repo"
+  git -C "$repo" config user.email "test@example.com"
+  git -C "$repo" config user.name "Test"
+  git -C "$repo" commit -q --allow-empty -m init
+  git -C "$repo" branch -M trunk
+  cd "$repo" || return 1
+
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_state trunk main
+}
+
+@test "list-worktree-states: a non-decimal --stale-days value exits 2, never reaches arithmetic" {
+  run --separate-stderr list_states --stale-days "1; echo pwned"
+  [ "$status" -eq 2 ]
+  [[ "$stderr" == *stale-days* ]]
+}
+
+@test "list-worktree-states: --stale-days with no value exits 2 with a stderr message" {
+  run --separate-stderr list_states --stale-days
+  [ "$status" -eq 2 ]
+  [[ "$stderr" == *stale-days* ]]
+}
+
+@test "list-worktree-states: ancestry uses the worktree's actual HEAD, not a short name a tag can shadow" {
+  # topic-tag is ahead of base with non-conflicting content, so it should
+  # classify as merge-ready. A tag of the same name pointing at base must
+  # not cause the branch's own ancestry check to resolve to the tag instead.
+  add_topic_worktree topic-tag master
+  commit_in_topic topic-tag tag-collision.txt "unmerged work"
+  git -C "$TEST_TEMP_DIR" tag topic-tag master
+
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_state topic-tag merge-ready
+  assert_gc_safe topic-tag no
+}
+
+@test "list-worktree-states: an untracked file is dirty even when status.showUntrackedFiles=no is configured" {
+  git -C "$TEST_TEMP_DIR" config status.showUntrackedFiles no
+  printf 'x\n' > "$TEST_TEMP_DIR/wt-merge-ready/untracked-only.txt"
+
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_state merge-ready dirty
+}
