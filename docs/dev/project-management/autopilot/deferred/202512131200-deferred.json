@@ -140,6 +140,143 @@
       "task": "3",
       "detail": "Pat per-task review of dev/bin/lint-plugin flagged several LOW-severity gaps not fixed in-scope: missing manifest/README silently skips version/readme-table checks instead of flagging; no dedup of duplicate script-ref violations; while-read EOF-no-trailing-newline edge case; bash>=4.4 array-expansion portability; redundant || true after mapfile; tests/README.md coverage table missing 4 frontmatter/marketplace-mismatch fixture branches; one table row has unescaped pipes breaking GFM rendering. Deferred, not blocking.",
       "prd": "00006-plugin-consistency-lint-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R2 5dba5c3",
+      "op_id": "51a8ca661423",
+      "prd": "00006-plugin-consistency-lint-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R1] The branch count header in tests/README.md is stale: it says Branches (32 total) but the table now has 35 rows and the coverage line says 34/35 (tests/README.md:249).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R2] The expanded script-reference regex accepts .. path components, so a reference such as scripts/../run.sh can pass by resolving to an executable outside the skill scripts/ tree (dev/bin/lint-plugin:27). Regression introduced by this cycle's rework, commit 5dba5c3.",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R3] The new missing-SKILL.md path in check_script_ref_one (reverse scan with an empty referenced set) has no test or fixture (dev/bin/lint-plugin:72).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd2"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R4] Phase 2 acceptance expects exactly one rg hit for dev/bin/lint-plugin in .github/workflows/ci.yml; there are two, the second being the shellcheck file list that runs on both OSes (.github/workflows/ci.yml:39).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd3"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R5] The extracted source scan runs in process substitution, so a failed read is invisible to the caller and can still produce LINT: ok (dev/bin/lint-plugin:121).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd4"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R6] The new reverse-scan behavior for a skill without SKILL.md has no regression test; add a fixture with an orphan script and assert the violation and aggregate count (tests/README.md:264).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd5"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R7] The revised malformed-JSON fixture has a clean README, so its test would still pass if lint stopped after the parse error (tests/fixtures/lint-plugin/malformed-json/README.md:4).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd6"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R8] The reverse scan checks the reference and exemption lists with identical equality loops and the same flag (dev/bin/lint-plugin:123).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd7"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R13] Carried forward from cycle 1: the queued bash-compatibility check never ran. It verifies that the macos-latest Bats step resolves a Bash with mapfile and the required empty-array behavior (.github/workflows/ci.yml).",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd8"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R9] The header comment still pins the old extraction regex, while SCRIPT_REF_RE now allows / (dev/bin/lint-plugin:10).",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd9"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R10] The reference regex captures trailing sentence punctuation, so a prose mention ending in a period would be reported as a missing script (dev/bin/lint-plugin:27).",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd10"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R11] The script header still documents the basename-only regex while the implementation supports nested paths (dev/bin/lint-plugin:10).",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd11"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "[cycle 2 R12] The dispatch log and its mirror record two successful completions with different elapsed times for each of the same two dispatch IDs (docs/dev/project-management/autopilot/dispatch-metrics.jsonl:87).",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00006-plugin-consistency-lint-v1.md",
+      "op_id": "51a8ca661423-dd12"
     }
   ]
 }
