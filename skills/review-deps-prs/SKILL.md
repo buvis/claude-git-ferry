@@ -33,7 +33,7 @@ Group each PR into one of three tiers:
 
 ### 3. Present summary
 
-If the script's trailing Gap count is non-zero, prepend "⚠ triage partial: <N> scopes unavailable" to the summary.
+If the script's trailing Gap count is non-zero, prepend "⚠ triage partial: <N> scopes unavailable" to the summary. A `(truncated: ...)` marker in the script's output also means the sweep is partial even when Gap count is 0 — prepend the same warning when any such marker appears.
 
 Present grouped results to the user:
 
