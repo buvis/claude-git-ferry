@@ -1,0 +1,122 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Timing overrides reach Bash arithmetic without validation. Bash evaluates arithmetic expressions in these values, and invalid values can abort the script before its final `RESULT:` line.",
+    "file": "skills/watch-ci/scripts/watch-run.sh:8",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The final `elif` in `notify` can only run after `reason` has been assigned a nonempty value, so its body is dead.",
+    "file": "skills/watch-ci/scripts/watch-run.sh:117",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Simplification: redundant check for GH_STUB_LOG_FAILED_FAIL in gh stub log-failed branch after line 154 already exited on it",
+    "file": "tests/helpers/stubs/gh:157",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Simplification: redundant file execution test [[ -x || -f ]] when python3 only requires regular file [[ -f ]]",
+    "file": "skills/watch-ci/scripts/watch-run.sh:108",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Simplification: polling loop allocates and removes mktemp file each iteration instead of reusing a single temp file",
+    "file": "skills/watch-ci/scripts/watch-run.sh:47",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Notification reason check [[ -z \"${NTFY_URL:-}${NTFY_TOPIC:-}\" ]] fails to report missing config when only one NTFY var is set",
+    "file": "skills/watch-ci/scripts/watch-run.sh:123",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Dead condition in the gh stub: after `exit 1` on `GH_STUB_LOG_FAILED_FAIL`, the `|| -n \"${GH_STUB_LOG_FAILED_FAIL:-}\"` term can never be true, and the new stub knobs are missing from the header comment.",
+    "file": "tests/helpers/stubs/gh:9",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The WATCH_CI_RETRY_SECONDS env var is not named in the PRD. The Risks section (\"all intervals env-overridable\") covers it, so I judge it acceptable.",
+    "file": "skills/watch-ci/scripts/watch-run.sh:10",
+    "reason": "single-voice; raiser judged it acceptable against the PRD Risks section"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The SKILL.md invocation is unquoted (`${CLAUDE_SKILL_DIR}/scripts/watch-run.sh`), while the PRD shows it quoted. A skill directory path containing spaces would break it.",
+    "file": "skills/watch-ci/SKILL.md:16",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`jq` is now a hard runtime dependency of the script. It is not checked in the prerequisites block, so a missing `jq` degrades silently to `no_runs` or an eventual timeout.",
+    "file": "skills/watch-ci/scripts/watch-run.sh:28",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The skill error table omits the required missing-`gh` case.",
+    "file": "skills/watch-ci/SKILL.md:38",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Timeout and no-runs exit inside helper functions and skip the notification step required by the specified main flow.",
+    "file": "skills/watch-ci/scripts/watch-run.sh:37",
+    "reason": "single-voice; same defect is reworked as the high-severity R5"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "SKILL.md tells the agent to pass a Bash timeout above 900s, but the Bash tool's foreground maximum is 600000 ms (10 min).",
+    "file": "skills/watch-ci/SKILL.md:16",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A completed run with an unrecognized conclusion (timed_out, skipped, neutral, action_required) is reported as `RESULT: failure`, but no failure logs are collected.",
+    "file": "skills/watch-ci/scripts/watch-run.sh:149",
+    "reason": "merged into R7 at the decision gate; reworked there"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The suite omits the required `cancelled` outcome and both failure-detail fetch errors. The 82% coverage table also counts the untested zero-interval guard as covered.",
+    "file": "tests/README.md:187",
+    "reason": "merged into R6 at the decision gate; reworked there"
+  }
+]
