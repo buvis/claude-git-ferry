@@ -350,6 +350,53 @@
       "cycle": 2,
       "prd": "00007-prune-worktrees-v1.md",
       "op_id": "3ef994d8f452-dd5"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R2 02af50e (SKILL.md:36 truncation wording reads '0 scopes unavailable' on a truncation-only sweep; cap-check classified it as a regression introduced by the cycle-1 rework commit 02af50e)",
+      "op_id": "0b31579c3336",
+      "prd": "00008-search-dep-prs-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "SKILL.md step 3 says to prepend \"\u26a0 triage partial: <N> scopes unavailable\" for a `(truncated: ...)` marker as well. A truncation-only sweep has Gap count 0, so the line would read \"0 scopes unavailable\", or the agent must invent N. Give the truncated case its own wording, for example \"\u26a0 triage partial: <N> queries truncated at the limit\". (cycle 2; skills/review-deps-prs/SKILL.md:36; classified by `autopilot cap-check` as a regression introduced by the cycle-1 rework commit 02af50e)",
+      "severity": "high",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00008-search-dep-prs-v1.md",
+      "op_id": "0b31579c3336-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "The seven-owner chunking test does not pin owner coverage or chunk naming. It asserts only 2 calls per author axis and at most 6 `--owner` flags per call. A slicing bug that dropped `o7`, or that duplicated `o1`..`o6`, would still pass. The `(unavailable: renovate-author[owners: o1,...,o6] query)` marker for a multi-chunk run is also unasserted. Assert that `--owner o7` appears in exactly one renovate call and one dependabot call. (cycle 2; tests/list-dep-prs.bats:401)",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00008-search-dep-prs-v1.md",
+      "op_id": "0b31579c3336-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "Three near-identical owner-chunk loops: the renovate and dependabot author loops differ only in the bot name and axis label, and the title loop repeats the same build of chunk flags and names. Fold them into one helper such as `run_chunked <axis-prefix> <chunk-size> <extra gh args...>`, or loop over `renovate dependabot` for the author axes. Behavior stays the same and about 20 lines go. (cycle 2; skills/review-deps-prs/scripts/list-dep-prs.sh:62)",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00008-search-dep-prs-v1.md",
+      "op_id": "0b31579c3336-dd2"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "tests/README.md was not re-enumerated for this rework. The coverage table still has 14 rows and the summary row says `list-dep-prs.sh | 14 | 14 | 100%`, but the suite now has 17 tests: seven-owner author chunking, null author, and the header staleness note are missing. A re-enumerated coverage table is a PRD acceptance criterion. (cycle 2; tests/README.md:320)",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00008-search-dep-prs-v1.md",
+      "op_id": "0b31579c3336-dd3"
     }
   ]
 }
