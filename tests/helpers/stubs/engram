@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Fake `engram` for offline tests. Shadows the real engram via a PATH-stub dir.
+#
+# Emulates the subset of `engram` that skills/catchup/scripts/related-context.sh
+# calls, so that script can be tested without a real index or embedding server.
+#
+# Usage: engram index|query|status [--scope repo|portfolio] [topic]
+#
+# Env knobs:
+#   ENGRAM_STUB_ROWS         Fixture filename to print for `query` calls, read
+#                            from tests/fixtures/related-context/. Either a
+#                            single filename (used for every query call) or a
+#                            `;`-separated list consumed one entry per query
+#                            call across both scopes, in call order (the last
+#                            entry repeats once the list is exhausted). An
+#                            empty entry (two consecutive `;`, or this var
+#                            unset) prints nothing for that call. Each fixture
+#                            is printed with @REPO@ substituted for $PWD.
+#   ENGRAM_STUB_LOG          If set, every argv entry (one per line), plus the
+#                            --scope value and the call number (query calls
+#                            only), is appended to this file.
+#   ENGRAM_STUB_FAIL         If non-empty, fail index and every query/status
+#                            call, regardless of args.
+#   ENGRAM_STUB_FAIL_SUBCMD  One of index, query, status: fail only that
+#                            subcommand. For query, combine with
+#                            ENGRAM_STUB_FAIL_SCOPE to fail only that scope.
+#   ENGRAM_STUB_FAIL_SCOPE   repo or portfolio: narrows ENGRAM_STUB_FAIL_SUBCMD=query
+#                            to failing only that scope's query calls.
+set -euo pipefail
+
+sub="${1:-}"
+
+scope=""
+for ((i = 1; i <= $#; i++)); do
+    if [[ "${!i}" == "--scope" ]]; then
+        j=$((i + 1))
+        scope="${!j:-}"
+    fi
+done
+
+if [[ -n "${ENGRAM_STUB_LOG:-}" ]]; then
+    for arg in "$@"; do
+        printf '%s\n' "$arg" >>"$ENGRAM_STUB_LOG"
+    done
+fi
+
+call_num=""
+if [[ "$sub" == "query" ]]; then
+    pos_file="${TEST_TEMP_DIR:-/tmp}/.engram-query-pos"
+    pos="$( [[ -f "$pos_file" ]] && cat "$pos_file" || echo 0 )"
+    call_num=$((pos + 1))
+    printf '%s' "$call_num" >"$pos_file"
+fi
+
+if [[ -n "${ENGRAM_STUB_LOG:-}" ]]; then
+    [[ -n "$scope" ]] && printf '%s\n' "$scope" >>"$ENGRAM_STUB_LOG"
+    [[ -n "$call_num" ]] && printf '%s\n' "$call_num" >>"$ENGRAM_STUB_LOG"
+fi
+
+if [[ -n "${ENGRAM_STUB_FAIL:-}" ]]; then
+    exit 1
+fi
+
+if [[ -n "${ENGRAM_STUB_FAIL_SUBCMD:-}" && "${ENGRAM_STUB_FAIL_SUBCMD}" == "$sub" ]]; then
+    if [[ "$sub" == "query" && -n "${ENGRAM_STUB_FAIL_SCOPE:-}" ]]; then
+        [[ "$scope" == "${ENGRAM_STUB_FAIL_SCOPE}" ]] && exit 1
+    else
+        exit 1
+    fi
+fi
+
+case "$sub" in
+    index) exit 0 ;;
+    status) exit 0 ;;
+    query)
+        if [[ -z "${ENGRAM_STUB_ROWS:-}" ]]; then
+            exit 0
+        fi
+        if [[ "$ENGRAM_STUB_ROWS" != *";"* ]]; then
+            fixture="$ENGRAM_STUB_ROWS"
+        else
+            IFS=';' read -ra rows_list <<<"$ENGRAM_STUB_ROWS"
+            idx=$((call_num - 1))
+            [[ "$idx" -ge "${#rows_list[@]}" ]] && idx=$((${#rows_list[@]} - 1))
+            fixture="${rows_list[$idx]}"
+        fi
+        if [[ -n "$fixture" ]]; then
+            STUB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+            FIX="$STUB_DIR/../../fixtures/related-context"
+            sed "s|@REPO@|$PWD|g" "$FIX/$fixture"
+        fi
+        exit 0
+        ;;
+    *)
+        echo "engram stub: unsupported subcommand: $sub" >&2
+        exit 1
+        ;;
+esac
