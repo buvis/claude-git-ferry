@@ -54,8 +54,12 @@ PRD 00005 (watch-ci-poll-script) also stalled during its review-rework loop
 (loop state/review state recorded across several commits ending `07c1b91`)
 and now sits in `prds/hold/` alongside 00001-00004.
 
-Current PRD: `00006-plugin-consistency-lint-v1.md`, in `wip/` (selected this
-session). 15 PRDs remain in the backlog after this one.
+PRD 00006 (plugin-consistency-lint) is DONE (merged to master).
+
+Current PRD: `00007-prune-worktrees-v1.md`, in `wip/` (selected this
+session). Its only dependency, PRD 00002's shared default-branch resolver
+(`lib/resolve-base.sh`), is already merged, so it is unblocked. 14 PRDs
+remain in the backlog after this one.
 
 Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 00003 (six more cosmetic/misleading-output bugs from the same agoge audit)
@@ -64,21 +68,23 @@ stalled (not done) means 00015 stays blocked too.
 
 ## Related context
 
-Topic queried: "Fail-Loud GitHub State Reporting" (repo + portfolio scope).
+Topic queried: "Prune worktrees safely via deterministic lifecycle states"
+(repo + portfolio scope).
 
-- `skills/catchup/scripts/github-state.sh:1-156` — score 0.0159 (repo). The
-  file this PRD rewrites.
-- `docs/dev/project-management/prds/backlog/00015-fix-github-state-output-v1.md:11-23`
-  — score 0.0154 (repo). Same file, different bug cluster, explicitly
-  sequenced after 00002/00003 (see Active Work above).
-- `[[distributed-plugin-supports-main]]` memory file — not a direct hit this
-  query, but still governs: any text this PRD touches must keep "the default
-  branch" phrasing, not hardcode `master`.
-- No other portfolio hits scored above noise (two were other projects'
-  session transcripts, irrelevant).
+- Top hits are the PRD 00007 file itself (expected, no other repo code
+  references it yet — the skill is unbuilt).
+- `buvis/engram` PRD 00016 ("Pack in worktrees") and `buvis/ovcaq` PRD 00004
+  ("Deterministic Lifecycle") — different projects, same vocabulary
+  ("worktree", "deterministic lifecycle"); no reusable code, noted only
+  because the phrasing overlap was the next-highest score.
+- `[[distributed-plugin-supports-main]]` memory file still governs: the
+  `--base` default must use PRD 00002's dynamic resolver, never hardcode
+  `master` (the PRD's own Dependency Graph sequencing note already says
+  this).
+- No other portfolio hits scored above noise.
 
 Portfolio staleness (`engram status --scope portfolio`): memory stale=20
-dead=1, prd stale=80 dead=660, code stale=217 dead=690 — nonzero, so some
+dead=1, prd stale=85 dead=776, code stale=222 dead=690 — nonzero, so some
 portfolio hits may be against moved/deleted files.
 
 ## GitHub State

@@ -96,3 +96,28 @@
 {"id":"03269135","ended_at":1797217844,"elapsed_s":346,"outcome":"ok","detail":null}
 {"id":"2de7828d","ended_at":1797217846,"elapsed_s":348,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797218093,"phase":"build","prd":"00006-plugin-consistency-lint-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797218113,"phase":"build","prd":"00007-prune-worktrees-v1.md"}
+{"id":"45704432","kind":"ivan","task":"1","queued_at":1797219046,"prompt_bytes":5041}
+{"id":"e6c1764f","kind":"ivan","task":"1","queued_at":1797219066,"prompt_bytes":7193}
+{"id":"e6c1764f","ended_at":1797219205,"elapsed_s":139,"outcome":"ok","detail":null}
+{"id":"bd01e582","kind":"tess","task":"2","queued_at":1797219305,"prompt_bytes":17666}
+{"id":"bd01e582","ended_at":1797219466,"elapsed_s":161,"outcome":"ok","detail":null}
+{"id":"44d7aa23","kind":"devon","task":"2","queued_at":1797219510,"prompt_bytes":3832}
+{"id":"44d7aa23","ended_at":1797219628,"elapsed_s":118,"outcome":"ok","detail":null}
+{"id":"fa9cab3c","kind":"tess","task":"2","queued_at":1797219655,"prompt_bytes":12891}
+{"id":"fa9cab3c","ended_at":1797219837,"elapsed_s":182,"outcome":"ok","detail":null}
+{"id":"f0411e17","kind":"ivan","task":"2","queued_at":1797219890,"prompt_bytes":20362}
+{"id":"f0411e17","ended_at":1797219963,"elapsed_s":73,"outcome":"ok","detail":null}
+{"id":"45704432","ended_at":1797220109,"elapsed_s":null,"outcome":"lost","detail":"open at build/resume handoff"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797220109,"phase":"build","prd":"00007-prune-worktrees-v1.md"}
+{"id":"64757f9b","kind":"pat","task":"2","queued_at":1797220153,"prompt_bytes":25403}
+{"id":"98aa12c4","kind":"tess","task":"3","queued_at":1797220244,"prompt_bytes":25516}
+{"id":"3854f923","kind":"devon","task":"4","queued_at":1797220652,"prompt_bytes":2404}
+{"id":"dd173760","kind":"devon","task":"4","queued_at":1797220676,"prompt_bytes":4033}
+{"id":"dd173760","ended_at":1797220856,"elapsed_s":180,"outcome":"ok","detail":null}
+{"id":"96d41490","kind":"pat","task":"4","queued_at":1797221302,"prompt_bytes":21041}
+{"id":"64757f9b","ended_at":1797221716,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"98aa12c4","ended_at":1797221716,"elapsed_s":134,"outcome":"ok","detail":"closed-by: commit fb8067bdfab5b5cf64c1f0ad56017f631badcd3d"}
+{"id":"96d41490","ended_at":1797221716,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"3854f923","ended_at":1797221716,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797221716,"phase":"review","prd":"00007-prune-worktrees-v1.md"}

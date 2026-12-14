@@ -18,3 +18,23 @@
 - `two-violations/`, `readme-drift/`, `readme-malformed-row-hides-stale/`, `readme-unrelated-table/{above,below}/` already had their own README.md (the file under test), so only `.claude-plugin/` + `CHANGELOG.md` were added, never a second README.
 - Assumed exact violation-message wording from the design doc's `## Interfaces & contracts` section is what `dev/bin/lint-plugin` (task 3) will actually emit verbatim (e.g. `script-ref: sample/SKILL.md references missing scripts/run.sh`), since the design doc gives those strings as the contract, not just an example.
 - `version-skew`/`invalid-version-shape`/`invalid-newest-heading`/`malformed-json` have no `skills/` directory and no `README.md` at all (task 1's own build); assumed an absent `skills/` tree and an absent README each resolve to "nothing found" (zero skills, zero table rows) rather than a read-failure violation, since only `jq` failures are contractually failures, not `find`/`grep` on a missing path — so these four trees stay isolated to the `version` check.
+
+## PRD 00007-prune-worktrees-v1
+
+### Task 1 — Write tests/helpers/worktree-fixtures.bash
+
+- The merge-ready/conflict base file is a new file `shared.txt` created inside `build_worktree_fixtures` itself (the task gave no existing base file to reuse), with three lines so one line can diverge without touching the others.
+- Stale backdated date chosen as a fixed ISO 8601 UTC instant (`2026-11-01T00:00:00Z`) well past the 30-day margin named in the contract, rather than near the 14-day decision-table boundary.
+- Dirty-worktree uncommitted change implemented as a new untracked file (`dirty.txt`) rather than modifying a tracked file — both satisfy "uncommitted change on disk"; untracked is simpler.
+- Detached worktree checks out master's tip at creation time (after the conflict fixture's base-change commit) rather than a dedicated earlier commit — the contract only requires "a detached commit", not a specific one.
+- Orphan-candidate branch points at master's current tip (trivially fully merged, identical to base) rather than an earlier ancestor — contract says "fully merged into base", which an identical commit trivially satisfies.
+
+### Task 4 — TDD --orphans listing
+
+- Row order in `--orphans` output is not part of the contract, so tests compare the sorted branch set and pin only the header as line 1.
+- Branch names with `/` (`feature/orphan`) are printed as short names, without `refs/heads/`, like the `branch` column in default mode.
+- The `%cI` value from `git log -1 --format=%cI <branch>`, run by the test itself, is the exact expected `last_commit_date` string; no hard-coded timezone format.
+- In a solo repo whose only branch is `trunk`, a test passes `--base trunk` explicitly, since base detection there falls back to the literal `master`.
+- "Default branch" for the no-`--base` case means whatever `resolve_base_branch` returns; the strengthened test uses its tier-1 `origin/HEAD` symref path so it resolves with no network and no `gh` call.
+- A branch whose worktree directory was deleted (`prunable` porcelain entry) still counts as checked out for the orphans subtraction — the contract does not say explicitly, but the test picks a fixture (`merge-ready`, already ahead of base) where the expected orphan list is the same either way, so the assumption carries no risk to the assertion.
+- `--orphans` candidate branches are resolved via `git for-each-ref --format='%(refname:short)' refs/heads/` (local branches only, excluding tags and remote-tracking refs) and merged-status via `git merge-base --is-ancestor`, matching the default mode's own ancestry primitive so a `--no-ff` merge is handled correctly.
