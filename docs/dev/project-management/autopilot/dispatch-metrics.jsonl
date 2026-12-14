@@ -137,3 +137,9 @@
 {"id":"846b5ec3","ended_at":1797223521,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"id":"1f66f8a3","ended_at":1797223521,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797223521,"phase":"review","prd":"00007-prune-worktrees-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797223546,"phase":"review","prd":"00007-prune-worktrees-v1.md"}
+{"id":"d7f354d3","kind":"bob","task":"review-00007-c2","queued_at":1797223644,"prompt_bytes":37804}
+{"id":"12eddeb4","kind":"carl","task":"review-00007-c2","queued_at":1797223644,"prompt_bytes":31204}
+{"id":"d7f354d3","ended_at":1797224098,"elapsed_s":454,"outcome":"ok","detail":null}
+{"id":"12eddeb4","ended_at":1797224098,"elapsed_s":454,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797224330,"phase":"build","prd":"00007-prune-worktrees-v1.md"}

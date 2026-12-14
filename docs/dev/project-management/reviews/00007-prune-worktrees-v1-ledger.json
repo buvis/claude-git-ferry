@@ -1,14 +1,154 @@
 [
-  {"cycle": 1, "disposition": "discarded", "severity": "high", "issue": "Extra eighth state `prunable` (emitted for worktrees whose directory is missing, reason `directory-missing`). The spec fixes exactly seven states, and \"every worktree is classified into exactly one state of the decision table\". `prunable` appears in the script, in SKILL.md and in the CHANGELOG entry. It is a state the spec does not allow, and it sits outside the first-match table.", "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:72", "reason": "design-sanctioned: the reviewed design doc records `prunable` as a deliberate pre-table eighth state and justifies it (docs/dev/project-management/designs/00007-prune-worktrees-v1-design.md:347-353, :61-72, :196-205). Blake is blind to the design doc by construction, so he could not see the decision. A prunable tree was never going to be gc_safe=yes under the PRD's wording; the state adds a distinguishable reason for a case the seven-row table does not cover."},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "No test pins decision-table row 5 before row 6 (conflict beats stale). Every fixture keeps stale non-conflicting and conflict fresh, so swapping the order of the two checks in `classify` passes the suite. The PRD names this ordering explicitly (\"with a predicted conflict the tree is `conflict`, row 5 before row 6\"). Add a case with an old commit editing line 1 of shared.txt.", "file": "tests/list-worktree-states.bats:1", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "No input validation on option values. `--stale-days` and `GIT_FERRY_WORKTREE_STALE_DAYS` feed `$(( now - stale_days * 86400 ))` unchecked, so a non-integer value gives a bash arithmetic error mid-run, after the header has printed. Bash also evaluates `a[$(cmd)]`-shaped values inside `$(( ))`. `--base`/`--stale-days` as the last argument with no value abort on an unbound `$2` with no usage message. Check `^[0-9]+$` and a present value up front, exit 2 with a message like the unknown-argument branch.", "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:106", "reason": "single-voice; the same validation gap is being fixed this cycle under R11 (Bob, high), so the work is not lost"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "Unspecified env var `GIT_FERRY_FORCE_NO_MERGE_TREE`. It is a test-stub switch shipped in production code. It adds a new symbol beyond the PRD's \"New symbols\" list, though it does serve the spec's \"prediction stubbed unavailable\" test.", "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:55", "reason": "single-voice; also design-sanctioned, the reviewed design doc specifies the stub switch as the mechanism for the PRD's own \"prediction stubbed unavailable\" test"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "Any non-zero exit from `git merge-tree --write-tree` is treated as `conflict`. That includes real errors, not only exit 1 for a conflict. This errs on the safe side (`gc_safe=no`) but can mislabel a tree.", "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:101", "reason": "single-voice; the reviewer notes it fails safe (gc_safe=no), so it cannot cause data loss"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The line-based porcelain parser and raw TSV fields cannot reliably represent worktree paths containing tabs or newlines. Parse NUL-delimited records once for both modes and define how unsupported TSV field values are handled before presenting removal candidates.", "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:120", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The listing can write to the repository despite its read-only contract. `git status` can refresh the index, and `git merge-tree --write-tree` can store objects. Disable optional index writes and direct prediction objects to a temporary object store.", "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:101", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The non-repository tests accept any error containing `git` or `repo`, including unrelated Git failures. Assert the helper's specific non-repository diagnostic alongside exit 1 and empty stdout.", "file": "tests/list-worktree-states.bats:378", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "Bare-repo primary worktree: porcelain gives `worktree <path>` + `bare` with no `branch` line, so it is classed as `main`, then `git -C <path> status --porcelain` (line 77) fails under `set -e` and aborts the whole listing. Low likelihood for this plugin's users. Guard `bare` or note it in the design assumptions.", "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:77", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "SKILL.md step 4 uses an unquoted `<path>` in `git worktree remove <path>`. Paths with spaces could break the command. It also says nothing about re-running `--orphans` after a worktree removal turns its branch into an orphan.", "file": "skills/prune-worktrees/SKILL.md:64", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "The stale fixture is hardcoded to 2026-11-01. It works as long as the threshold stays below the commit's age, and the tests derive age dynamically elsewhere, so this is only mild drift risk.", "file": "tests/helpers/worktree-fixtures.bash:44", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "Cannot statically verify: the create-skill validator accepts the new skill", "file": "N/A", "reason": "single-voice; also not a finding, it is a sandbox-limitation note the inlined prompt told the reviewer not to emit"}
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "high",
+    "issue": "Extra eighth state `prunable` (emitted for worktrees whose directory is missing, reason `directory-missing`). The spec fixes exactly seven states, and \"every worktree is classified into exactly one state of the decision table\". `prunable` appears in the script, in SKILL.md and in the CHANGELOG entry. It is a state the spec does not allow, and it sits outside the first-match table.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:72",
+    "reason": "design-sanctioned: the reviewed design doc records `prunable` as a deliberate pre-table eighth state and justifies it (docs/dev/project-management/designs/00007-prune-worktrees-v1-design.md:347-353, :61-72, :196-205). Blake is blind to the design doc by construction, so he could not see the decision. A prunable tree was never going to be gc_safe=yes under the PRD's wording; the state adds a distinguishable reason for a case the seven-row table does not cover."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No test pins decision-table row 5 before row 6 (conflict beats stale). Every fixture keeps stale non-conflicting and conflict fresh, so swapping the order of the two checks in `classify` passes the suite. The PRD names this ordering explicitly (\"with a predicted conflict the tree is `conflict`, row 5 before row 6\"). Add a case with an old commit editing line 1 of shared.txt.",
+    "file": "tests/list-worktree-states.bats:1",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No input validation on option values. `--stale-days` and `GIT_FERRY_WORKTREE_STALE_DAYS` feed `$(( now - stale_days * 86400 ))` unchecked, so a non-integer value gives a bash arithmetic error mid-run, after the header has printed. Bash also evaluates `a[$(cmd)]`-shaped values inside `$(( ))`. `--base`/`--stale-days` as the last argument with no value abort on an unbound `$2` with no usage message. Check `^[0-9]+$` and a present value up front, exit 2 with a message like the unknown-argument branch.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:106",
+    "reason": "single-voice; the same validation gap is being fixed this cycle under R11 (Bob, high), so the work is not lost"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Unspecified env var `GIT_FERRY_FORCE_NO_MERGE_TREE`. It is a test-stub switch shipped in production code. It adds a new symbol beyond the PRD's \"New symbols\" list, though it does serve the spec's \"prediction stubbed unavailable\" test.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:55",
+    "reason": "single-voice; also design-sanctioned, the reviewed design doc specifies the stub switch as the mechanism for the PRD's own \"prediction stubbed unavailable\" test"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Any non-zero exit from `git merge-tree --write-tree` is treated as `conflict`. That includes real errors, not only exit 1 for a conflict. This errs on the safe side (`gc_safe=no`) but can mislabel a tree.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:101",
+    "reason": "single-voice; the reviewer notes it fails safe (gc_safe=no), so it cannot cause data loss"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The line-based porcelain parser and raw TSV fields cannot reliably represent worktree paths containing tabs or newlines. Parse NUL-delimited records once for both modes and define how unsupported TSV field values are handled before presenting removal candidates.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:120",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The listing can write to the repository despite its read-only contract. `git status` can refresh the index, and `git merge-tree --write-tree` can store objects. Disable optional index writes and direct prediction objects to a temporary object store.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:101",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The non-repository tests accept any error containing `git` or `repo`, including unrelated Git failures. Assert the helper's specific non-repository diagnostic alongside exit 1 and empty stdout.",
+    "file": "tests/list-worktree-states.bats:378",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Bare-repo primary worktree: porcelain gives `worktree <path>` + `bare` with no `branch` line, so it is classed as `main`, then `git -C <path> status --porcelain` (line 77) fails under `set -e` and aborts the whole listing. Low likelihood for this plugin's users. Guard `bare` or note it in the design assumptions.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:77",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "SKILL.md step 4 uses an unquoted `<path>` in `git worktree remove <path>`. Paths with spaces could break the command. It also says nothing about re-running `--orphans` after a worktree removal turns its branch into an orphan.",
+    "file": "skills/prune-worktrees/SKILL.md:64",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The stale fixture is hardcoded to 2026-11-01. It works as long as the threshold stays below the commit's age, and the tests derive age dynamically elsewhere, so this is only mild drift risk.",
+    "file": "tests/helpers/worktree-fixtures.bash:44",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify: the create-skill validator accepts the new skill",
+    "file": "N/A",
+    "reason": "single-voice; also not a finding, it is a sandbox-limitation note the inlined prompt told the reviewer not to emit"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "high",
+    "issue": "Extra CLI flag `--stale-days <n>`. The PRD's CLI is `[--base <branch>] [--orphans]` and sets the stale threshold only through `GIT_FERRY_WORKTREE_STALE_DAYS`.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:25",
+    "reason": "design-sanctioned: the reviewed design doc specifies --stale-days <n> (docs/dev/project-management/designs/00007-prune-worktrees-v1-design.md:34, :50), the same basis on which cycle 1 discarded Blake's prunable finding. Blake is blind to the design doc by construction."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Three new behaviours have no test: the `git status` failure path (exit 1 with a message); `--base` with no value exits 2 (only `--stale-days` with no value is tested); orphan mode with a tag that shares a branch name.",
+    "file": "tests/list-worktree-states.bats:680",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Base validation still runs after default mode starts emitting TSV, and an explicitly invalid base is ignored when the repo has only a primary worktree. Also, `rev-parse --verify` accepts revision expressions such as `master~1`.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:49",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The combined date lookup loses the exit status of `git log` because `read` succeeds on the here-string even when Git fails.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:113",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new primary-only test repeats an existing `trunk` fixture and asserts behavior that already passes before rework.",
+    "file": "tests/list-worktree-states.bats:696",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The executable bit is fixed, but `list_states` still invokes the helper through `bash`, so the suite would pass if the executable bit regressed.",
+    "file": "tests/list-worktree-states.bats:23",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A bare primary worktree (porcelain `bare` line) would run `git status` and exit 1. Locked worktrees and worktrees mid-rebase are not handled.",
+    "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:108",
+    "reason": "single-voice"
+  }
 ]

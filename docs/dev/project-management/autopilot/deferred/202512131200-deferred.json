@@ -277,6 +277,79 @@
       "cycle": 2,
       "prd": "00006-plugin-consistency-lint-v1.md",
       "op_id": "51a8ca661423-dd12"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "cycle 2 rework introduced or left unresolved high findings cap-check attributes to its own commits: R4 1705d14, R5 372468c, R6 372468c, R7 1705d14",
+      "op_id": "3ef994d8f452",
+      "prd": "00007-prune-worktrees-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R5 the SKILL.md pre-removal recheck tests ancestry but never confirms the approved branch is still checked out at the approved path, so a worktree that switched to another merged branch or detached at a merged commit still passes and can be removed",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "file": "skills/prune-worktrees/SKILL.md:69",
+      "cycle": 2,
+      "prd": "00007-prune-worktrees-v1.md",
+      "op_id": "3ef994d8f452-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R6 the SKILL.md execution recheck uses an unqualified `<base>` while classification compares against a verified commit id, so a same-named tag can make the recheck accept a commit absent from the intended base",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "file": "skills/prune-worktrees/SKILL.md:72",
+      "cycle": 2,
+      "prd": "00007-prune-worktrees-v1.md",
+      "op_id": "3ef994d8f452-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R7 orphan enumeration runs `git for-each-ref` in process substitution with its exit status unchecked and the header already printed, so a failed enumeration prints a header-only table and exits 0, reading to the user as nothing to clean",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:73",
+      "cycle": 2,
+      "prd": "00007-prune-worktrees-v1.md",
+      "op_id": "3ef994d8f452-dd2"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R1 validate_stale_days accepts digit strings bash arithmetic rejects or misreads: `08`/`09` abort mid-TSV with \"value too great for base\", `010` is silently read as octal 8, and the value is never bounded so a 20-digit input wraps",
+      "severity": "medium",
+      "consensus": "3/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:8",
+      "cycle": 2,
+      "prd": "00007-prune-worktrees-v1.md",
+      "op_id": "3ef994d8f452-dd3"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R2 classify is 53 lines (98-150), over the project's 50-line function limit, after this cycle's rework added the status-failure block and the base-resolve call",
+      "severity": "medium",
+      "consensus": "3/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "file": "skills/prune-worktrees/scripts/list-worktree-states.sh:98",
+      "cycle": 2,
+      "prd": "00007-prune-worktrees-v1.md",
+      "op_id": "3ef994d8f452-dd4"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R3 the SKILL.md pre-removal recheck is weaker than the script's own resolution: it uses a short `<base>` name a same-named tag can shadow (the hole the script just closed for cycle-1 R9), the script never prints its resolved base, and the orphan recheck gives no command at all",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "file": "skills/prune-worktrees/SKILL.md:68",
+      "cycle": 2,
+      "prd": "00007-prune-worktrees-v1.md",
+      "op_id": "3ef994d8f452-dd5"
     }
   ]
 }
