@@ -164,3 +164,5 @@
 {"id":"935748e9","ended_at":1797229432,"elapsed_s":297,"outcome":"ok","detail":null}
 {"id":"25f23bc5","ended_at":1797229436,"elapsed_s":301,"outcome":"ok","detail":"superseded: re-opened as 77762cb5 against the inlined prompt"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797229711,"phase":"build","prd":"00008-search-dep-prs-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797229729,"phase":"build","prd":"00009-gate-dep-merges-on-ci-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797230100,"phase":"done","prd":"00009-gate-dep-merges-on-ci-v1.md"}
