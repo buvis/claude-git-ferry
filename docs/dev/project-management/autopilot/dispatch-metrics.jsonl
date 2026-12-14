@@ -81,3 +81,11 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1797214086,"phase":"build","prd":"00006-plugin-consistency-lint-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797214094,"phase":"build","prd":"00006-plugin-consistency-lint-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797215418,"phase":"review","prd":"00006-plugin-consistency-lint-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797215464,"phase":"review","prd":"00006-plugin-consistency-lint-v1.md"}
+{"id":"8ba33234","kind":"bob","task":"review-00006c1","queued_at":1797215543,"prompt_bytes":13551}
+{"id":"06f6f0ce","kind":"carl","task":"review-00006c1","queued_at":1797215543,"prompt_bytes":6609}
+{"id":"8ba33234","ended_at":1797215913,"elapsed_s":370,"outcome":"ok","detail":null}
+{"id":"06f6f0ce","ended_at":1797215916,"elapsed_s":373,"outcome":"ok","detail":null}
+{"id":"8ba33234","ended_at":1797216197,"elapsed_s":654,"outcome":"ok","detail":null}
+{"id":"06f6f0ce","ended_at":1797216197,"elapsed_s":654,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797216231,"phase":"review","prd":"00006-plugin-consistency-lint-v1.md"}

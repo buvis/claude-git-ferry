@@ -1,0 +1,9 @@
+[
+  {
+    "cycle": 1,
+    "finding": "Confirm Bash compatibility in the existing `macos-latest` Bats step. Run `bash --version`, `bash -c 'type mapfile'`, and `tests/lib/bats-core/bin/bats tests/lint-plugin.bats` with the step's PATH.",
+    "file": ".github/workflows/ci.yml",
+    "command": "bash --version && bash -c 'type mapfile' && tests/lib/bats-core/bin/bats tests/lint-plugin.bats",
+    "source": "bob"
+  }
+]
