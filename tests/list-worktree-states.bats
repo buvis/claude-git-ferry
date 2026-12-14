@@ -214,7 +214,7 @@ git_supports_merge_tree() {
 
 @test "list-worktree-states: an empty GIT_FERRY_FORCE_NO_MERGE_TREE keeps conflict prediction on" {
   git_supports_merge_tree || skip "git below 2.38 has no merge-tree prediction"
-  GIT_FERRY_FORCE_NO_MERGE_TREE= run --separate-stderr list_states
+  GIT_FERRY_FORCE_NO_MERGE_TREE="" run --separate-stderr list_states
   [ "$status" -eq 0 ]
   assert_state conflict conflict
 }
@@ -616,6 +616,21 @@ assert_orphans() {
   [ "$status" -eq 0 ]
   [ "${lines[0]}" = "$ORPHAN_HEADER" ]
   assert_orphans feature-merged orphan-candidate
+}
+
+@test "list-worktree-states: a worktree whose directory was deleted is prunable" {
+  # Delete the directory behind git's back: the worktree entry is now prunable.
+  rm -rf "$TEST_TEMP_DIR/wt-merge-ready"
+
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_state merge-ready prunable
+  assert_gc_safe merge-ready no
+  assert_reason merge-ready directory-missing
+  [ -z "$(field_for_branch merge-ready 4)" ]
+  [ -z "$(field_for_branch merge-ready 5)" ]
+  [ -z "$(field_for_branch merge-ready 6)" ]
+  [ -z "$(field_for_branch merge-ready 7)" ]
 }
 
 @test "list-worktree-states --orphans: never prunes a worktree whose directory was deleted" {
