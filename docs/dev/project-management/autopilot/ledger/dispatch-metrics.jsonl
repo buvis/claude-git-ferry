@@ -143,3 +143,5 @@
 {"id":"d7f354d3","ended_at":1797224098,"elapsed_s":454,"outcome":"ok","detail":null}
 {"id":"12eddeb4","ended_at":1797224098,"elapsed_s":454,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797224330,"phase":"build","prd":"00007-prune-worktrees-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797224346,"phase":"build","prd":"00008-search-dep-prs-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797227503,"phase":"review","prd":"00008-search-dep-prs-v1.md"}

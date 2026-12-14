@@ -1,6 +1,6 @@
 # Project Capsule: git-ferry
 
-Generated: 2026-12-13
+Generated: 2026-12-14
 
 ## Key Invariants
 
@@ -56,10 +56,18 @@ and now sits in `prds/hold/` alongside 00001-00004.
 
 PRD 00006 (plugin-consistency-lint) is DONE (merged to master).
 
-Current PRD: `00007-prune-worktrees-v1.md`, in `wip/` (selected this
-session). Its only dependency, PRD 00002's shared default-branch resolver
-(`lib/resolve-base.sh`), is already merged, so it is unblocked. 14 PRDs
-remain in the backlog after this one.
+PRD 00007 (prune-worktrees) STALLED at the cycle-2 review cap
+(`cap_regression`, gate green at HEAD f625281, 13 consolidated findings, no
+CRITICAL) and now sits in `prds/hold/`; 4 more triage stubs were minted
+(00039-00042). It is NOT re-selected.
+
+Current PRD: `00008-search-dep-prs-v1.md`, in `wip/` (selected this
+session). Replaces `skills/review-deps-prs/scripts/list-dep-prs.sh`'s
+per-repo `gh pr list` fan-out (up to 200 serial calls) with <=3 owner-scoped
+`gh search prs` queries plus explicit per-query failure markers
+(`(unavailable: ...)`) and a gap count, reusing PRD 00003's marker
+convention. No code dependency on 00002/00003/00004/00005 (all in `hold/`)
+or 00007; unblocked. 13 PRDs remain in the backlog after this one.
 
 Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 00003 (six more cosmetic/misleading-output bugs from the same agoge audit)
@@ -68,19 +76,17 @@ stalled (not done) means 00015 stays blocked too.
 
 ## Related context
 
-Topic queried: "Prune worktrees safely via deterministic lifecycle states"
-(repo + portfolio scope).
+Topic queried: "Search-Based Dependency-PR Discovery" (repo + portfolio
+scope).
 
-- Top hits are the PRD 00007 file itself (expected, no other repo code
-  references it yet — the skill is unbuilt).
-- `buvis/engram` PRD 00016 ("Pack in worktrees") and `buvis/ovcaq` PRD 00004
-  ("Deterministic Lifecycle") — different projects, same vocabulary
-  ("worktree", "deterministic lifecycle"); no reusable code, noted only
-  because the phrasing overlap was the next-highest score.
-- `[[distributed-plugin-supports-main]]` memory file still governs: the
-  `--base` default must use PRD 00002's dynamic resolver, never hardcode
-  `master` (the PRD's own Dependency Graph sequencing note already says
-  this).
+- Top hits are the PRD 00008 file itself (expected — no other repo code
+  references `gh search prs` yet, and the existing
+  `skills/review-deps-prs/scripts/list-dep-prs.sh` predates this rewrite).
+- Portfolio hits (`ovcaq` PRD 00004/00005 "Discovery", `claude-autopilot`
+  PRD 00203 "route PRDs") share only the word "discovery"; no reusable
+  code.
+- `[[distributed-plugin-supports-main]]` memory file is not implicated —
+  this PRD touches `gh search prs` query shape, not branch resolution.
 - No other portfolio hits scored above noise.
 
 Portfolio staleness (`engram status --scope portfolio`): memory stale=20
