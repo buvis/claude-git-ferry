@@ -47,3 +47,9 @@
 - Dispatched the three `search prs` sub-cases by substring match on `"$*"` rather than parsing flags positionally, since the task only requires distinguishing by "the full received argv" and this is simpler and robust to flag ordering.
 - Picked concrete fixture content (PR numbers, titles, dates, URLs) since the task was silent on exact values; chose titles that each uniquely match one anchored regex branch, and duplicated the dependabot PR (number 202, `acme/org-repo`) into `search-prs-title.json` per the design doc's note that this enables a later dedupe test.
 - Did not add a scope-guard fixture variant (a PR from an allowed owner but a repo outside the allowlist) — mentioned in the design doc's test-strategy section as a future bats case, but not in this task's explicit fixture list; left for the later task that builds the bats cases.
+
+### Task 2 — Write failing tests for the rewritten list-dep-prs.sh contract
+
+- `OWNERS_JSON` and `ALLOWED_REPOS_JSON` are the env var names the rewritten script will read (task-provided, not inferred).
+- The empty-owner-list case and the title-query argv-shape assertion each use a bespoke inline `gh` stub (not the shared fixture-backed stub), since the shared stub's `GH_STUB_SEARCH_CALL_LOG` records a space-joined `"$*"` string that cannot distinguish an `OR` token as a separate argv element from one embedded in a larger token, and no tracked empty-owner-list fixture variant was in this task's file allowlist.
+- "--owner per fixture owner" read as one `--owner` flag per distinct owner login in `user-repos.json` (buvis, acme) on every `search prs` call, not per-repo.
