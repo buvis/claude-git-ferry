@@ -48,6 +48,27 @@ assert_path() {
     { echo "branch '$1': path '$got' is not '$2'" >&2; return 1; }
 }
 
+# Add a worktree for new branch $1, started at $2, in a folder that does not
+# follow the fixtures' wt-<branch> naming.
+add_topic_worktree() {
+  git -C "$TEST_TEMP_DIR" worktree add -q -b "$1" "$TEST_TEMP_DIR/tree-$1" "$2"
+}
+
+# In branch $1's topic tree, write $3 to file $2 and commit it, dated $4
+# days ago (default: now).
+commit_in_topic() {
+  local dir="$TEST_TEMP_DIR/tree-$1" when
+  printf '%s\n' "$3" > "$dir/$2"
+  git -C "$dir" add "$2"
+  when="@$(( $(date +%s) - ${4:-0} * 86400 )) +0000"
+  GIT_AUTHOR_DATE="$when" GIT_COMMITTER_DATE="$when" git -C "$dir" commit -q -m "$1 change"
+}
+
+# Whole days since the stale fixture's last commit.
+stale_age_days() {
+  echo $(( ( $(date +%s) - $(git -C "$TEST_TEMP_DIR" log -1 --format=%ct stale) ) / 86400 ))
+}
+
 git_supports_merge_tree() {
   local v major minor
   v="$(git --version | awk '{print $3}')"
@@ -64,6 +85,8 @@ git_supports_merge_tree() {
   # header + main, merged, merge-ready, conflict, stale, detached, dirty
   [ "${#lines[@]}" -eq 8 ]
   [ -z "$(printf '%s\n' "$output" | awk -F'\t' 'NF != 9')" ]
+  # The primary worktree is the first data row.
+  [ "$(printf '%s\n' "${lines[1]}" | cut -f3)" = main ]
   # orphan-candidate has no worktree, so it gets no row in this mode.
   [ -z "$(field_for_branch orphan-candidate 3)" ]
 }
@@ -79,9 +102,52 @@ git_supports_merge_tree() {
   assert_state "(detached)" detached
 }
 
-@test "list-worktree-states: path column is the absolute directory of each worktree" {
+@test "list-worktree-states: classifies neutral-named branches from their git history" {
+  # Started before base's later commit, no commits of its own: merged.
+  add_topic_worktree topic-a merged
+  # Ahead of base with a commit 40 days old: stale at the default 14 days.
+  add_topic_worktree topic-b master
+  commit_in_topic topic-b b.txt "old work" 40
+  # Ahead of base with a fresh commit to a new file: merge-ready.
+  add_topic_worktree topic-c master
+  commit_in_topic topic-c c.txt "new work"
+  # Otherwise merged, but with a staged-only change: dirty.
+  add_topic_worktree topic-d master
+  printf 'staged\n' > "$TEST_TEMP_DIR/tree-topic-d/d.txt"
+  git -C "$TEST_TEMP_DIR/tree-topic-d" add d.txt
+
   run --separate-stderr list_states
   [ "$status" -eq 0 ]
+  assert_state topic-a merged
+  assert_state topic-b stale
+  assert_state topic-c merge-ready
+  assert_state topic-d dirty
+}
+
+@test "list-worktree-states: ahead, behind, dirty, and last_commit_date columns describe each tree" {
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  # merge-ready has one commit of its own; merged has none and lacks base's
+  # later "base change" commit.
+  [ "$(field_for_branch merge-ready 4)" = 1 ]
+  [ "$(field_for_branch merged 4)" = 0 ]
+  [ "$(field_for_branch merged 5)" = 1 ]
+  # The dirty column tells the dirty tree apart from the clean ones.
+  [ -n "$(field_for_branch dirty 6)" ]
+  [ "$(field_for_branch merged 6)" = "$(field_for_branch merge-ready 6)" ]
+  [ "$(field_for_branch dirty 6)" != "$(field_for_branch merged 6)" ]
+  # The backdated stale commit and the fresh merge-ready commit differ.
+  [ -n "$(field_for_branch stale 7)" ]
+  [ "$(field_for_branch stale 7)" != "$(field_for_branch merge-ready 7)" ]
+}
+
+@test "list-worktree-states: path column is the absolute directory of each worktree" {
+  # A worktree outside the primary folder, its folder named unlike its branch.
+  git -C "$TEST_TEMP_DIR" worktree add -q -b feature-x "$BATS_TEST_TMPDIR/elsewhere" master
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_path feature-x "$BATS_TEST_TMPDIR/elsewhere"
+  assert_state feature-x merged
   assert_path master "$TEST_TEMP_DIR"
   assert_path merged "$TEST_TEMP_DIR/wt-merged"
   assert_path merge-ready "$TEST_TEMP_DIR/wt-merge-ready"
@@ -90,15 +156,26 @@ git_supports_merge_tree() {
 }
 
 @test "list-worktree-states: conflict tree is conflict when merge-tree exists, merge-ready below git 2.38" {
+  # Both start before base rewrote line 1 of shared.txt.
+  # topic-clash rewrites line 1 too: a real content conflict.
+  add_topic_worktree topic-clash merged
+  commit_in_topic topic-clash shared.txt $'clash-line1\nline2\nline3'
+  # topic-apart edits line 3 of the same file: merges clean.
+  add_topic_worktree topic-apart merged
+  commit_in_topic topic-apart shared.txt $'line1\nline2\napart-line3'
+
   run --separate-stderr list_states
   [ "$status" -eq 0 ]
   if git_supports_merge_tree; then
     assert_state conflict conflict
+    assert_state topic-clash conflict
   else
     assert_state conflict merge-ready
+    assert_state topic-clash merge-ready
   fi
-  # The clean ahead branch is never reported as a conflict.
+  # Clean ahead branches are never reported as a conflict.
   assert_state merge-ready merge-ready
+  assert_state topic-apart merge-ready
 }
 
 @test "list-worktree-states: GIT_FERRY_FORCE_NO_MERGE_TREE=1 reports the conflict tree merge-ready" {
@@ -130,6 +207,13 @@ git_supports_merge_tree() {
   [ "$status" -eq 0 ]
   assert_state dirty merged
 
+  # A staged-only change, with no edit left in the work tree, is dirty too.
+  printf 'staged\n' > "$TEST_TEMP_DIR/wt-dirty/staged.txt"
+  git -C "$TEST_TEMP_DIR/wt-dirty" add staged.txt
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_state dirty dirty
+
   # A tracked edit makes the clean merged tree dirty as well.
   printf 'edited\n' >> "$TEST_TEMP_DIR/wt-merged/shared.txt"
   run --separate-stderr list_states
@@ -152,22 +236,39 @@ git_supports_merge_tree() {
 }
 
 @test "list-worktree-states: --stale-days above the commit age reports the stale tree merge-ready" {
-  run --separate-stderr list_states --stale-days 100000
+  age="$(stale_age_days)"
+  run --separate-stderr list_states --stale-days $((age + 5))
   [ "$status" -eq 0 ]
   assert_state stale merge-ready
   assert_state merged merged
-}
 
-@test "list-worktree-states: GIT_FERRY_WORKTREE_STALE_DAYS sets the threshold, --stale-days overrides it" {
-  GIT_FERRY_WORKTREE_STALE_DAYS=100000 run --separate-stderr list_states
-  [ "$status" -eq 0 ]
-  assert_state stale merge-ready
-
-  GIT_FERRY_WORKTREE_STALE_DAYS=100000 run --separate-stderr list_states --stale-days 14
+  # Just below the commit age, the same tree is stale again.
+  run --separate-stderr list_states --stale-days $((age - 5))
   [ "$status" -eq 0 ]
   assert_state stale stale
 
-  GIT_FERRY_WORKTREE_STALE_DAYS=14 run --separate-stderr list_states --stale-days 100000
+  # A commit made today is not stale even at a one-day threshold.
+  run --separate-stderr list_states --stale-days 1
+  [ "$status" -eq 0 ]
+  assert_state merge-ready merge-ready
+  assert_state stale stale
+}
+
+@test "list-worktree-states: GIT_FERRY_WORKTREE_STALE_DAYS sets the threshold, --stale-days overrides it" {
+  age="$(stale_age_days)"
+  GIT_FERRY_WORKTREE_STALE_DAYS=$((age + 5)) run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_state stale merge-ready
+
+  GIT_FERRY_WORKTREE_STALE_DAYS=$((age - 5)) run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_state stale stale
+
+  GIT_FERRY_WORKTREE_STALE_DAYS=$((age + 5)) run --separate-stderr list_states --stale-days $((age - 5))
+  [ "$status" -eq 0 ]
+  assert_state stale stale
+
+  GIT_FERRY_WORKTREE_STALE_DAYS=$((age - 5)) run --separate-stderr list_states --stale-days $((age + 5))
   [ "$status" -eq 0 ]
   assert_state stale merge-ready
 }
