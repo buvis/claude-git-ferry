@@ -168,25 +168,35 @@ These tests pin the NEW `gh search prs`-based contract (owner flags, scope
 guard, dedupe, per-query truncation and gap-count reporting) ahead of the
 script rewrite — PRD-driven, not yet implemented. Branch enumeration below
 is against that target contract, not the current `gh pr list`-based script;
-running the suite today is expected to show 8 of 9 cases RED, with only the
-enumeration-failure case (branch 1, unchanged by the rewrite) passing.
+running the suite today (strengthened per an adversarial review that found
+the original 9 cases gameable by a hard-coded script) is expected to show
+11 of 14 cases RED. Two further cases (the non-matching-title-PR absence
+and the renovate-empty-array absence) pass vacuously against the current
+script too, since it never produces output containing those PR IDs either;
+they become meaningful once the rewrite lands. Only the enumeration-failure
+case (branch 1, unchanged by the rewrite) passes for the intended reason.
 
-Branches (9 total):
+Branches (14 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
 | 1 | `gh api user/repos` fails - print message on stderr, exit 1 | `list-dep-prs: failed repo enumeration exits 1 with a message` | yes |
 | 2 | Owner list empty (`user-repos.json` is `[]`) - print no-repos message on stderr, exit 1 | `list-dep-prs: empty owner list exits 1 with the no-repos message` | yes |
-| 3 | Happy path: a `search prs` result for one query prints once under its repo header, with a `Gap count: 0` trailer | `list-dep-prs: happy path renovate-author query PR appears once under its repo header with Gap count 0` | yes |
-| 4 | Dedupe: the same repo+number PR returned by two different queries prints once | `list-dep-prs: a PR in both the dependabot and title fixtures is deduped to one appearance` | yes |
-| 5 | Scope guard: a PR under a known owner but whose repo is absent from `ALLOWED_REPOS_JSON` is dropped | `list-dep-prs: scope guard drops a PR whose repo is absent from ALLOWED_REPOS_JSON` | yes |
-| 6 | `GIT_FERRY_DEP_PR_LIMIT` reached for one query - that query's results are capped and a `(truncated: ... query, limit N)` line is printed | `list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker` | yes |
-| 7 | One query fails - `(unavailable: ... query)` printed, `Gap count` incremented, the other queries' results still print | `list-dep-prs: a failed title-keywords query reports unavailable and Gap count 1, other queries still print` | yes |
-| 8 | Every `search prs` call carries one `--owner` flag per fixture owner plus `--archived=false` | `list-dep-prs: every search prs call carries one --owner per fixture owner and --archived=false` | yes |
-| 9 | The title-keywords query's `OR` tokens are passed as separate argv elements, not folded into one larger token | `list-dep-prs: the title query's OR tokens reach gh as separate argv elements` | yes |
+| 3 | Happy path: all three queries' results print, grouped by repo (sorted), deduped, in the exact designed shape, ending with `Gap count: 0` as the last line, with no truncation marker | `list-dep-prs: happy path prints the full exact grouped output ending with Gap count: 0` | yes |
+| 4 | Dependency filter: a title-query result not matching the anchored jq regex is dropped even though the stub returns it | `list-dep-prs: a title-fixture PR not matching the dependency filter is absent from output` | yes |
+| 5 | One query returns an empty result array - no crash, the other queries' results still print | `list-dep-prs: renovate-author query returning an empty array omits its PR from output` | yes |
+| 6 | Dedupe: the same repo+number PR returned by two different queries prints once, identified by exact full URL | `list-dep-prs: a PR in both the dependabot and title fixtures is deduped to one appearance (exact URL)` | yes |
+| 7 | Dedupe keys on (repo, number), not number alone: the same PR number in two different repos both print | `list-dep-prs: the same PR number in two different repos is not collapsed by dedupe` | yes |
+| 8 | Scope guard: a PR under a real owner (derived from the actual `gh api user/repos` payload, not an env override) whose repo is absent from that owner's real repo list is dropped | `list-dep-prs: scope guard derived from the real gh api user/repos call drops a repo absent from the owner's actual repo list` | yes |
+| 9 | `GIT_FERRY_DEP_PR_LIMIT` reached for one query - that query's results are capped, a `(truncated: ... query, limit N)` line is printed, and the logged call carries the matching `--limit N` | `list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker and the matching --limit` | yes |
+| 10 | The title-keywords query fails - `(unavailable: title-keywords[owners: ...] query)` printed (named by owner chunk), `Gap count` incremented, the other queries' results still print | `list-dep-prs: a failed title-keywords query reports unavailable (named by owner chunk) and Gap count 1, other queries still print` | yes |
+| 11 | Both author queries fail, title query healthy - two `(unavailable: ...)` markers, `Gap count: 2`, exit 0, title results still print | `list-dep-prs: both author queries failing reports two unavailable markers, Gap count 2, title results still print` | yes |
+| 12 | Every query across every chunk fails - exit 1 (truly nothing searchable) | `list-dep-prs: every search query failing (both authors and every title chunk) exits 1` | yes |
+| 13 | Every `search prs` call (exactly 3 for a 2-owner account) carries `--owner` flags for every fixture owner, `--archived=false`, `--state open`, `--limit 200` and the full `--json` field list | `list-dep-prs: every search prs call carries the owner, state, archived, limit and json flags, exactly 3 calls` | yes |
+| 14 | The title-keywords query's exact 5-term/4-`OR` token sequence is passed as separate argv elements, in order, not folded into fewer/joined tokens | `list-dep-prs: the title query's search terms and OR operators reach gh as separate, exact argv elements in order` | yes |
 
-**Coverage: 9/9 = 100%** (against the target contract; see the RED-suite note
-above for status against the current, not-yet-rewritten script).
+**Coverage: 14/14 = 100%** (against the target contract; see the RED-suite
+note above for status against the current, not-yet-rewritten script).
 
 ---
 
@@ -315,7 +325,7 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | load-memories.sh | 5 | 4 | 80% | yes |
 | list-task-sessions.sh | 8 | 8 | 100% | yes |
 | dump-tasks.sh | 6 | 6 | 100% | yes |
-| list-dep-prs.sh | 9 | 9 | 100% | yes |
+| list-dep-prs.sh | 14 | 14 | 100% | yes |
 | watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |

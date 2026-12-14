@@ -52,5 +52,14 @@
     "createdAt": "2026-11-02T10:00:00Z",
     "url": "https://github.com/acme/org-repo/pull/202",
     "repository": { "nameWithOwner": "acme/org-repo" }
+  },
+  {
+    "number": 306,
+    "title": "Updated README",
+    "author": { "login": "someuser" },
+    "labels": [],
+    "createdAt": "2026-11-08T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/306",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
   }
 ]

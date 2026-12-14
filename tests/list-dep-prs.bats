@@ -5,6 +5,14 @@
 # script: it has no owner flags, no search-prs calls, no scope guard, no
 # dedupe and no gap-count trailer.
 #
+# Strengthened per Devon's adversarial review (numbered findings below refer
+# to that report): the happy path now pins the FULL exact stdout (not a
+# substring), the scope guard is exercised through the real `gh api
+# user/repos` derivation path (not env-var injection, which the real script
+# would overwrite anyway), the dedupe case proves keying on (repo, number)
+# rather than number alone, and the owner-flag/argv assertions pin exact
+# flag/token sequences rather than "at least one".
+#
 # Replaces the old pr-list-era cases:
 #   - "no repos prints the no-repos message and exits 1"
 #       -> "failed repo enumeration exits 1 with a message" (gh api failure)
@@ -14,11 +22,12 @@
 #   - "repo with PRs but none matching dep filter produces no repo section"
 #       -> superseded: filtering is now server-side via `gh search prs`
 #          query construction, not a client-side jq select(); the new
-#          "scope guard drops a PR outside ALLOWED_REPOS_JSON" case covers
-#          the analogous "some repos never show a section" behavior under
-#          the new mechanism.
+#          "scope guard" case covers the analogous "some repos never show a
+#          section" behavior under the new mechanism, and the
+#          non-matching-title case below covers the client-side dependency
+#          filter directly.
 #   - "populated repo lists the dependency PR under a repo header"
-#       -> "happy path: renovate-author query PR appears once ..." below.
+#       -> "happy path: full exact grouped output" below.
 #   - "lists dependency PRs from an organization repo"
 #       -> covered by the owner-flags assertion (both fixture owners,
 #          buvis and acme, are queried) and by the dedupe/scope-guard cases,
@@ -38,33 +47,166 @@ bats_require_minimum_version 1.5.0
 
 SCRIPT="$BATS_TEST_DIRNAME/../skills/review-deps-prs/scripts/list-dep-prs.sh"
 STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
+FIX="$BATS_TEST_DIRNAME/fixtures"
 
-@test "list-dep-prs: happy path renovate-author query PR appears once under its repo header with Gap count 0" {
+@test "list-dep-prs: happy path prints the full exact grouped output ending with Gap count: 0" {
   PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"--- buvis/claude-git-ferry ---"* ]]
-  # exactly one occurrence of the renovate fixture's PR URL
-  count=$(printf '%s\n' "$output" | grep -c "pull/101")
-  [ "$count" -eq 1 ]
-  [[ "$output" == *"=== Gap count: 0 ==="* ]]
+
+  # search-prs-title.json (buvis/claude-git-ferry#306, "Updated README")
+  # matches no dependency pattern and must never reach the output; checked
+  # separately below too, but a mismatch here would also break the exact
+  # match.
+  pr_101=$(jq -c '.[] | select(.number == 101)' "$FIX/search-prs-renovate.json")
+  pr_202=$(jq -c '.[] | select(.number == 202)' "$FIX/search-prs-dependabot.json")
+  pr_301=$(jq -c '.[] | select(.number == 301)' "$FIX/search-prs-title.json")
+  pr_302=$(jq -c '.[] | select(.number == 302)' "$FIX/search-prs-title.json")
+  pr_303=$(jq -c '.[] | select(.number == 303)' "$FIX/search-prs-title.json")
+  pr_304=$(jq -c '.[] | select(.number == 304)' "$FIX/search-prs-title.json")
+  pr_305=$(jq -c '.[] | select(.number == 305)' "$FIX/search-prs-title.json")
+
+  # group_by(.repository.nameWithOwner) sorts groups and (via the
+  # unique_by dedupe feeding it) sorts each group's rows by PR number;
+  # "acme/org-repo" sorts before "buvis/claude-git-ferry".
+  expected=$(printf '%s\n' \
+    "--- acme/org-repo ---" \
+    "$pr_202" "$pr_302" "$pr_304" \
+    "--- buvis/claude-git-ferry ---" \
+    "$pr_101" "$pr_301" "$pr_303" "$pr_305" \
+    "=== Gap count: 0 ===")
+
+  [ "$output" = "$expected" ]
+  # Below the limit (default 200, fixture rows far fewer) — no query is
+  # truncated.
+  [[ "$output" != *"(truncated:"* ]]
+  # The trailing gap-count line is the LAST line of output, not merely
+  # present somewhere in it.
+  [ "${lines[-1]}" = "=== Gap count: 0 ===" ]
 }
 
-@test "list-dep-prs: a PR in both the dependabot and title fixtures is deduped to one appearance" {
+@test "list-dep-prs: a title-fixture PR not matching the dependency filter is absent from output" {
+  # search-prs-title.json carries buvis/claude-git-ferry#306 ("Updated
+  # README"), which the stub returns but the anchored jq filter
+  # (^update<SPACE>, case-insensitive) must reject: "Updated" is not
+  # "update " followed by a space.
+  PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"pull/306"* ]]
+}
+
+@test "list-dep-prs: renovate-author query returning an empty array omits its PR from output" {
+  make_stub_path
+  cat >"$STUB_BIN/gh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+FIX="$FIX"
+if [[ "\$1 \$2" == "api user/repos" ]]; then
+  cat "\$FIX/user-repos.json"
+  exit 0
+fi
+if [[ "\$1 \$2" == "search prs" ]]; then
+  if [[ "\$*" == *"--author app/renovate"* ]]; then
+    cat "\$FIX/search-prs-empty.json"
+    exit 0
+  elif [[ "\$*" == *"--author app/dependabot"* ]]; then
+    cat "\$FIX/search-prs-dependabot.json"
+    exit 0
+  elif [[ "\$*" == *"--match title"* ]]; then
+    cat "\$FIX/search-prs-title.json"
+    exit 0
+  fi
+fi
+echo "stub: unsupported: \$*" >&2
+exit 1
+EOF
+  chmod +x "$STUB_BIN/gh"
+
+  run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"pull/101"* ]]
+}
+
+@test "list-dep-prs: a PR in both the dependabot and title fixtures is deduped to one appearance (exact URL)" {
   # search-prs-dependabot.json and search-prs-title.json both carry
-  # acme/org-repo#202 (same repository.nameWithOwner + number).
+  # acme/org-repo#202 (same repository.nameWithOwner + number) with the
+  # exact same full URL.
   PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  count=$(printf '%s\n' "$output" | grep -c "pull/202")
+  count=$(printf '%s\n' "$output" | grep -Fc "https://github.com/acme/org-repo/pull/202")
   [ "$count" -eq 1 ]
 }
 
-@test "list-dep-prs: scope guard drops a PR whose repo is absent from ALLOWED_REPOS_JSON" {
-  # acme is a known owner (OWNERS_JSON), but ALLOWED_REPOS_JSON here omits
-  # acme/org-repo, so every PR under that repo must be dropped while
-  # buvis/claude-git-ferry's PRs still print.
-  OWNERS_JSON='["buvis","acme"]' \
-    ALLOWED_REPOS_JSON='["buvis/claude-git-ferry"]' \
-    PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+@test "list-dep-prs: the same PR number in two different repos is not collapsed by dedupe" {
+  # Dedupe keys on (repository.nameWithOwner, number), not number alone:
+  # buvis/claude-git-ferry#202 and acme/org-repo#202 are distinct PRs and
+  # must both appear, identified by their full (distinct) URLs.
+  make_stub_path
+  cat >"$STUB_BIN/gh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+FIX="$FIX"
+if [[ "\$1 \$2" == "api user/repos" ]]; then
+  cat "\$FIX/user-repos.json"
+  exit 0
+fi
+if [[ "\$1 \$2" == "search prs" ]]; then
+  if [[ "\$*" == *"--author app/renovate"* ]]; then
+    printf '%s' '[{"number":202,"title":"chore(deps): bump leftpad","author":{"login":"renovate[bot]"},"labels":[],"createdAt":"2026-11-08T10:00:00Z","url":"https://github.com/buvis/claude-git-ferry/pull/202","repository":{"nameWithOwner":"buvis/claude-git-ferry"}}]'
+    exit 0
+  elif [[ "\$*" == *"--author app/dependabot"* ]]; then
+    cat "\$FIX/search-prs-dependabot.json"
+    exit 0
+  elif [[ "\$*" == *"--match title"* ]]; then
+    printf '[]'
+    exit 0
+  fi
+fi
+echo "stub: unsupported: \$*" >&2
+exit 1
+EOF
+  chmod +x "$STUB_BIN/gh"
+
+  run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"https://github.com/buvis/claude-git-ferry/pull/202"* ]]
+  [[ "$output" == *"https://github.com/acme/org-repo/pull/202"* ]]
+}
+
+@test "list-dep-prs: scope guard derived from the real gh api user/repos call drops a repo absent from the owner's actual repo list" {
+  # acme is a real owner here (via acme/other-repo in the fixture below),
+  # but acme/org-repo — the repo the search fixtures return PRs for — is
+  # NOT in that owner's repo list, so every PR under it must be dropped
+  # while buvis/claude-git-ferry's PRs still print. Derived entirely from
+  # `gh api user/repos`, with no OWNERS_JSON/ALLOWED_REPOS_JSON env
+  # override: the real script derives both from that call and would
+  # overwrite any env override anyway.
+  make_stub_path
+  cat >"$STUB_BIN/gh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+FIX="$FIX"
+if [[ "\$1 \$2" == "api user/repos" ]]; then
+  cat "\$FIX/user-repos-scope-guard.json"
+  exit 0
+fi
+if [[ "\$1 \$2" == "search prs" ]]; then
+  if [[ "\$*" == *"--author app/renovate"* ]]; then
+    cat "\$FIX/search-prs-renovate.json"
+    exit 0
+  elif [[ "\$*" == *"--author app/dependabot"* ]]; then
+    cat "\$FIX/search-prs-dependabot.json"
+    exit 0
+  elif [[ "\$*" == *"--match title"* ]]; then
+    cat "\$FIX/search-prs-title.json"
+    exit 0
+  fi
+fi
+echo "stub: unsupported: \$*" >&2
+exit 1
+EOF
+  chmod +x "$STUB_BIN/gh"
+
+  run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [[ "$output" != *"acme/org-repo"* ]]
   [[ "$output" != *"pull/202"* ]]
@@ -74,39 +216,66 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   [[ "$output" == *"pull/101"* ]]
 }
 
-@test "list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker" {
+@test "list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker and the matching --limit" {
   # search-prs-renovate.json has exactly 1 row.
-  GIT_FERRY_DEP_PR_LIMIT=1 PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  GIT_FERRY_DEP_PR_LIMIT=1 GH_STUB_SEARCH_CALL_LOG="$TEST_TEMP_DIR/search-calls.log" \
+    PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [[ "$output" == *"(truncated: renovate-author query, limit 1)"* ]]
+  [ -f "$TEST_TEMP_DIR/search-calls.log" ]
+  grep -q -- "--limit 1" "$TEST_TEMP_DIR/search-calls.log"
 }
 
-@test "list-dep-prs: a failed title-keywords query reports unavailable and Gap count 1, other queries still print" {
+@test "list-dep-prs: a failed title-keywords query reports unavailable (named by owner chunk) and Gap count 1, other queries still print" {
   GH_STUB_SEARCH_TITLE_FAIL=1 PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"(unavailable: title-keywords query)"* ]]
+  # Exact marker string per the design doc: the title-keywords axis names
+  # its owner chunk, not a bare "title-keywords query".
+  [[ "$output" == *"(unavailable: title-keywords[owners: buvis,acme] query)"* ]]
   [[ "$output" == *"=== Gap count: 1 ==="* ]]
   # renovate-author and dependabot-author queries still ran and printed.
   [[ "$output" == *"pull/101"* ]]
   [[ "$output" == *"pull/202"* ]]
 }
 
-@test "list-dep-prs: every search prs call carries one --owner per fixture owner and --archived=false" {
+@test "list-dep-prs: both author queries failing reports two unavailable markers, Gap count 2, title results still print" {
+  GH_STUB_SEARCH_RENOVATE_FAIL=1 GH_STUB_SEARCH_DEPENDABOT_FAIL=1 \
+    PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"(unavailable: renovate-author query)"* ]]
+  [[ "$output" == *"(unavailable: dependabot-author query)"* ]]
+  [[ "$output" == *"=== Gap count: 2 ==="* ]]
+  # title-keywords query is healthy; its matches still print.
+  [[ "$output" == *"pull/301"* ]]
+}
+
+@test "list-dep-prs: every search query failing (both authors and every title chunk) exits 1" {
+  GH_STUB_SEARCH_RENOVATE_FAIL=1 GH_STUB_SEARCH_DEPENDABOT_FAIL=1 GH_STUB_SEARCH_TITLE_FAIL=1 \
+    PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+}
+
+@test "list-dep-prs: every search prs call carries the owner, state, archived, limit and json flags, exactly 3 calls" {
   GH_STUB_SEARCH_CALL_LOG="$TEST_TEMP_DIR/search-calls.log" \
     PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [ -f "$TEST_TEMP_DIR/search-calls.log" ]
-  # user-repos.json carries two owners: buvis and acme.
+  # user-repos.json carries exactly two owners (buvis, acme): 2
+  # author-scoped queries + 1 title-keywords chunk (both owners fit in one
+  # chunk of size 2) = exactly 3 calls, not "at least 3".
   call_count=$(wc -l <"$TEST_TEMP_DIR/search-calls.log")
-  [ "$call_count" -ge 3 ]
+  [ "$call_count" -eq 3 ]
   while IFS= read -r call; do
     [[ "$call" == *"--owner buvis"* ]]
     [[ "$call" == *"--owner acme"* ]]
     [[ "$call" == *"--archived=false"* ]]
+    [[ "$call" == *"--state open"* ]]
+    [[ "$call" == *"--limit 200"* ]]
+    [[ "$call" == *"--json number,title,author,labels,createdAt,url,repository"* ]]
   done <"$TEST_TEMP_DIR/search-calls.log"
 }
 
-@test "list-dep-prs: the title query's OR tokens reach gh as separate argv elements" {
+@test "list-dep-prs: the title query's search terms and OR operators reach gh as separate, exact argv elements in order" {
   # A bespoke stub (not the shared fixture-backed one) so argv can be
   # inspected element-by-element, which a space-joined "$*" log cannot
   # distinguish from one pre-joined "a OR b" string.
@@ -135,11 +304,11 @@ EOF
 
   run --separate-stderr bash "$SCRIPT"
   [ -f "$argv_log" ]
-  # "OR" must appear as its own line (its own argv element), not merely as
-  # a substring inside a larger joined token.
-  run grep -cx "OR" "$argv_log"
-  [ "$status" -eq 0 ]
-  [ "$output" -ge 1 ]
+  # The exact token sequence — 5 terms, 4 ORs, each its own argv element —
+  # not merely "at least one OR" anywhere in the log.
+  expected_block=$(printf '%s\n' "chore(deps)" "OR" "fix(deps)" "OR" "bump" "OR" "update" "OR" "[security]")
+  log_content="$(cat "$argv_log")"
+  [[ "$log_content" == *"$expected_block"* ]]
 }
 
 @test "list-dep-prs: failed repo enumeration exits 1 with a message" {

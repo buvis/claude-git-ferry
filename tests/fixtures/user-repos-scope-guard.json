@@ -1,0 +1,4 @@
+[
+  { "full_name": "buvis/claude-git-ferry", "owner": { "login": "buvis" } },
+  { "full_name": "acme/other-repo", "owner": { "login": "acme" } }
+]
