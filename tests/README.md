@@ -239,6 +239,56 @@ from its own path, not from the current directory.
 
 ---
 
+## dev/bin/lint-plugin
+
+Aggregate plugin-consistency checker: script references, SKILL.md
+frontmatter, version agreement across `.claude-plugin/plugin.json`,
+`.claude-plugin/marketplace.json` and `CHANGELOG.md`, and the README skill
+table. Maintainer tooling, not a skill script.
+
+Branches (27 total):
+
+| # | Branch | Test | Covered |
+|---|--------|------|---------|
+| 1 | `script-ref`: a referenced script path does not exist | `lint-plugin: missing-script flags a referenced script that does not exist` | yes |
+| 2 | `script-ref`: a referenced path exists but is a directory | `lint-plugin: directory-as-script flags a referenced path that is a directory` | yes |
+| 3 | `script-ref`: a referenced path is a regular file but not executable | `lint-plugin: nonexecutable-script flags a referenced script that is not executable` | yes |
+| 4 | `script-ref`: a referenced path is a regular, executable file - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0`, `lint-plugin: sourced-lib-exempt does not flag a helper sourced via the anchored BASH_SOURCE idiom` | yes |
+| 5 | `script-ref` reverse: a `scripts/` file is neither referenced nor sourced | `lint-plugin: unreferenced-script flags a script no SKILL.md references` | yes |
+| 6 | `script-ref` reverse: a `scripts/` file is sourced via the anchored `${BASH_SOURCE[0]}` idiom - exempt | `lint-plugin: sourced-lib-exempt does not flag a helper sourced via the anchored BASH_SOURCE idiom` | yes |
+| 7 | `script-ref` reverse: a file nested under a referenced-but-invalid (directory) path is excluded, no duplicate violation | `lint-plugin: directory-as-script flags a referenced path that is a directory` | yes |
+| 8 | `script-ref` reverse: a skill has no `scripts/` directory - early return, no violation | `lint-plugin: two-violations reports the aggregate count across two check classes` | yes |
+| 9 | `script-ref`/`frontmatter`: the repo has no `skills/` directory at all - both scans skipped | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement`, `lint-plugin: malformed-json flags an unparseable plugin.json`, `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+| 10 | `frontmatter`: first line isn't `---`, or no closing `---` within 20 lines | `lint-plugin: bad-frontmatter flags a SKILL.md with no closing frontmatter block` | yes |
+| 11 | `frontmatter`: `name:` key absent from the block | (none) | no |
+| 12 | `frontmatter`: `description:` key absent from the block | (none) | no |
+| 13 | `frontmatter`: `name:`'s value doesn't equal the skill directory | (none) | no |
+| 14 | `frontmatter`: well-formed block - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0` (and every other fixture with a valid SKILL.md) | yes |
+| 15 | `version`: a source fails to parse (invalid JSON) | `lint-plugin: malformed-json flags an unparseable plugin.json` | yes |
+| 16 | `version`: a source's value doesn't match the `X.Y.Z` shape | `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+| 17 | `version`: `plugin.json` and `CHANGELOG.md` disagree (both valid shape) | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement` | yes |
+| 18 | `version`: `plugin.json` and `marketplace.json` disagree (both valid shape) | (none) | no |
+| 19 | `version`: all three sources agree - no violation | `lint-plugin: clean tree prints LINT: ok and exits 0` | yes |
+| 20 | `version`: newest `## [...]` heading selected by position, skipping a leading `## [Unreleased]` but never an older, merely valid-looking heading further down | `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+| 21 | `readme-table`: a row matches the well-formed `` | `name` | ... | `` shape | `lint-plugin: clean tree prints LINT: ok and exits 0` (and most others) | yes |
+| 22 | `readme-table`: a row doesn't match that shape | `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
+| 23 | `readme-table`: scan keeps going past a malformed row instead of stopping | `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
+| 24 | `readme-table`: an unrelated table using the same row shape, above or below the skill table, is never read as skill rows | `lint-plugin: readme-unrelated-table/above ignores an unrelated table above the skill table`, `lint-plugin: readme-unrelated-table/below ignores an unrelated table below the skill table` | yes |
+| 25 | `readme-table`: a `skills/<skill>/` directory has no matching README row | `lint-plugin: readme-drift flags both a missing skill and a stale row`, `lint-plugin: two-violations reports the aggregate count across two check classes` | yes |
+| 26 | `readme-table`: a README row names a nonexistent skill directory | `lint-plugin: readme-drift flags both a missing skill and a stale row`, `lint-plugin: readme-malformed-row-hides-stale keeps scanning past a malformed row to find the stale one` | yes |
+| 27 | `readme-table`: `README.md` doesn't exist - check skipped, no violation | `lint-plugin: version-skew flags plugin.json/CHANGELOG.md disagreement`, `lint-plugin: malformed-json flags an unparseable plugin.json`, `lint-plugin: invalid-version-shape flags all three non-semver sources`, `lint-plugin: invalid-newest-heading flags the malformed newest heading, not the older valid one` | yes |
+
+**Coverage: 23/27 = 85%**
+
+Uncovered branches are all in the `frontmatter` and `version` checks' less-common
+paths: a missing `name:`/`description:` key, a `name:` value that disagrees
+with the directory, and a `plugin.json`/`marketplace.json`-only mismatch (the
+`version-skew` fixture exercises the `plugin.json`/`CHANGELOG.md` mismatch pair
+instead). None of these are unreachable code; the fixture set simply doesn't
+isolate them as their own case.
+
+---
+
 ## Summary
 
 | Script | Branches | Covered | % | Meets 80% |
@@ -252,10 +302,14 @@ from its own path, not from the current directory.
 | list-dep-prs.sh | 4 | 4 | 100% | yes |
 | watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
+| dev/bin/lint-plugin | 27 | 23 | 85% | yes |
 
-All nine scripts/files meet the 80% target. Uncovered branches are genuine
+All ten scripts/files meet the 80% target. Uncovered branches are genuine
 gaps rather than unreachable code: branch-diff.sh's silent-success fetch
 against a reachable `origin/<default>` ref, github-state.sh's default-branch
-CI failures non-empty path (branch 10), and watch-run.sh's `gh`-not-installed
+CI failures non-empty path (branch 10), watch-run.sh's `gh`-not-installed
 preflight (already covered identically for github-state.sh) plus its
-untested `cancelled`/unrecognized `conclusion` branches.
+untested `cancelled`/unrecognized `conclusion` branches, and
+dev/bin/lint-plugin's missing `name:`/`description:` frontmatter keys, a
+`name:`/directory mismatch, and a `plugin.json`/`marketplace.json`-only
+version mismatch.
