@@ -39,6 +39,28 @@ assert_state() {
   fi
 }
 
+# Fail unless branch $1's row has gc_safe column $2.
+assert_gc_safe() {
+  local got
+  got="$(field_for_branch "$1" 8)"
+  if [ "$got" != "$2" ]; then
+    echo "branch '$1': want gc_safe '$2', got '$got'" >&2
+    echo "$output" >&2
+    return 1
+  fi
+}
+
+# Fail unless branch $1's row has reason column $2.
+assert_reason() {
+  local got
+  got="$(field_for_branch "$1" 9)"
+  if [ "$got" != "$2" ]; then
+    echo "branch '$1': want reason '$2', got '$got'" >&2
+    echo "$output" >&2
+    return 1
+  fi
+}
+
 # Fail unless the path column of branch $1's row is absolute and names dir $2.
 assert_path() {
   local got
@@ -300,6 +322,69 @@ git_supports_merge_tree() {
   [ "${lines[0]}" = "$HEADER" ]
   assert_state trunk main
   assert_path trunk "$repo"
+}
+
+@test "list-worktree-states: the main fixture is not gc-safe, reason primary-worktree" {
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe master no
+  assert_reason master primary-worktree
+}
+
+@test "list-worktree-states: the detached fixture is not gc-safe, reason detached-head" {
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe "(detached)" no
+  assert_reason "(detached)" detached-head
+}
+
+@test "list-worktree-states: the dirty fixture is not gc-safe, reason uncommitted-changes" {
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe dirty no
+  assert_reason dirty uncommitted-changes
+}
+
+@test "list-worktree-states: the merged fixture is gc-safe, reason merged-into-base" {
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe merged yes
+  assert_reason merged merged-into-base
+  # Not every row is gc-safe just because one is.
+  assert_gc_safe master no
+}
+
+@test "list-worktree-states: the stale fixture is not gc-safe, reason unmerged-commits-stale" {
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe stale no
+  assert_reason stale unmerged-commits-stale
+}
+
+@test "list-worktree-states: the conflict fixture is not gc-safe, reason predicted-conflict when merge-tree is available" {
+  git_supports_merge_tree || skip "git below 2.38 has no merge-tree prediction"
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe conflict no
+  assert_reason conflict predicted-conflict
+}
+
+@test "list-worktree-states: the merge-ready fixture is not gc-safe, reason unmerged-commits on a true non-conflicting ahead tree" {
+  git_supports_merge_tree || skip "git below 2.38 has no merge-tree prediction"
+  run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe merge-ready no
+  assert_reason merge-ready unmerged-commits
+}
+
+@test "list-worktree-states: GIT_FERRY_FORCE_NO_MERGE_TREE=1 reports the merge-ready fixture not gc-safe, reason conflict-prediction-unavailable" {
+  GIT_FERRY_FORCE_NO_MERGE_TREE=1 run --separate-stderr list_states
+  [ "$status" -eq 0 ]
+  assert_gc_safe merge-ready no
+  assert_reason merge-ready conflict-prediction-unavailable
+  # The gate only swaps the reason; other fixtures' rows are unaffected.
+  assert_reason merged merged-into-base
+  assert_gc_safe merged yes
 }
 
 @test "list-worktree-states: outside a git repository exits 1 with a stderr message and no TSV" {
