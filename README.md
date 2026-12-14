@@ -15,6 +15,7 @@
 | `watch-ci` | "watch CI", "wait for CI", "check CI", "are checks passing", "monitor build" |
 | `sync-plan-issue` | "sync plan to github", "update issue with plan", "share plan", "create issue from plan" |
 | `review-deps-prs` | "review deps", "check dep updates", "dependency prs", "dep updates" |
+| `prune-worktrees` | "prune worktrees", "clean up worktrees" |
 
 ## Install
 

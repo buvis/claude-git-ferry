@@ -58,13 +58,29 @@ run themselves (e.g. `git worktree remove --force <path>` or
 
 ### 4. Execute
 
-For each confirmed worktree:
+The table in step 1 is a snapshot taken before confirmation. The wait for the
+user's answer can let a checkout acquire unmerged commits or switch to a
+detached commit, and `git worktree remove` does not re-check ancestry
+itself. For each confirmed worktree, recheck the live checkout against the
+same base used for classification immediately before removing it:
+
+```bash
+git merge-base --is-ancestor HEAD <base>
+```
+
+Run this inside the worktree's own checkout (not the main repo), using the
+same `<base>` the classification run resolved. If it fails, treat the
+worktree as no longer safe: report it as kept, with the new commits as the
+reason, and do not remove it. Otherwise:
 
 ```bash
 git worktree remove <path>
 ```
 
-Never pass `--force`. For each confirmed orphan branch:
+Never pass `--force`. Orphan candidates need the same recheck, because
+`git branch -d` checks the branch's upstream or `HEAD`, which can differ
+from the selected base: for each confirmed orphan branch, recheck ancestry
+against the same base, then
 
 ```bash
 git branch -d <branch>
