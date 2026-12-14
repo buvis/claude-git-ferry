@@ -36,6 +36,7 @@ jobs:
             dev/bin/release \
             dev/bin/release-checks \
             dev/bin/print-release-notes \
+            dev/bin/lint-plugin \
             tests/helpers/common.bash \
             tests/helpers/stubs/gh
           # .bats files use --shell=bash because shellcheck has no native bats mode

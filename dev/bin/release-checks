@@ -27,6 +27,7 @@ shellcheck -S warning \
   dev/bin/release \
   dev/bin/release-checks \
   dev/bin/print-release-notes \
+  dev/bin/lint-plugin \
   tests/helpers/common.bash \
   tests/helpers/stubs/gh
 shellcheck --shell=bash -S warning tests/*.bats
