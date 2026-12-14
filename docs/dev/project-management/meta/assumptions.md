@@ -53,3 +53,13 @@
 - `OWNERS_JSON` and `ALLOWED_REPOS_JSON` are the env var names the rewritten script will read (task-provided, not inferred).
 - The empty-owner-list case and the title-query argv-shape assertion each use a bespoke inline `gh` stub (not the shared fixture-backed stub), since the shared stub's `GH_STUB_SEARCH_CALL_LOG` records a space-joined `"$*"` string that cannot distinguish an `OR` token as a separate argv element from one embedded in a larger token, and no tracked empty-owner-list fixture variant was in this task's file allowlist.
 - "--owner per fixture owner" read as one `--owner` flag per distinct owner login in `user-repos.json` (buvis, acme) on every `search prs` call, not per-repo.
+
+### Task 3 — Rewrite list-dep-prs.sh to use search-based discovery
+
+- No `--jq` filter on the `gh api user/repos` call — parses the raw paginated JSON locally instead, because test fixtures return raw `user-repos.json` and ignore `--jq`; still one API call.
+- Owners are kept in first-seen order (not sorted), since the strengthened chunk-name test (`title-keywords[owners: buvis,acme]`) requires that exact order.
+- Removed the `=== Dependency Update PRs ===` header and blank lines between repo groups — the strengthened happy-path test asserts exact stdout starting at the first `--- owner/repo ---` line.
+- The "No repos found or gh not authenticated" message now goes to stderr (was stdout) — the strengthened empty-owner-list test checks `$stderr`.
+- Scope guard uses `any($ALLOWED[]; . == $r)` instead of `index($r)` — equivalent result, index() on a non-unique array also works but `any` reads clearer for this check.
+- A search query whose JSON is not an array (parse succeeds but shape is wrong) is treated as unavailable (gap), not a fatal error — fixed in the per-task review to use `jq -e 'if type=="array" then length else error end'` instead of a bare `jq 'length'`, which would have mis-counted non-array output as a success and later broken the `jq -s` combine step.
+- Deferred to a later review (not fixed in this task, out of file scope or design-level): the two author queries still pass every owner unchunked, so an account with 7+ owners (N-1 ORs > 4-operator budget) would break both author queries every run — this matches the design doc's own "any realistic owner count" assumption, so flagged for the PRD-level review rather than changed here. `skills/review-deps-prs/SKILL.md` still describes the old discovery path (task 4's job). `tests/README.md`'s coverage table doesn't enumerate 3 untested source branches (malformed `user/repos` JSON, malformed search-result JSON, a 3rd title chunk) — cosmetic, left for the PRD-level review.
