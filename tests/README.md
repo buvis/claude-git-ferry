@@ -181,6 +181,38 @@ authors in both login forms with titles that match no pattern.
 
 ---
 
+## skills/watch-ci/scripts/watch-run.sh
+
+Branches (17 total):
+
+| # | Branch | Test | Covered |
+|---|--------|------|---------|
+| 1 | `gh` not in PATH - exit 1 | (none) | no |
+| 2 | `gh auth status` fails - exit 1 | `watch-run: gh unauthenticated exits 1 with the auth message and no RESULT line` | yes |
+| 3 | `resolve_run`: run found on first `run list` call | `watch-run: success path reports RESULT success and exit 0` | yes |
+| 4 | `resolve_run`: empty on first call, found on retry | `watch-run: no run on first query, present on retry, watches normally to success` | yes |
+| 5 | `resolve_run`: empty on both calls - `RESULT: no_runs` | `watch-run: no run on either query reports RESULT no_runs` | yes |
+| 6 | `poll_run`: rate-limit stderr detected - interval doubles (incl. the 0-guard) | `watch-run: rate-limited run still respects the timeout and honors the doubled sleep` | yes |
+| 7 | `poll_run`: `status == completed` - break with conclusion | `watch-run: success path reports RESULT success and exit 0` | yes |
+| 8 | `poll_run`: elapsed `>= WATCH_CI_TIMEOUT_SECONDS` - `RESULT: timeout` | `watch-run: timeout reached while in_progress reports last-seen status and RESULT timeout` | yes |
+| 9 | `CONCLUSION == success` | `watch-run: success path reports RESULT success and exit 0` | yes |
+| 10 | `CONCLUSION == failure` - `report_failure` runs, `RESULT: failure` | `watch-run: failure path shows failed-job and log-failed sections, RESULT failure, exit 1` | yes |
+| 11 | `CONCLUSION == cancelled` | (none) | no |
+| 12 | `CONCLUSION` is an unrecognized value | (none) | no |
+| 13 | `notify`: `notify.py` exists and succeeds - ntfy never tried | `watch-run: a fake notify.py in the temp HOME is called when it exists` | yes |
+| 14 | `notify`: `notify.py` absent, `NTFY_URL`/`NTFY_TOPIC` set - ntfy fires | `watch-run: ntfy fires with both vars set and receives the expected payload` | yes |
+| 15 | `notify`: `notify.py` present but exits non-zero - falls through to ntfy | `watch-run: notify.py exiting 1 falls through to ntfy` | yes |
+| 16 | `notify`: neither `notify.py` nor ntfy vars - `(notification not sent: ...)` | `watch-run: ntfy not fired and not reported sent when neither notify.py nor NTFY vars are set` | yes |
+| 17 | `notify`: branch name holds shell metacharacters - passed as a quoted variable value, never re-evaluated | `watch-run: a branch named with shell syntax reaches the notification as text and runs nothing` | yes |
+
+**Coverage: 14/17 = 82%**
+
+Uncovered branches: branch 1 (`gh` not installed - the same case `github-state.bats` already covers for the identical preflight code, not duplicated here), and branches 11-12 (`cancelled` and an unrecognized `conclusion` value - the gh stub's `GH_STUB_RUN_SEQUENCE` knob can drive any status/conclusion pair, so these are reachable but not exercised; the PRD's Test Strategy names only `success`/`failure`/`timeout`/`no_runs` as scenarios).
+
+The `detached HEAD` and the resolve-by-commit tests add no new branch of their own — they exercise data paths of branches 3/9 (a detached-HEAD repo still reaches the same `resolve_run`/success code paths; the design's own point is that commit-based resolution needs no branch-name special case).
+
+---
+
 ## dev/bin/print-release-notes
 
 Prints one version's `CHANGELOG.md` section body. It is maintainer release
@@ -218,9 +250,12 @@ from its own path, not from the current directory.
 | list-task-sessions.sh | 8 | 8 | 100% | yes |
 | dump-tasks.sh | 6 | 6 | 100% | yes |
 | list-dep-prs.sh | 4 | 4 | 100% | yes |
+| watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 
-All eight scripts/files meet the 80% target. Two branches remain uncovered,
-both genuine gaps rather than unreachable code: branch-diff.sh's silent-success
-fetch against a reachable `origin/<default>` ref, and github-state.sh's
-default-branch CI failures non-empty path (branch 10).
+All nine scripts/files meet the 80% target. Uncovered branches are genuine
+gaps rather than unreachable code: branch-diff.sh's silent-success fetch
+against a reachable `origin/<default>` ref, github-state.sh's default-branch
+CI failures non-empty path (branch 10), and watch-run.sh's `gh`-not-installed
+preflight (already covered identically for github-state.sh) plus its
+untested `cancelled`/unrecognized `conclusion` branches.
