@@ -73,3 +73,11 @@
 - The per-call position-counter file lives at `${TEST_TEMP_DIR:-/tmp}/.engram-query-pos` rather than unconditionally under `$TEST_TEMP_DIR`, so the task's own verify command (which runs with `TEST_TEMP_DIR` unset) still works.
 - `rows-self.tsv`'s two rows and `rows-mixed.tsv`'s self row both point at `prds/wip/prd-problem.md`; `rows-mixed.tsv`'s non-self row points at a fictional, non-existent-on-disk path (`prds/done/00005-other-feature.md`), since the contract only requires the path to be "clearly different."
 - `ENGRAM_STUB_FAIL_SUBCMD` for `index` or `status` ignores `ENGRAM_STUB_FAIL_SCOPE` entirely (always fails unconditionally when selected), since scope is described only in the context of `query`'s repo/portfolio calls.
+
+### Task 2 — TDD topic construction in related-context.sh
+
+- Tess: added a `hotfix/fix_bug` case to exercise underscore->space conversion in the branch fragment (contract lists underscore as one of the three separators but the given examples only covered slash and dash).
+- Tess: for the >300-char truncation test and the whitespace-collapse test, no fixture existed with those properties, so small PRD files were written directly in the test body rather than added to the fixtures directory.
+- Tess: interpreted "near-miss" prefix guard explicitly — `bugfix-urgent` (shares the word "bugfix" but has no `/`) must NOT have any prefix stripped.
+- Ivan (qwen): implemented prefix stripping as generic — anything before the first `/` is removed, not limited to the five named prefixes (`feature/`, `bugfix/`, `release/`, `hotfix/`, `support/`). This deviates from the Contract's named-prefix list; flagged for the per-task review (step 5.7) since no test in this task's suite exercises an unlisted prefix.
+- Ivan (qwen): `--base` is parsed only as the first argument pair (`$1`/`$2`).
