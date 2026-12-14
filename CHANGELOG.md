@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **watch-ci**: polling now runs as one deterministic script call (`watch-run.sh`) instead of an agent poll loop, so a 10-minute CI run no longer costs one model turn per poll.
+
 ### Fixed
 
 - **catchup**: branch-diff.sh, github-state.sh, and the catchup prose detect the repo's real default branch (via `origin/HEAD`, `gh`, remote or local refs) instead of assuming `master`, so catchup works correctly on `main`-default repos.
+- **watch-ci**: resolves the CI run by commit instead of branch name, so it works on a detached HEAD.
+- **watch-ci**: falls back to the ntfy notification when the `notify.py` hook fails, instead of dropping the notification silently.
+- **watch-ci**: a branch name containing shell syntax reaches the notification as literal text and never executes, closing a command-injection path.
 
 ## [0.5.2] - 2026-12-10
 
