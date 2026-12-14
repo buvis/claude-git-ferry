@@ -33,6 +33,8 @@ jobs:
             skills/catchup/scripts/*.sh \
             skills/review-deps-prs/scripts/*.sh \
             dev/bin/release \
+            dev/bin/release-checks \
+            dev/bin/print-release-notes \
             tests/helpers/common.bash \
             tests/helpers/stubs/gh
           # .bats files use --shell=bash because shellcheck has no native bats mode
