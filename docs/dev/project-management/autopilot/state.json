@@ -1,0 +1,257 @@
+{
+  "phase": "paused",
+  "next_phase": "paused",
+  "schema_version": 1,
+  "batch": {
+    "id": "202512131200",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00009-gate-dep-merges-on-ci-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 0,
+        "escalated_decisions": 0,
+        "tasks_completed": 3,
+        "tasks_total": 3,
+        "lane": "solo",
+        "lane_reason": "no_production_code",
+        "lane_effective": "solo",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.4.1",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "parks_consecutive": 0,
+    "minted_stubs": [
+      "00025-triage-r3-e1d4b3c-v1.md",
+      "00026-triage-r1-tier-1-and-precedence-resolver-tests-v1.md",
+      "00027-triage-r2-both-resolver-fixtures-reach-the-bare-v1.md",
+      "00028-triage-r3-the-cycle-1-ref-fix-qualified-only-th-v1.md",
+      "00029-triage-r2-939265c-v1.md",
+      "00030-triage-print-release-notes-cannot-extract-any-r-v1.md",
+      "00031-triage-r1-tests-readme-md-was-not-re-enumerated-v1.md",
+      "00032-triage-r2-test-quality-cluster-in-the-cycle-1-r-v1.md",
+      "00033-triage-r1-07728a2-v1.md",
+      "00034-triage-r1-an-unrecognized-gh-conclusion-is-prin-v1.md",
+      "00035-triage-r2-the-rate-limited-branch-continues-bef-v1.md",
+      "00036-triage-r5-the-skill-md-result-table-documents-o-v1.md",
+      "00037-triage-r2-5dba5c3-v1.md",
+      "00038-triage-cycle-2-r2-the-expanded-script-reference-v1.md",
+      "00039-triage-cycle-2-rework-introduced-or-left-unreso-v1.md",
+      "00040-triage-r5-the-skill-md-pre-removal-recheck-test-v1.md",
+      "00041-triage-r6-the-skill-md-execution-recheck-uses-a-v1.md",
+      "00042-triage-r7-orphan-enumeration-runs-git-for-each-v1.md",
+      "00043-triage-r2-02af50e-skill-md-36-truncation-wordin-v1.md",
+      "00044-triage-skill-md-step-3-says-to-prepend-triage-p-v1.md"
+    ],
+    "catchup_completed_at": "2026-12-14T05:30:00Z",
+    "catchup_head_sha": "68d74dcdbfa4c80faf01d04c30ed55f2c939e6fe"
+  },
+  "prd": "00010-related-context-relevance-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "security_path",
+  "lane_effective": "full",
+  "tasks_total": 6,
+  "tasks_completed": 1,
+  "cycle": 1,
+  "applied_review_batches": [
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00004-harden-release-pipeline-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00005-watch-ci-poll-script-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00006-plugin-consistency-lint-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00007-prune-worktrees-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00008-search-dep-prs-v1-review-1.md::decision-gate"
+  ],
+  "phases_completed": [],
+  "replan_count": 0,
+  "contract_card": "step: build phase, Phase 3 (work), task-boundary handoff after task 1 of PRD 00010-related-context-relevance-v1.md\ninvariants: task 1 (engram stub + fixtures) committed (13b4cd6) and task-done; tasks 2-6 pending, blocked_by chain 2<-1, 3<-2, 4<-3, 5<-[2,3,4], 6<-5; design doc at docs/dev/project-management/designs/00010-related-context-relevance-v1-design.md is the Contract source for every task; work_start_sha=80ad63d60b83a809c04b6b5f492562f2ad7d60b5, repo_root=/Users/bob/git/src/github.com/buvis/claude-git-ferry (no git_dir override needed)\nnext: fresh session re-enters build gate, resumes /autopilot:work at step 1 (task 2: TDD topic construction in related-context.sh, model sonnet)",
+  "prd_budget_since": "2026-12-14T06:36:51Z",
+  "design_mode": "run",
+  "design_doc": "docs/dev/project-management/designs/00010-related-context-relevance-v1-design.md",
+  "autonomous_decisions": [
+    {
+      "cycle": 1,
+      "severity": "n/a",
+      "issue": "Design for related-context.sh: topic from Problem Statement, not title; filter the topic-source PRD path; widen once on Capability headings",
+      "action": "approved design; 3/3 reviewer dispatches (claude + codex x2) resolved all cardinal sins/blockers before planning",
+      "reason": "closes catchup v0.3.0s circular-topic bug per PRD 00010; codexs verification pass caught a cross-tab row-parsing ambiguity the first fix missed"
+    }
+  ],
+  "tasks": [
+    {
+      "name": "Write engram stub and related-context fixtures (Phase 0: Foundation)",
+      "files": [
+        "tests/helpers/stubs/engram",
+        "tests/fixtures/related-context/prd-problem.md",
+        "tests/fixtures/related-context/prd-no-problem.md",
+        "tests/fixtures/related-context/prd-injection.md",
+        "tests/fixtures/related-context/rows-self.tsv",
+        "tests/fixtures/related-context/rows-mixed.tsv"
+      ],
+      "estimated_tokens": 58000,
+      "est_context_peak": 78000,
+      "model": "sonnet",
+      "tier_reason": "test_port",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "description": "Write a fake `engram` on PATH (tests/helpers/stubs/engram) and the six fixture files tests/related-context.bats will need, so the behavior of skills/catchup/scripts/related-context.sh (built in later tasks) can be tested without a real index or embedding server.\n\nLocation: tests/helpers/stubs/engram (new); tests/fixtures/related-context/{prd-problem.md,prd-no-problem.md,prd-injection.md,rows-self.tsv,rows-mixed.tsv} (new, create the tests/fixtures/related-context/ directory)\n\nReuse: tests/helpers/stubs/gh (case-dispatch on subcommand, env-var knobs for failure modes, fixture files under tests/fixtures/) as the pattern for the engram stub's shape; tests/helpers/common.bash's make_stub_path/TEST_TEMP_DIR setup/teardown convention (do not modify common.bash in this task).\n\nContract (verbatim from the design doc's Test strategy outline section):\n- `tests/helpers/stubs/engram`: dispatches on `$1` (`index`, `query`, `status`). `query`'s fixture comes from `$ENGRAM_STUB_ROWS`: a single filename (used for every `query` call regardless of scope) or a `;`-separated list consumed one entry per `query` call across both scopes, in call order (a per-call counter file under `$TEST_TEMP_DIR` tracks position, same mechanism as `tests/helpers/stubs/gh`'s `GH_STUB_RUN_SEQUENCE` positional state) \u2014 the last entry repeats once the list is exhausted. Each named fixture is printed with `@REPO@` substituted for the test repo's working directory; an empty entry (two consecutive `;`, or `$ENGRAM_STUB_ROWS` unset) prints nothing for that call. Every argv entry, plus the `--scope` value and call number, is appended to an `ENGRAM_STUB_LOG` file, one per line. `ENGRAM_STUB_FAIL` (unscoped \u2014 fails `index` and every `query`/`status` call) or `ENGRAM_STUB_FAIL_SUBCMD` (one of `index`, `query`, `status`, failing only that subcommand; `query` can further combine with `ENGRAM_STUB_FAIL_SCOPE` to fail only `repo` or `portfolio`) \u2192 exit 1 from the selected subcommand/scope.\n- Fixtures: `prd-problem.md` (title + a `### Problem Statement` paragraph + two `### Capability:` headings), `prd-no-problem.md` (title only, no `### Problem Statement` heading), `prd-injection.md` (a `### Problem Statement` paragraph containing a literal `\"`, a literal backtick, and a literal `$(...)`), `rows-self.tsv` (rows whose path field is `@REPO@/docs/dev/project-management/prds/wip/<fixture-filename>`, i.e. pointing at whichever fixture PRD the bats setup copied into the test repo's wip dir), `rows-mixed.tsv` (self rows matching the pinned row pattern `^[0-9]+\\t[0-9]+\\.[0-9]{4}\\t(.+):([0-9]+)-([0-9]+)\\t(.*)$`, one body line under a self row, and one row for a different, non-self file).\n\nDetails:\n- `prd-problem.md`: a `# ` title line; a `### Problem Statement` heading followed by a short paragraph (will be cut at 300 chars by the script under test, so keep it well under that unless a later task's test specifically needs the cut); two `### Capability:` headings later in the file (e.g. `### Capability: Ask a question worth answering` and `### Capability: Testable extraction`), each with a one-line body \u2014 these are the widen-topic source.\n- `prd-no-problem.md`: a `# ` title line and nothing else of relevance (no `### Problem Statement` heading at all) \u2014 exercises the title-fallback path.\n- `prd-injection.md`: a `# ` title line and a `### Problem Statement` heading whose paragraph contains, verbatim, a double quote character, a backtick character, and the literal text `$(whoami)` (or any `$(...)` form) \u2014 all on one logical paragraph so the extracted fragment carries all three.\n- `rows-self.tsv`: 1-2 rows, tab-separated, matching the pinned pattern, each with the path field equal to the absolute path the bats test will use for the copied-in fixture PRD under `@REPO@/docs/dev/project-management/prds/wip/`, placeholder `@REPO@` literal (substituted by the stub, not by this fixture).\n- `rows-mixed.tsv`: one self row (as above) immediately followed by one non-matching body line (any text not matching the pinned pattern), then one row whose path is a different file entirely (clearly not the topic-source PRD) so it survives self-filtering.\n- `tests/helpers/stubs/engram` must be executable (`chmod +x`) like the existing `tests/helpers/stubs/gh`.\n\nAcceptance criteria:\n- A test can make engram return all-self rows, mixed rows, or nothing, and can assert the stub was called with the topic as a single argv entry.\n\nVerify: `chmod +x tests/helpers/stubs/engram && bash tests/helpers/stubs/engram query --scope repo \"some topic\"` runs without error (prints nothing when ENGRAM_STUB_ROWS is unset); manually source tests/helpers/common.bash's make_stub_path pattern in a throwaway shell and confirm PATH-shadowing finds this stub ahead of any real engram.",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 305382,
+      "calls_at_start": 80,
+      "started_at": 1797231160,
+      "attempts": [
+        {
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "pipeline": "lean",
+          "outcome": "completed",
+          "model": "sonnet",
+          "cause": null,
+          "review_cycle": null,
+          "red_check": "n/a:test-only-task",
+          "self_deslop": "skipped:test-only",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests",
+          "review": "skipped:test-only"
+        }
+      ],
+      "usage_at_done": 337956,
+      "calls_at_done": 105,
+      "done_at": 1797231450
+    },
+    {
+      "name": "TDD topic construction in related-context.sh",
+      "files": [
+        "skills/catchup/scripts/related-context.sh"
+      ],
+      "blocked_by": [
+        1
+      ],
+      "estimated_tokens": 70000,
+      "est_context_peak": 90000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "description": "Create skills/catchup/scripts/related-context.sh and implement topic construction only (no engram calls, no filtering/widen yet \u2014 those are later tasks), driven by bats tests written first against the fixtures from task 1.\n\nLocation: skills/catchup/scripts/related-context.sh (new file); tests/related-context.bats (new file, topic-construction tests only in this task \u2014 later tasks add more @test blocks to the same file)\n\nReuse: skills/catchup/scripts/branch-diff.sh's shape (`set -e`, sourcing `lib/resolve-base.sh` via `source \"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/../../../lib\" && pwd)/resolve-base.sh\"` for the `--base` fallback, same relative path depth from skills/catchup/scripts/); skills/catchup/scripts/load-memories.sh's shape (`set -e`, exit 0 on every benign-absence path).\n\nContract (verbatim from the design doc's Interfaces & contracts section):\n- `related-context.sh [--base <branch>]`: run from the repo root. `--base <branch>` is the resolved base branch name (bare, no `origin/` prefix); when omitted, the script resolves it itself via `lib/resolve-base.sh`'s `resolve_base_branch`, exactly as branch-diff.sh does.\n- **Single wip PRD test**: exactly one `*.md` file directly under `docs/dev/project-management/prds/wip/`. Zero or 2+ -> no PRD-derived fragment.\n- **PRD fragment**: 1. If the PRD has a line matching `^### Problem Statement\\s*$`: take every line after it, skipping leading blank lines, until the next blank line or any line starting with `#`. Join the kept lines with single spaces, collapse internal whitespace runs to one space, trim, then cut to the first 300 characters. 2. Else take the PRD title: the first line matching `^# `, with the `# ` prefix stripped and trimmed. 3. If neither exists -> empty fragment.\n- **Branch fragment**: current branch name with a `feature/`-, `bugfix/`-, `release/`-, `hotfix/`-, `support/`-style `<prefix>/` stripped and `/`, `-`, `_` turned into spaces. On the default branch (current branch equals `$BASE`) or detached HEAD, the branch fragment is empty.\n- **Full topic** = branch fragment and PRD fragment joined with a single space when both are non-empty; whichever one is non-empty alone when only one is; empty when neither is -> no-topic line, no engram calls at all.\n- Gap-note line for this case (verbatim, PRD Feature \"Fixed output lines\"): `Related context: no topic (no feature branch and no single wip PRD).`\n- Exit: always `0`.\n\nDetails:\n- For this task only, stub out everything past topic construction: if the topic is non-empty, print it to stdout prefixed with nothing extra (e.g. just the topic string on one line) so tests can assert it directly \u2014 this stub output is replaced by the real engram-calling logic in the next task; do not print any of the four fixed gap/no-prior-art lines yet except the no-topic line, which belongs to this task's own contract.\n- Pass `--base` through to `resolve_base_branch` fallback only when not given.\n- The topic is untrusted input: build it into a shell variable and never interpolate it into a double-quoted string that gets re-evaluated; this task does not yet pass it to any external command, but the variable discipline must be in place from the start since task 4 (injection safety) builds on it.\n\nAcceptance criteria:\n- master + one wip PRD (`prd-problem.md`) yields the first Problem Statement paragraph, cut at 300 characters, not the title.\n- `prd-no-problem.md` yields its title.\n- feature branch contributes its cleaned branch name.\n- master + zero or multiple wip PRDs yields no topic and the no-topic line: `Related context: no topic (no feature branch and no single wip PRD).`\n\nVerify: `bats tests/related-context.bats` passes the topic-construction test cases written in this task.",
+      "id": "2",
+      "status": "in_progress",
+      "usage_at_start": 116824,
+      "calls_at_start": 5,
+      "started_at": 1797231521
+    },
+    {
+      "name": "TDD engram querying, row parsing, self-filtering and the single widen",
+      "files": [
+        "skills/catchup/scripts/related-context.sh"
+      ],
+      "blocked_by": [
+        2
+      ],
+      "estimated_tokens": 95000,
+      "est_context_peak": 115000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "description": "Extend skills/catchup/scripts/related-context.sh (topic construction already done in a prior task) with the engram calls, row parsing, self-filtering, the single widen re-query, and the final rendering/gap-note output \u2014 the script's full behavior.\n\nLocation: skills/catchup/scripts/related-context.sh (edit \u2014 same file, append this logic after the existing topic-construction code); tests/related-context.bats (edit \u2014 add the @test blocks for this task's scenarios)\n\nReuse: nothing new beyond task 2's `lib/resolve-base.sh` sourcing already in place; this task's row-splitting logic is novel (see design doc Reuse inventory: \"Nothing found for topic/query/relevance filtering itself\").\n\nContract (verbatim from the design doc's Interfaces & contracts section, as fixed after adversarial review):\n\nStdout/exit (whole-script contract): Stdout is exactly one of: the rendered section body (one or more result lines), or exactly one of the four fixed gap/no-prior-art lines. Exit is always `0`.\n\nWidened topic: Only computed when the first query (after self-filtering) is empty, AND a topic-source PRD exists. Text: every line matching `^### Capability:\\s*(.+)$` in the topic-source PRD, the `### Capability:` prefix stripped from each, trimmed, joined with single spaces, no 300-char cut. Zero `### Capability:` headings -> no widen; print no-prior-art directly.\n\nengram invocation:\n```bash\nengram index                                   # repo scope refresh; exit code checked\nengram query --scope repo \"$topic\" -k 5\nengram query --scope portfolio \"$topic\" -k 5\nengram status --scope portfolio\n```\n`$topic` is held in a shell variable and passed as one quoted argv entry to `engram query`, never interpolated into a string. `engram` not on PATH (`command -v engram` fails): print `Related context: engram unavailable (not on PATH).` and stop. `engram index` non-zero exit, or either `engram query` call non-zero exit: print `Related context: engram unavailable (index or query failed).` and stop. `engram status` failing after successful queries: print the results, and print `Staleness: unavailable` as the staleness line instead of omitting it \u2014 still exit 0.\n\nRow parsing (the field-split contract, fixed on adversarial review to close a cross-tab ambiguity in the PRD's pinned regex):\nPinned shape (quoted verbatim from the PRD, NOT applied as a single line-level regex): `^[0-9]+\\t[0-9]+\\.[0-9]{4}\\t(.+):([0-9]+)-([0-9]+)\\t(.*)$`\n- Split first, validate per-field: `IFS=$'\\t' read -r rank score pathrange heading <<<\"$line\"` \u2014 4 destination variables, so Bash's `read` places the literal text up to the 3rd tab into `pathrange`, and dumps everything after the 3rd tab (including any further literal tabs) into `heading` unsplit.\n- A line is a row (not a body line) iff all three hold, each tested only within its own already-split field: (1) `rank` matches `^[0-9]+$`; (2) `score` matches `^[0-9]+\\.[0-9]{4}$`; (3) `pathrange` matches `^.+:[0-9]+-[0-9]+$`. Any one failing means the line is a body line of the preceding row.\n- Field extraction on a matching line: `path` = `${pathrange%:*}`, `start-end` = `${pathrange##*:}` (split on pathrange's last `:`), then `start`/`end` split on the one `-` the already-validated shape guarantees. `heading` is used as read, never re-matched against anything.\n- A row is self when its extracted path (not heading) string-equals the absolute path of the topic-source PRD (resolved via `git rev-parse --show-toplevel`-anchored absolute path). A relative path never string-equals the absolute topic-source path and is therefore never filtered as self.\n- Parsing and self-filtering apply independently to the repo-scope and the portfolio-scope result sets.\n\nRendering (non-empty result path): one line per surviving row, repo-scope rows before portfolio-scope rows: `<path>:<start>-<end> \\u2014 <score>` (em dash). The heading field plays no part in rendering or in the self/non-self decision beyond what Row parsing already describes. Followed by one line: `Topic queried: \"<topic or widened topic>\"` and, when `engram status --scope portfolio` succeeded, `Staleness: <raw status output>` (or `Staleness: unavailable` per the engram-invocation contract above).\n\nGap-note / no-prior-art lines (verbatim):\n```\nRelated context: engram unavailable (not on PATH).\nRelated context: engram unavailable (index or query failed).\nRelated context: no topic (no feature branch and no single wip PRD).\nRelated context: no prior art found.\n```\n\nPremise: tests/helpers/stubs/engram (from task 1) supports `ENGRAM_STUB_ROWS` as a `;`-separated per-call sequence, `ENGRAM_STUB_FAIL`/`ENGRAM_STUB_FAIL_SUBCMD`/`ENGRAM_STUB_FAIL_SCOPE`, and an `ENGRAM_STUB_LOG` of argv+scope+call-number. Re-verify these stub behaviors exist and work as described before writing tests against them; if the stub does not actually support per-call sequencing or scoped failure, that is a blocker \u2014 stop and report rather than writing tests around a stub that cannot drive the scenario.\n\nDetails:\n- Call `engram query --scope repo` then `--scope portfolio` in that order, every pass (first pass and the widened pass alike) \u2014 exactly two query calls per pass, never one.\n- The widen is attempted at most once total (no further widening after a second empty result).\n- Add a fixture row to `tests/fixtures/related-context/rows-mixed.tsv` (or a new fixture file) whose field 3 has no colon-range but whose field 4 (heading) contains range-shaped text (e.g. `1\\t0.1234\\t/repo/doc\\tHeading:12-34\\tmore`), to exercise the closed row-parsing hole.\n\nAcceptance criteria:\n- Rows pointing at the topic-source PRD are removed; when that empties the set the stub is queried a second time with the `### Capability:` headings as the topic; when the widened query is also empty the output is the no-prior-art line, not an empty section.\n- A body line under a self row is dropped with it.\n- `engram` absent, or present but the repo not gita-registered (its `index` exits nonzero) -> section still written, one-line gap note, exit 0.\n- A row whose heading contains range-shaped text but whose own path/range field does not is rejected as a row (treated as a body line), never rendered as if its path/range came from the heading.\n\nVerify: `bats tests/related-context.bats` passes all scenarios added in this task, including: happy path with a non-self hit; self-only widen then real hit; self-only widen then still empty -> no-prior-art; engram absent; engram index/query failure; engram status failure after success; the heading-range-confusion fixture row.",
+      "id": "3",
+      "status": "pending"
+    },
+    {
+      "name": "TDD injection safety for the topic argument",
+      "files": [
+        "skills/catchup/scripts/related-context.sh"
+      ],
+      "blocked_by": [
+        3
+      ],
+      "estimated_tokens": 65000,
+      "est_context_peak": 85000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "description": "Add bats coverage (and, if the prior tasks' implementation does not already satisfy it, a minimal fix) proving the topic built by related-context.sh reaches `engram query` as exactly one literal argv entry, with shell metacharacters unexpanded and nothing executed.\n\nLocation: skills/catchup/scripts/related-context.sh (edit only if a gap is found \u2014 the topic-variable-quoting discipline should already be in place from the earlier tasks); tests/related-context.bats (edit \u2014 add the injection-safety @test block)\n\nReuse: tests/fixtures/related-context/prd-injection.md (from task 1); tests/helpers/stubs/engram's `ENGRAM_STUB_LOG` (from task 1), which already records every argv entry the stub received, one per line.\n\nContract (verbatim from the design doc's Interfaces & contracts section): \"$topic\" is held in a shell variable and passed as one quoted argv entry to `engram query`, never interpolated into a string \u2014 the untrusted-input rule (PRD \"Testable extraction\", v0.3.0 `2131a62`).\n\nPremise: by the time this task runs, related-context.sh already builds `$topic` from the PRD's Problem Statement paragraph or title (task 2) and already calls `engram query --scope repo \"$topic\" -k 5` / `--scope portfolio` (task 3). Re-verify the script actually quotes `$topic` as a bare `\"$topic\"` argument to `engram query` (not embedded in a larger double-quoted string, and not passed through `eval`, `bash -c`, or `sh -c`) before writing the test; if it is not quoted that way, that is the bug this task exists to catch and fix.\n\nDetails:\n- Use `tests/fixtures/related-context/prd-injection.md` (its Problem Statement paragraph containing a literal `\"`, a literal backtick, and a literal `$(...)`) as the single wip PRD for this test.\n- Assert on `ENGRAM_STUB_LOG`'s recorded topic line, not on the script's stdout alone: the logged line must equal the raw Problem Statement bytes verbatim (the `\"`, backtick, and `$(...)` text all literal and unexpanded), and must appear as exactly one `ENGRAM_STUB_LOG` entry (not split across multiple log lines by word-splitting).\n- Additionally assert the stub process exits 0 (nothing in the stub's own invocation attempted to execute the `$(...)` text as a command \u2014 e.g. the stub does not crash or produce unexpected side effects).\n\nAcceptance criteria:\n- A Problem Statement (`prd-injection.md`) containing `\"`, a backtick and `$(...)` reaches the stub as one literal argument and executes nothing.\n\nVerify: `bats tests/related-context.bats` passes the injection-safety test added in this task; manually inspect the asserted `ENGRAM_STUB_LOG` line to confirm it contains the raw `\"`, backtick, and `$(...)` characters unescaped and unexpanded.",
+      "id": "4",
+      "status": "pending"
+    },
+    {
+      "name": "Rewrite SKILL.md Related context step to call related-context.sh",
+      "files": [
+        "skills/catchup/SKILL.md"
+      ],
+      "blocked_by": [
+        2,
+        3,
+        4
+      ],
+      "estimated_tokens": 60000,
+      "est_context_peak": 80000,
+      "model": "haiku",
+      "tier_reason": "mechanical",
+      "qwen_eligible": true,
+      "description": "Replace the inline Related context recipe in skills/catchup/SKILL.md (currently lines 50-64, under the 'Related context' heading in Phase 1) with a call to the now-complete skills/catchup/scripts/related-context.sh, keeping the never-silently-absent rule and the capsule template's `## Related context` section (around line 110-111) unchanged in meaning.\n\nLocation: skills/catchup/SKILL.md (edit)\n\nReuse: the existing Phase 1 'Scripts' block's `\"${CLAUDE_SKILL_DIR}/scripts/branch-diff.sh\"` / `github-state.sh` / `load-memories.sh` invocation pattern (same file, lines ~18-22) as the template for how this step should invoke the new script.\n\nContract (verbatim from the design doc's Module placement and Data flow sections):\n- **Edit**: `skills/catchup/SKILL.md` \u2014 replace the inline Related context recipe (lines 50-64) with a call to the script; keep the never-silently-absent rule and the capsule template section (line 111) unchanged in meaning.\n- SKILL.md Phase 1 (unchanged) already resolves `$BASE` via `branch-diff.sh`'s `Base branch:` line. SKILL.md's Related context step now runs `\"${CLAUDE_SKILL_DIR}/scripts/related-context.sh\" --base \"$BASE\"` instead of the inline recipe, capturing its stdout. SKILL.md Phase 3 pastes the captured stdout verbatim into the capsule's `## Related context` section, adding only the per-hit relevance half-line the model supplies (unchanged from today).\n\nPremise: `${CLAUDE_SKILL_DIR}` is the placeholder convention this skill's SKILL.md body already uses for its own scripts (see rules/claude-tooling.md: SKILL.md body text resolves the placeholder; scripts/ and references/ do not). Re-verify the existing `branch-diff.sh` invocation line uses exactly this placeholder form before copying the pattern for `related-context.sh`.\n\nDetails:\n- Remove the current 'Related context' prose block (the paragraph describing topic-building, the untrusted-input warning, and the inline `topic='<topic>' ... engram query ...` shell recipe) in its entirety.\n- Replace it with a short instruction: run `\"${CLAUDE_SKILL_DIR}/scripts/related-context.sh\" --base \"$BASE\"` and capture its stdout as the section body \u2014 note that the script itself always exits 0 and always prints something (either the rendered hits or one of the four fixed gap/no-prior-art lines), so there is no failure branch to handle here beyond capturing output.\n- Do not change the capsule template's `## Related context` section placeholder text (around line 110-111) \u2014 that describes what the model does with the script's output (add the per-hit relevance half-line), which is unchanged.\n- Keep the step under the same 'Related context' heading, in the same place in Phase 1, so the never-silently-absent framing (the heading's own introductory sentence) survives.\n\nAcceptance criteria:\n- The inline command recipe is gone.\n- The never-silently-absent rule and the capsule template section survive.\n- create-skill validator passes.\n\nVerify: re-read skills/catchup/SKILL.md after the edit and confirm no raw `engram query`/`engram index`/`engram status` shell commands remain in the Related context step (they now live only in related-context.sh); invoke the create-skill skill's validator against skills/catchup/SKILL.md and confirm it passes.",
+      "id": "5",
+      "status": "pending"
+    },
+    {
+      "name": "Add CHANGELOG entry for the Related context fix",
+      "files": [
+        "CHANGELOG.md"
+      ],
+      "blocked_by": [
+        5
+      ],
+      "estimated_tokens": 58000,
+      "est_context_peak": 78000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "description": "Add one entry to CHANGELOG.md's `### Fixed` section (under `## [Unreleased]`) for the Related context circularity fix.\n\nLocation: CHANGELOG.md (edit)\n\nContract (verbatim from the design doc's Module placement section): one `### Fixed` entry, `**catchup**:` prefix.\n\nDetails:\n- Prefix the entry exactly `**catchup**:`.\n- State the circularity (the Related context section previously returned only the PRD the topic was built from) and what changed (topic now built from the Problem Statement paragraph, not the title; the topic-source PRD is filtered from results; one widened re-query is attempted before reporting no prior art) \u2014 one line, user-visible effect, not implementation detail.\n- If `## [Unreleased]` or `### Fixed` does not already exist in CHANGELOG.md, create it following the existing CHANGELOG.md structure/format exactly (read the file first and match its conventions).\n\nAcceptance criteria:\n- Entry states the circularity and what changed.\n\nVerify: `rg -n 'catchup' CHANGELOG.md` shows the new entry under `### Fixed` in the `## [Unreleased]` section.",
+      "id": "6",
+      "status": "pending"
+    }
+  ],
+  "work_start_sha": "80ad63d60b83a809c04b6b5f492562f2ad7d60b5",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "qwen_preflight": {
+    "batch_id": "202512131200",
+    "verdict": "healthy",
+    "detail": null,
+    "checked_at": "2026-12-14T07:30:00Z"
+  },
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00010-related-context-relevance-v1.md",
+    "result": {
+      "stop": null,
+      "detail": "",
+      "prd": "00010-related-context-relevance-v1.md",
+      "source": "wip",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "full",
+      "catchup": "full",
+      "design": "reuse",
+      "resume_target": "/work continues at first non-completed task 2",
+      "batch": "open"
+    }
+  },
+  "catchup_probe": {
+    "batch_id": "202512131200",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-17T15:55:07Z"
+  },
+  "pause_reason": {
+    "site": "host_implementation_provider",
+    "detail": "Task 2 includes unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL via llamacpp8002; host requires explicit verified review mapping. See reports/00010-related-context-relevance-v1-provider-blocker.md"
+  }
+}
