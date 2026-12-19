@@ -39,3 +39,6 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
   Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
 - [ ] Run PRD 00023 fence-remote-text-in-catchup
 - [ ] Run PRD 00024 harden-upstream-remote-step
+>>> - [ ] Resume PRD 00010 related-context-relevance
+  Task 2 is in progress in `prds/wip/`. Verify the review route for the Qwen implementation
+  before resuming the task review. See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
