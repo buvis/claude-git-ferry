@@ -40,5 +40,7 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
 - [ ] Run PRD 00023 fence-remote-text-in-catchup
 - [ ] Run PRD 00024 harden-upstream-remote-step
 >>> - [ ] Resume PRD 00010 related-context-relevance
-  Task 2 is in progress in `prds/wip/`. Verify the review route for the Qwen implementation
-  before resuming the task review. See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
+  Task 2 is paused in `prds/wip/` while the operator selects a review route for the recorded Qwen model.
+  See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
+  - [ ] Verify the selected Qwen review route and record the implementation evidence.
+  - [ ] Rebuild the Task 2 review from its own commits and run it in a fresh session.
