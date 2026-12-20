@@ -9,3 +9,9 @@ Claude test author and cleanup model: claude-sonnet-5. Sources under /Users/bob/
 The host defines review routes for OpenAI and Anthropic implementations only. An explicit verified mapping for the observed Qwen model is required. Do not relabel or replace existing provenance. No repo-relative raw evidence audit exists yet.
 
 Prior task review output reports a session ID collision. Review must finish after recovery. No tests were run in this recovery session.
+
+## Resume check
+
+The current Autocodex resolver rejects the exact Qwen model above. Its review route command also reports that the implementation evidence audit is missing. The proposed route is the full OpenAI reviewer roster for this exact Qwen model. That roster is independent of both Qwen and the Claude contributors. The operator must select the route before the host mapping changes.
+
+All 12 Related context tests passed. ShellCheck and the scoped Git whitespace check passed. The old review retry notes refer to `print-release-notes`, so rebuild the Task 2 review prompt from its own commits and use a fresh session after the routing decision.
