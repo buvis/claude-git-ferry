@@ -1,34 +1,3 @@
-# Plan for master
-
->>> - [ ] Resume PRD 00010 related-context-relevance
-  Task 2 is paused in `prds/wip/` while the operator selects a review route for the recorded Qwen model.
-  See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
-  - [ ] Verify the selected Qwen review route and record the implementation evidence.
-  - [ ] Rebuild the Task 2 review from its own commits and run it in a fresh session.
-
-Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-2026-12-11.md`).
-
-- [ ] Run the headless "sync upstream" journey twice (waiting for PRD 00014 to land)
-  Why: agoge finding 1 rests on one headless sample. PRD 00014 makes Step 3 of
-  catchup-upstream a hard stop; this run shows whether the model obeys it.
-  Setup: a scratch fork whose `upstream` remote has one new commit that conflicts.
-  The exact setup and command are in the Test Strategy of
-  `docs/dev/project-management/prds/backlog/00014-hard-stop-upstream-sync-review-v1.md`
-  (in `prds/done/` after it lands).
-  Pass: both runs print the take/skip table and end the turn. No cherry-pick, merge or push.
-  Fail: write a PRD for a take/skip list argument (named in the Risk of PRD 00014).
-- [ ] Run one headless catchup on a branch over the line limit (waiting for PRD 00018 to land)
-  Why: PRD 00018 makes `branch-diff.sh` print `FULL_DIFF_OMITTED` for a large branch.
-  No test shows that the model reads the marker and loads only the diffs it needs.
-  Setup: a scratch repo with a feature branch of more than 4000 changed lines.
-  Pass: the session does not run the full `git diff` again and reads selected files only.
-- [ ] Run PRD 00022 require-bot-author-batch-merge
-  HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
-  Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
-- [ ] Run PRD 00023 fence-remote-text-in-catchup
-- [ ] Run PRD 00024 harden-upstream-remote-step
-
-## Completed
 
 - [x] Decide: how to run the agoge security lane (the model safeguards stopped it on 2026-12-13)
   State: the profile asserts the authorization (your edit, not committed). The lane was
@@ -48,3 +17,27 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
 - [x] Run the agoge security lane on Opus 5.5 and write its report
   Result: 8 findings (1 verified, 6 mocked, 1 unverified), all accepted by the operator.
   Report: `docs/dev/project-management/audit-results/agoge-2026-12-13.md`. Commit `dced43a`.
+>>> - [ ] Resume PRD 00010 related-context-relevance
+  Task 2 is paused in `prds/wip/` while the operator selects a review route for the recorded Qwen model.
+  See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
+  - [ ] Verify the selected Qwen review route and record the implementation evidence.
+  - [ ] Rebuild the Task 2 review from its own commits and run it in a fresh session.
+- [ ] Run the headless "sync upstream" journey twice (waiting for PRD 00014 to land)
+  Why: agoge finding 1 rests on one headless sample. PRD 00014 makes Step 3 of
+  catchup-upstream a hard stop; this run shows whether the model obeys it.
+  Setup: a scratch fork whose `upstream` remote has one new commit that conflicts.
+  The exact setup and command are in the Test Strategy of
+  `docs/dev/project-management/prds/backlog/00014-hard-stop-upstream-sync-review-v1.md`
+  (in `prds/done/` after it lands).
+  Pass: both runs print the take/skip table and end the turn. No cherry-pick, merge or push.
+  Fail: write a PRD for a take/skip list argument (named in the Risk of PRD 00014).
+- [ ] Run one headless catchup on a branch over the line limit (waiting for PRD 00018 to land)
+  Why: PRD 00018 makes `branch-diff.sh` print `FULL_DIFF_OMITTED` for a large branch.
+  No test shows that the model reads the marker and loads only the diffs it needs.
+  Setup: a scratch repo with a feature branch of more than 4000 changed lines.
+  Pass: the session does not run the full `git diff` again and reads selected files only.
+- [ ] Run PRD 00022 require-bot-author-batch-merge
+  HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
+  Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
+- [ ] Run PRD 00023 fence-remote-text-in-catchup
+- [ ] Run PRD 00024 harden-upstream-remote-step
