@@ -1,5 +1,11 @@
 # Plan for master
 
+>>> - [ ] Resume PRD 00010 related-context-relevance
+  Task 2 is paused in `prds/wip/` while the operator selects a review route for the recorded Qwen model.
+  See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
+  - [ ] Verify the selected Qwen review route and record the implementation evidence.
+  - [ ] Rebuild the Task 2 review from its own commits and run it in a fresh session.
+
 Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-2026-12-11.md`).
 
 - [ ] Run the headless "sync upstream" journey twice (waiting for PRD 00014 to land)
@@ -16,6 +22,14 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
   No test shows that the model reads the marker and loads only the diffs it needs.
   Setup: a scratch repo with a feature branch of more than 4000 changed lines.
   Pass: the session does not run the full `git diff` again and reads selected files only.
+- [ ] Run PRD 00022 require-bot-author-batch-merge
+  HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
+  Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
+- [ ] Run PRD 00023 fence-remote-text-in-catchup
+- [ ] Run PRD 00024 harden-upstream-remote-step
+
+## Completed
+
 - [x] Decide: how to run the agoge security lane (the model safeguards stopped it on 2026-12-13)
   State: the profile asserts the authorization (your edit, not committed). The lane was
   dispatched alone at `faeb511` on claude-fable-5-2. The cyber safeguards of that model
@@ -34,13 +48,3 @@ Follow-ups of the agoge run (`docs/dev/project-management/audit-results/agoge-20
 - [x] Run the agoge security lane on Opus 5.5 and write its report
   Result: 8 findings (1 verified, 6 mocked, 1 unverified), all accepted by the operator.
   Report: `docs/dev/project-management/audit-results/agoge-2026-12-13.md`. Commit `dced43a`.
-- [ ] Run PRD 00022 require-bot-author-batch-merge
-  HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
-  Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
-- [ ] Run PRD 00023 fence-remote-text-in-catchup
-- [ ] Run PRD 00024 harden-upstream-remote-step
->>> - [ ] Resume PRD 00010 related-context-relevance
-  Task 2 is paused in `prds/wip/` while the operator selects a review route for the recorded Qwen model.
-  See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
-  - [ ] Verify the selected Qwen review route and record the implementation evidence.
-  - [ ] Rebuild the Task 2 review from its own commits and run it in a fresh session.
