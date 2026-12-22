@@ -129,3 +129,78 @@ NO_TOPIC_LINE="Related context: no topic (no feature branch and no single wip PR
   [ "$status" -eq 0 ]
   [ "$output" = "$NO_TOPIC_LINE" ]
 }
+
+@test "related-context: every slash in a nested branch name becomes a space" {
+  git checkout -q -b feature/area/thing
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "area thing" ]
+
+  git checkout -q -b release/north/south-east/west_end
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "north south east west end" ]
+}
+
+@test "related-context: only the five git-flow prefixes are stripped from a branch name" {
+  while read -r branch expected; do
+    git checkout -q -b "$branch"
+
+    run bash "$SCRIPT" </dev/null
+    [ "$status" -eq 0 ]
+    [ "$output" = "$expected" ]
+  done <<'CASES'
+payments/retry payments retry
+features/login features login
+myhotfix/crash myhotfix crash
+team/support/desk team support desk
+feature/search search
+bugfix/leak leak
+release/v2 v2
+hotfix/panic panic
+support/legacy legacy
+CASES
+}
+
+@test "related-context: PRD title fallback is trimmed of surrounding spaces and carriage return" {
+  mkdir -p "$WIP_DIR"
+  printf '# Alpha Title   \r\n\r\nBody text.\r\n' > "$WIP_DIR/prd-crlf.md"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "Alpha Title" ]
+
+  printf '#    Second Heading \t \r\n' > "$WIP_DIR/prd-crlf.md"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "Second Heading" ]
+}
+
+@test "related-context: unreadable single wip PRD on the default branch yields the no-topic line" {
+  mkdir -p "$WIP_DIR"
+  ln -s "$TEST_TEMP_DIR/missing-prd.md" "$WIP_DIR/prd-dangling.md"
+
+  run bash -c 'bash "$1" 2>/dev/null' _ "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "$NO_TOPIC_LINE" ]
+
+  # same link, now readable: its title is the topic
+  printf '# Linked Title\n' > "$TEST_TEMP_DIR/missing-prd.md"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "Linked Title" ]
+}
+
+@test "related-context: unreadable single wip PRD on a feature branch keeps the branch topic" {
+  git checkout -q -b feature/my-topic
+  mkdir -p "$WIP_DIR"
+  ln -s "$TEST_TEMP_DIR/missing-prd.md" "$WIP_DIR/prd-dangling.md"
+
+  run bash -c 'bash "$1" 2>/dev/null' _ "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "my topic" ]
+}
