@@ -204,3 +204,13 @@
 {"id":"13f3aa50","ended_at":1797974058,"elapsed_s":22,"outcome":"ok","detail":null}
 {"id":"792e7c25","ended_at":1797974557,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797974557,"phase":"review","prd":"00010-related-context-relevance-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797976077,"phase":"review","prd":"00010-related-context-relevance-v1.md"}
+{"id":"2a8d552c","kind":"bob","task":"review-20261222-c1","queued_at":1797976339,"prompt_bytes":12965}
+{"id":"e35cd398","kind":"carl","task":"review-20261222-c1","queued_at":1797976339,"prompt_bytes":6621}
+{"id":"21028300","kind":"carl","task":"review-20261222-c1","queued_at":1797976426,"detail":"retry of e35cd398"}
+{"id":"e35cd398","ended_at":1797976440,"elapsed_s":101,"outcome":"error","detail":"retry: exit 1"}
+{"id":"2a8d552c","ended_at":1797976535,"elapsed_s":196,"outcome":"ok","detail":null}
+{"id":"2a8d552c","ended_at":1797977156,"elapsed_s":817,"outcome":"ok","detail":null}
+{"id":"e35cd398","ended_at":1797977156,"elapsed_s":817,"outcome":"error","detail":null}
+{"id":"21028300","ended_at":1797977180,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"kind":"handoff","site":"review","edge":"leave","at":1797977180,"phase":"review","prd":"00010-related-context-relevance-v1.md"}

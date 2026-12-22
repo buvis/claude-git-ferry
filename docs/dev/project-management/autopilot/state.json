@@ -20,7 +20,7 @@
       }
     ],
     "plugin_versions": {
-      "aegis@buvis-plugins": "0.4.1",
+      "aegis@buvis-plugins": "0.5.0",
       "warden@buvis-plugins": "0.14.2"
     },
     "parks_consecutive": 0,
@@ -58,7 +58,7 @@
   "lane": "full",
   "lane_reason": "security_path",
   "lane_effective": "full",
-  "tasks_total": 6,
+  "tasks_total": 9,
   "tasks_completed": 6,
   "cycle": 1,
   "applied_review_batches": [
@@ -67,11 +67,12 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00005-watch-ci-poll-script-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00006-plugin-consistency-lint-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00007-prune-worktrees-v1-review-1.md::decision-gate",
-    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00008-search-dep-prs-v1-review-1.md::decision-gate"
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00008-search-dep-prs-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00010-related-context-relevance-v1-review-1.md::decision-gate"
   ],
   "phases_completed": [],
   "replan_count": 0,
-  "contract_card": "step: build done, review gate cycle 1 of 00010-related-context-relevance-v1.md | invariants: full lane, all lenses; diff range 80ad63d..HEAD; full suite is `tests/lib/bats-core/bin/bats tests/` (216 ok at afefbcd) | next: /autopilot:run-autopilot in a fresh session",
+  "contract_card": "step: review cycle 1 of 00010-related-context-relevance-v1.md done; decision gate applied; rework tasks 7, 8, 9 queued and pending | invariants: resume at Phase 4's skip (\"Skip Phases 4 and 5 and resume at Phase 6 Dispatch rework\") and invoke /autopilot:work in rework mode on ids 7,8,9 at sonnet - do NOT re-review, do NOT hand off again; no rework design doc (no CRITICAL this cycle); full suite is `tests/lib/bats-core/bin/bats tests/` (216 ok at 1c8e53d); `dev/bin/release-checks` exit 1 is pre-existing shellcheck SC2337 in dev/bin/lint-plugin, outside this PRD | next: after /autopilot:work returns, `autopilot phase-done --outcome rework` then hand off review -> review for cycle 2 (cap 2)",
   "prd_budget_since": "2026-12-14T06:36:51Z",
   "design_mode": "run",
   "design_doc": "docs/dev/project-management/designs/00010-related-context-relevance-v1-design.md",
@@ -82,6 +83,90 @@
       "issue": "Design for related-context.sh: topic from Problem Statement, not title; filter the topic-source PRD path; widen once on Capability headings",
       "action": "approved design; 3/3 reviewer dispatches (claude + codex x2) resolved all cardinal sins/blockers before planning",
       "reason": "closes catchup v0.3.0s circular-topic bug per PRD 00010; codexs verification pass caught a cross-tab row-parsing ambiguity the first fix missed"
+    },
+    {
+      "issue": "R1 [3/3] \ud83d\udfe0 related-context.sh breaks its always-exit-0 contract outside a git repo (set -e kills the unguarded git calls)",
+      "severity": "high",
+      "cycle": 1,
+      "action": "auto-fix in cycle 1 rework",
+      "reason": "Unanimous across all three lenses; the fix is additive guards plus a regression test, no interface change."
+    },
+    {
+      "issue": "R2 [2/3] \ud83d\udfe0 the engram staleness stamp is discarded exactly when the index is stale (engram status exits 1 and still prints the stamp)",
+      "severity": "high",
+      "cycle": 1,
+      "action": "auto-fix in cycle 1 rework",
+      "reason": "Regression against the removed SKILL.md recipe; Alice reproduced exit 1 with a full stamp. Fix keeps stdout on nonzero exit and reports unavailable only when stdout is empty."
+    },
+    {
+      "issue": "R3 [2/3] \ud83d\udfe0 the full-suite gate at HEAD exited 1 with no counts, so bats tests/ green is not shown",
+      "severity": "high",
+      "cycle": 1,
+      "action": "discarded with verified reason",
+      "reason": "Verified at the gate: bats tests/ at HEAD 1c8e53d is 216 ok / 0 not ok, exit 0. dev/bin/release-checks exits 1 only on pre-existing shellcheck SC2337 warnings in dev/bin/lint-plugin, unchanged in 80ad63d..HEAD. Recorded in the ledger; tracked outside this PRD."
+    },
+    {
+      "issue": "R5 [1/3] \ud83d\udfe0 surviving rows drop their body lines and never render headings, against the PRD's kept-or-dropped-with-that-row wording",
+      "severity": "high",
+      "cycle": 1,
+      "action": "auto-fix in cycle 1 rework",
+      "reason": "A HIGH is never discarded as single-voice. It is a genuine spec deviation that the test at tests/related-context.bats:297 currently pins; fix the renderer and the test together."
+    },
+    {
+      "issue": "R6 [1/3] \ud83d\udfe0 the documented invocation in skills/catchup/SKILL.md uses the shell-invalid placeholder <base branch> instead of a quoted $BASE argument",
+      "severity": "high",
+      "cycle": 1,
+      "action": "auto-fix in cycle 1 rework",
+      "reason": "A HIGH is never discarded as single-voice; the fix is mechanical and documentation-only."
+    },
+    {
+      "issue": "R4 [2/3] \u26aa rows-mixed.tsv and rows-self.tsv are dead fixtures that no test references",
+      "severity": "low",
+      "cycle": 1,
+      "action": "auto-fix in cycle 1 rework",
+      "reason": "Two reviewers raised it, so the single-voice discard does not apply; low severity with a clear mechanical fix (use them or delete them and record the substitution)."
+    },
+    {
+      "issue": "R7-R23 (except R18-R23 lows) single-voice Medium/Low findings: R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17 (medium) and R18, R19, R20, R21, R22, R23 (low)",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded as single-voice",
+      "reason": "Each was raised by exactly one of three reviewers at Medium or Low. Phase 5's single-voice rule discards these rather than creating tasks; all 17 are appended to the per-PRD ledger so a cycle-2 re-raise is auto-dismissed."
+    },
+    {
+      "cycle": 1,
+      "issue": "The \"always exits 0 and always prints a line\" contract fails outside a git repository. Under `set -e`, `CURRENT=$(git branch --show-current)` exits 128 with empty stdout, and `git rev-parse --show-toplevel` at line 79 would do the same. The section then goes silently missing, although SKILL.md:58 promises a line and lists \"Not a git repo\" as a supported case. Guard both git calls and add a test.",
+      "severity": "high",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The staleness stamp is thrown away whenever the index is stale. `engram status` exits 1 for stale files, dead rows or missing sources and still prints the stamp on stdout, but the script replaces that output with `Staleness: unavailable`. Keep stdout on nonzero exit and print \"unavailable\" only when stdout is empty. tests/related-context.bats:423-436 currently locks in the discard.",
+      "severity": "high",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "`rows-mixed.tsv` and `rows-self.tsv` are dead fixtures: no test references them. The PRD tree lists both, so either use them in a test or delete them and record the substitution.",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "Body lines of surviving rows are always discarded and headings are never rendered. The PRD says a body line \"is kept or dropped with that row\". The awk prints only `path:range \u2014 score`, so findings-corpus bodies are lost. The test at tests/related-context.bats:297 expects the surviving row's body to be omitted, so it pins the deviation.",
+      "severity": "high",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The documented invocation uses the shell-invalid placeholder `<base branch>` instead of the quoted `$BASE` argument required by the design.",
+      "severity": "high",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
     }
   ],
   "tasks": [
@@ -162,7 +247,10 @@
           "split_hygiene": "skipped:no-tests",
           "review": "medium-retry:fixed"
         }
-      ]
+      ],
+      "usage_at_done": 203773,
+      "calls_at_done": 1,
+      "done_at": 1797977156
     },
     {
       "name": "TDD engram querying, row parsing, self-filtering and the single widen",
@@ -194,7 +282,9 @@
           "style_gate": "clean",
           "split_hygiene": "skipped:no-tests"
         }
-      ]
+      ],
+      "usage_at_done": 203773,
+      "calls_at_done": 1
     },
     {
       "name": "TDD injection safety for the topic argument",
@@ -228,7 +318,9 @@
           "review": "skipped:test-only",
           "red_check": "n/a:test-only-task"
         }
-      ]
+      ],
+      "usage_at_done": 203773,
+      "calls_at_done": 1
     },
     {
       "name": "Rewrite SKILL.md Related context step to call related-context.sh",
@@ -262,7 +354,9 @@
           "style_gate": "skipped:tier",
           "red_check": "n/a:docs-only-task"
         }
-      ]
+      ],
+      "usage_at_done": 203773,
+      "calls_at_done": 1
     },
     {
       "name": "Add CHANGELOG entry for the Related context fix",
@@ -295,7 +389,30 @@
           "split_hygiene": "skipped:no-tests",
           "red_check": "n/a:docs-only-task"
         }
-      ]
+      ],
+      "usage_at_done": 203773,
+      "calls_at_done": 1
+    },
+    {
+      "name": "[D1] skills/catchup/scripts/related-context.sh",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe0 skills/catchup/scripts/related-context.sh:23: The \"always exits 0 and always prints a line\" contract fails outside a git repository. Under `set -e`, `CURRENT=$(git branch --show-current)` exits 128 with empty stdout, and `git rev-parse --show-toplevel` at line 79 would do the same. The section then goes silently missing, although SKILL.md:58 promises a line and lists \"Not a git repo\" as a supported case. Guard both git calls and add a test. (found by: ALICE, BLAKE, BOB)\n- \ud83d\udfe0 skills/catchup/scripts/related-context.sh:121: The staleness stamp is thrown away whenever the index is stale. `engram status` exits 1 for stale files, dead rows or missing sources and still prints the stamp on stdout, but the script replaces that output with `Staleness: unavailable`. Keep stdout on nonzero exit and print \"unavailable\" only when stdout is empty. tests/related-context.bats:423-436 currently locks in the discard. (found by: ALICE, BLAKE)\n- \ud83d\udfe0 skills/catchup/scripts/related-context.sh:93: Body lines of surviving rows are always discarded and headings are never rendered. The PRD says a body line \"is kept or dropped with that row\". The awk prints only `path:range \u2014 score`, so findings-corpus bodies are lost. The test at tests/related-context.bats:297 expects the surviving row's body to be omitted, so it pins the deviation. (found by: BLAKE)\n",
+      "model": "sonnet",
+      "id": "7",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] prose",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe0 skills/catchup/SKILL.md:55: The documented invocation uses the shell-invalid placeholder `<base branch>` instead of the quoted `$BASE` argument required by the design. (found by: BOB)\n",
+      "model": "sonnet",
+      "id": "8",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] tests/fixtures/related-context/rows-mixed.tsv",
+      "description": "### Findings (verbatim)\n- \u26aa tests/fixtures/related-context/rows-mixed.tsv:1: `rows-mixed.tsv` and `rows-self.tsv` are dead fixtures: no test references them. The PRD tree lists both, so either use them in a test or delete them and record the substitution. (found by: ALICE, BLAKE)\n",
+      "model": "sonnet",
+      "id": "9",
+      "status": "pending"
     }
   ],
   "work_start_sha": "80ad63d60b83a809c04b6b5f492562f2ad7d60b5",
@@ -311,5 +428,39 @@
     "gh": "ok",
     "engram": "ok",
     "checked_at": "2026-12-17T15:55:07Z"
-  }
+  },
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "7",
+    "8",
+    "9"
+  ]
 }
