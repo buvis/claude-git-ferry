@@ -1,0 +1,9 @@
+1	0.9900	@REPO@/docs/dev/project-management/prds/wip/00010-widen.md:1-12	Widen PRD
+9	0.5000	/srv/under-self.md	body line under the self row
+2	0.8000	@REPO@/docs/dev/project-management/prds/done/00010-widen.md:2-4	same basename
+9	0.5000	/srv/under-survivor.md	body line under a surviving row
+3	0.7000	@REPO@/docs/dev/project-management/prds/wip/00010-widen.md.bak:5-6	self path is a prefix
+4	0.6000	/srv/mirror@REPO@/docs/dev/project-management/prds/wip/00010-widen.md:7-8	self path is a suffix
+5	0.5500	docs/dev/project-management/prds/wip/00010-widen.md:9-10	relative path
+6	0.5000	@REPO@/docs/dev/project-management/prds/wip/00010-widen:11-12	prefix of self path
+7	0.4000	@REPO@/docs/dev/project-management/prds/wip/00010-widen.md:40-60	Second self chunk

@@ -1,0 +1,10 @@
+1	0.9900	@REPO@/docs/dev/project-management/prds/wip/00010-widen.md:1-12	Widen PRD
+body of the self chunk
+2	0.5000	/srv/notes.md	heading mentions :10-20 here
+1a	0.5000	/srv/bad-rank.md:1-2	rank is not a number
+3	0.500	/srv/bad-score-short.md:1-2	three decimals
+3	0.50000	/srv/bad-score-long.md:1-2	five decimals
+3	0.5000	/srv/single-line.md:12	no range end
+3	0.5000	/srv/open-range.md:12-	open range
+4	0.4000	@REPO@/docs/dev/project-management/prds/wip/00010-widen.md:40-60	Second self chunk
+trailing body of the second self chunk
