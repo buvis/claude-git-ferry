@@ -1,6 +1,6 @@
 # Project Capsule: git-ferry
 
-Generated: 2026-12-14
+Generated: 2026-12-22
 
 ## Key Invariants
 
@@ -75,30 +75,20 @@ Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 and explicitly defers to both 00002 and 00003 landing first; 00003 being
 stalled (not done) means 00015 stays blocked too.
 
-PRD 00010 (related-context-relevance) is now IN PROGRESS in `wip/` (batch
-202512131200, build gate, cycle 1).
-
-11 PRDs remain in `backlog/`; 10 PRDs sit in `hold/` (stalls) plus 20
-triage stubs minted from review findings.
+PRD 00010 (related-context-relevance) is IN PROGRESS in `wip/` (batch
+202512131200, build gate, cycle 1). Task 1 done. Task 2 is committed
+(ba5a17c, 5cbf1b6, 9601e00) and awaits its per-task review; tasks 3-6 pending.
+Task 2 was implemented by local Qwen. The pause over a missing Qwen review
+mapping was specific to the Autocodex host; resumed 2026-12-22 in Claude Code.
 
 ## Related context
 
-Topic queried: "Search-Based Dependency-PR Discovery" (repo + portfolio
-scope).
+- `.../engram/docs/dev/project-management/reviews/00003-engram-findings-corpus-v1-audit.md:38-47` — 0.0159, earlier decision on catchup's harvest glob.
+- Other hits were the wip PRD itself or bare transcript turns.
 
-- Top hits are the PRD 00008 file itself (expected — no other repo code
-  references `gh search prs` yet, and the existing
-  `skills/review-deps-prs/scripts/list-dep-prs.sh` predates this rewrite).
-- Portfolio hits (`ovcaq` PRD 00004/00005 "Discovery", `claude-autopilot`
-  PRD 00203 "route PRDs") share only the word "discovery"; no reusable
-  code.
-- `[[distributed-plugin-supports-main]]` memory file is not implicated —
-  this PRD touches `gh search prs` query shape, not branch resolution.
-- No other portfolio hits scored above noise.
-
-Portfolio staleness (`engram status --scope portfolio`): memory stale=20
-dead=1, prd stale=85 dead=776, code stale=222 dead=690 — nonzero, so some
-portfolio hits may be against moved/deleted files.
+Topic queried: "catchup related context returns only the source PRD; filter
+self hits and widen query" (portfolio). Staleness: memory stale=20 dead=1,
+prd stale=81 dead=625, code stale=259 dead=690.
 
 ## GitHub State
 

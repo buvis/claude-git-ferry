@@ -1,6 +1,6 @@
 {
-  "phase": "paused",
-  "next_phase": "paused",
+  "phase": "build",
+  "next_phase": "build",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -46,8 +46,8 @@
       "00043-triage-r2-02af50e-skill-md-36-truncation-wordin-v1.md",
       "00044-triage-skill-md-step-3-says-to-prepend-triage-p-v1.md"
     ],
-    "catchup_completed_at": "2026-12-14T05:30:00Z",
-    "catchup_head_sha": "68d74dcdbfa4c80faf01d04c30ed55f2c939e6fe"
+    "catchup_completed_at": "2026-12-22T12:00:00Z",
+    "catchup_head_sha": "6f69a0bc1c0b3f776b4cda08c5b6753c84c3499b"
   },
   "prd": "00010-related-context-relevance-v1.md",
   "catchup_mode": "run",
@@ -59,7 +59,7 @@
   "lane_reason": "security_path",
   "lane_effective": "full",
   "tasks_total": 6,
-  "tasks_completed": 1,
+  "tasks_completed": 2,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -143,10 +143,26 @@
       "qwen_eligible": true,
       "description": "Create skills/catchup/scripts/related-context.sh and implement topic construction only (no engram calls, no filtering/widen yet \u2014 those are later tasks), driven by bats tests written first against the fixtures from task 1.\n\nLocation: skills/catchup/scripts/related-context.sh (new file); tests/related-context.bats (new file, topic-construction tests only in this task \u2014 later tasks add more @test blocks to the same file)\n\nReuse: skills/catchup/scripts/branch-diff.sh's shape (`set -e`, sourcing `lib/resolve-base.sh` via `source \"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/../../../lib\" && pwd)/resolve-base.sh\"` for the `--base` fallback, same relative path depth from skills/catchup/scripts/); skills/catchup/scripts/load-memories.sh's shape (`set -e`, exit 0 on every benign-absence path).\n\nContract (verbatim from the design doc's Interfaces & contracts section):\n- `related-context.sh [--base <branch>]`: run from the repo root. `--base <branch>` is the resolved base branch name (bare, no `origin/` prefix); when omitted, the script resolves it itself via `lib/resolve-base.sh`'s `resolve_base_branch`, exactly as branch-diff.sh does.\n- **Single wip PRD test**: exactly one `*.md` file directly under `docs/dev/project-management/prds/wip/`. Zero or 2+ -> no PRD-derived fragment.\n- **PRD fragment**: 1. If the PRD has a line matching `^### Problem Statement\\s*$`: take every line after it, skipping leading blank lines, until the next blank line or any line starting with `#`. Join the kept lines with single spaces, collapse internal whitespace runs to one space, trim, then cut to the first 300 characters. 2. Else take the PRD title: the first line matching `^# `, with the `# ` prefix stripped and trimmed. 3. If neither exists -> empty fragment.\n- **Branch fragment**: current branch name with a `feature/`-, `bugfix/`-, `release/`-, `hotfix/`-, `support/`-style `<prefix>/` stripped and `/`, `-`, `_` turned into spaces. On the default branch (current branch equals `$BASE`) or detached HEAD, the branch fragment is empty.\n- **Full topic** = branch fragment and PRD fragment joined with a single space when both are non-empty; whichever one is non-empty alone when only one is; empty when neither is -> no-topic line, no engram calls at all.\n- Gap-note line for this case (verbatim, PRD Feature \"Fixed output lines\"): `Related context: no topic (no feature branch and no single wip PRD).`\n- Exit: always `0`.\n\nDetails:\n- For this task only, stub out everything past topic construction: if the topic is non-empty, print it to stdout prefixed with nothing extra (e.g. just the topic string on one line) so tests can assert it directly \u2014 this stub output is replaced by the real engram-calling logic in the next task; do not print any of the four fixed gap/no-prior-art lines yet except the no-topic line, which belongs to this task's own contract.\n- Pass `--base` through to `resolve_base_branch` fallback only when not given.\n- The topic is untrusted input: build it into a shell variable and never interpolate it into a double-quoted string that gets re-evaluated; this task does not yet pass it to any external command, but the variable discipline must be in place from the start since task 4 (injection safety) builds on it.\n\nAcceptance criteria:\n- master + one wip PRD (`prd-problem.md`) yields the first Problem Statement paragraph, cut at 300 characters, not the title.\n- `prd-no-problem.md` yields its title.\n- feature branch contributes its cleaned branch name.\n- master + zero or multiple wip PRDs yields no topic and the no-topic line: `Related context: no topic (no feature branch and no single wip PRD).`\n\nVerify: `bats tests/related-context.bats` passes the topic-construction test cases written in this task.",
       "id": "2",
-      "status": "in_progress",
+      "status": "completed",
       "usage_at_start": 116824,
       "calls_at_start": 5,
-      "started_at": 1797231521
+      "started_at": 1797231521,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "qwen",
+          "preflight_outcome": "healthy",
+          "pipeline": "lean",
+          "self_deslop": "committed:9601e00",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests",
+          "review": "medium-retry:fixed"
+        }
+      ]
     },
     {
       "name": "TDD engram querying, row parsing, self-filtering and the single widen",
@@ -227,31 +243,10 @@
     "detail": null,
     "checked_at": "2026-12-14T07:30:00Z"
   },
-  "loop_entry": {
-    "entered_by": "loop",
-    "prd": "00010-related-context-relevance-v1.md",
-    "result": {
-      "stop": null,
-      "detail": "",
-      "prd": "00010-related-context-relevance-v1.md",
-      "source": "wip",
-      "parked": null,
-      "custody_pending": 0,
-      "lane_effective": "full",
-      "catchup": "full",
-      "design": "reuse",
-      "resume_target": "/work continues at first non-completed task 2",
-      "batch": "open"
-    }
-  },
   "catchup_probe": {
     "batch_id": "202512131200",
     "gh": "ok",
     "engram": "ok",
     "checked_at": "2026-12-17T15:55:07Z"
-  },
-  "pause_reason": {
-    "site": "host_implementation_provider",
-    "detail": "Task 2 includes unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL via llamacpp8002; host requires explicit verified review mapping. See reports/00010-related-context-relevance-v1-provider-blocker.md"
   }
 }

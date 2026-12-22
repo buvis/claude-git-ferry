@@ -34,3 +34,13 @@ existed. The reviewed snapshot `9601e00` passed all 12 tests. ShellCheck and
 `git diff --check ba5a17c^ 9601e00` passed. The installed resolver still has
 no Qwen mapping. The review was not dispatched pending the operator's route
 selection.
+
+## Resolved 2026-12-22 (Claude Code host)
+
+The missing mapping is an Autocodex restriction. The run resumed in Claude Code,
+whose per-task review does not depend on the implementor's provider. No mapping
+was changed and no provenance was relabeled. Review route: `autopilot:pat`
+subagent, `claude-sonnet-5-6` (the `sonnet-run.sh` helper failed to
+authenticate inside the sandbox). It raised 4 MEDIUM findings, fixed in
+`43c5a82` (tests) and `85412f4` (fix); the delta re-review returned
+`NO FINDINGS`. 17 of 17 tests pass and ShellCheck is clean.
