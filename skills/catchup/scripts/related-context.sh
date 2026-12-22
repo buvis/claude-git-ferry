@@ -1,6 +1,8 @@
 #!/bin/bash
-# Related-context topic construction: derive a search topic from the feature
-# branch name and/or a single wip PRD. No engram calls, no filtering.
+# Related context: derive a search topic from the feature branch name and/or a
+# single wip PRD, query engram, drop hits on that PRD itself and print the
+# section body or one fixed line. Always exits 0.
+# Usage: related-context.sh [--base <branch>], from the repo root.
 
 set -e
 
@@ -59,6 +61,62 @@ fi
 
 if [ -z "$TOPIC" ]; then
     echo "$NO_TOPIC_LINE"
-else
-    echo "$TOPIC"
+    exit 0
 fi
+
+if ! command -v engram >/dev/null; then
+    echo "Related context: engram unavailable (not on PATH)."
+    exit 0
+fi
+
+fail() {
+    echo "Related context: engram unavailable (index or query failed)."
+    exit 0
+}
+
+SELF=""
+if [ "${#prds[@]}" -eq 1 ]; then
+    SELF="$(git rev-parse --show-toplevel)/${prds[0]}"
+fi
+
+# Sets HITS to the rendered non-self rows of both scopes, repo first. A row is
+# rank, score, path:start-end, heading (tab separated). Any other line is a body
+# line, which is never rendered.
+query_pass() {
+    local repo portfolio
+    repo=$(engram query --scope repo "$1" -k 5) || fail
+    portfolio=$(engram query --scope portfolio "$1" -k 5) || fail
+    HITS=$(printf '%s\n' "$repo" "$portfolio" | SELF="$SELF" awk -F'\t' '
+        $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+\.[0-9][0-9][0-9][0-9]$/ && $3 ~ /^.+:[0-9]+-[0-9]+$/ {
+            path = $3
+            sub(/:[0-9]+-[0-9]+$/, "", path)
+            if (path != ENVIRON["SELF"]) print $3 " — " $2
+        }
+    ')
+}
+
+engram index >/dev/null || fail
+query_pass "$TOPIC"
+
+# widen once: query the single wip PRD's capability headings instead
+if [ -z "$HITS" ] && [ "${#prds[@]}" -eq 1 ] && [ -r "${prds[0]}" ]; then
+    WIDENED=$(awk '
+        sub(/^### Capability:[[:space:]]*/, "") {
+            sub(/[[:space:]]+$/, "")
+            if ($0 != "") line = (line == "" ? $0 : line " " $0)
+        }
+        END { print line }
+    ' "${prds[0]}")
+    if [ -n "$WIDENED" ]; then
+        TOPIC="$WIDENED"
+        query_pass "$TOPIC"
+    fi
+fi
+
+if [ -z "$HITS" ]; then
+    echo "Related context: no prior art found."
+    exit 0
+fi
+
+STALENESS=$(engram status --scope portfolio) || STALENESS="unavailable"
+printf '%s\n' "$HITS" "Topic queried: \"$TOPIC\"" "Staleness: $STALENESS"
