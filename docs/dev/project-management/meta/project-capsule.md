@@ -76,8 +76,7 @@ and explicitly defers to both 00002 and 00003 landing first; 00003 being
 stalled (not done) means 00015 stays blocked too.
 
 PRD 00010 (related-context-relevance) is IN PROGRESS in `wip/` (batch
-202512131200, build gate, cycle 1). Task 1 done. Task 2 is committed
-(ba5a17c, 5cbf1b6, 9601e00) and awaits its per-task review; tasks 3-6 pending.
+202512131200, review gate next, cycle 1). All 6 tasks built, head afefbcd.
 Task 2 was implemented by local Qwen. The pause over a missing Qwen review
 mapping was specific to the Autocodex host; resumed 2026-12-22 in Claude Code.
 

@@ -18,7 +18,8 @@
   Result: 8 findings (1 verified, 6 mocked, 1 unverified), all accepted by the operator.
   Report: `docs/dev/project-management/audit-results/agoge-2026-12-13.md`. Commit `dced43a`.
 >>> - [ ] Resume PRD 00010 related-context-relevance
-  Task 2 is done and reviewed (2026-12-22, Claude Code host). Tasks 3-6 and the review gate remain.
+  Tasks 1-6 are built (2026-12-22, head `afefbcd`, 216 of 216 bats ok). The review gate remains.
+  Run `/autopilot:run-autopilot` in a fresh session to start it.
   See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
   - [x] Verify the selected Qwen review route and record the implementation evidence.
   - [x] Rebuild the Task 2 review from its own commits and run it in a fresh session.
