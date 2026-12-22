@@ -81,3 +81,13 @@
 - Tess: interpreted "near-miss" prefix guard explicitly — `bugfix-urgent` (shares the word "bugfix" but has no `/`) must NOT have any prefix stripped.
 - Ivan (qwen): implemented prefix stripping as generic — anything before the first `/` is removed, not limited to the five named prefixes (`feature/`, `bugfix/`, `release/`, `hotfix/`, `support/`). This deviates from the Contract's named-prefix list; flagged for the per-task review (step 5.7) since no test in this task's suite exercises an unlisted prefix.
 - Ivan (qwen): `--base` is parsed only as the first argument pair (`$1`/`$2`).
+- Review fix (2026-12-22): the generic prefix stripping above is replaced by the five named prefixes. On a feature branch, an unreadable single wip PRD keeps the branch topic.
+
+### Tasks 3-6
+
+- Widen and self-filter key on "exactly one wip PRD". The design says "the PRD that supplied the PRD fragment"; they differ only for a PRD with no title and no Problem Statement.
+- Body lines are never rendered, so the script discards them.
+- Rows are split with `awk` on each tab, not `IFS=$'\t' read`, which merges consecutive tabs.
+- A failing `resolve_base_branch` or `git rev-parse` still exits non-zero, against "exit is always 0". No test covers this.
+- Rendered output has no header or blank lines; multi-line `engram status` output is printed verbatim.
+- SKILL.md omits `--base` when `branch-diff.sh` was skipped.
