@@ -20,15 +20,18 @@ fi
 BRANCH_TOPIC=""
 CURRENT=$(git branch --show-current)
 if [ -n "$CURRENT" ] && [ "$CURRENT" != "$BASE" ]; then
-    BRANCH_TOPIC="${CURRENT#*/}"
-    BRANCH_TOPIC=$(printf '%s' "$BRANCH_TOPIC" | tr '_-' '  ')
+    case "$CURRENT" in
+        feature/*|bugfix/*|release/*|hotfix/*|support/*) BRANCH_TOPIC="${CURRENT#*/}" ;;
+        *) BRANCH_TOPIC="$CURRENT" ;;
+    esac
+    BRANCH_TOPIC=$(printf '%s' "$BRANCH_TOPIC" | tr '/_-' '   ')
 fi
 
 PRD_TOPIC=""
 WIP_DIR="docs/dev/project-management/prds/wip"
 shopt -s nullglob
 prds=("$WIP_DIR"/*.md)
-if [ "${#prds[@]}" -eq 1 ]; then
+if [ "${#prds[@]}" -eq 1 ] && [ -r "${prds[0]}" ]; then
     f="${prds[0]}"
     PRD_TOPIC=$(awk '
         /^###[[:space:]]*Problem Statement[[:space:]]*$/ { found = 1; next }
@@ -38,10 +41,10 @@ if [ "${#prds[@]}" -eq 1 ]; then
         { line = (line == "" ? $0 : line " " $0) }
         END { print line }
     ' "$f")
-    PRD_TOPIC=$(printf '%s' "$PRD_TOPIC" | tr -s '[:space:]' ' ' | sed -e 's/^ //' -e 's/ $//')
-    if [ -z "$PRD_TOPIC" ]; then
+    if [[ ! "$PRD_TOPIC" =~ [^[:space:]] ]]; then
         PRD_TOPIC=$(grep -m1 '^# ' "$f" | sed 's/^#[[:space:]]*//')
     fi
+    PRD_TOPIC=$(printf '%s' "$PRD_TOPIC" | tr -s '[:space:]' ' ' | sed -e 's/^ //' -e 's/ $//')
     PRD_TOPIC="${PRD_TOPIC:0:300}"
 fi
 
