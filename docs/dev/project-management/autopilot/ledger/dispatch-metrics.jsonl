@@ -194,3 +194,13 @@
 {"id":"f7327eac","ended_at":1797973595,"elapsed_s":54,"outcome":"ok","detail":null}
 {"id":"3d24b762","kind":"pat","task":"2","queued_at":1797973601,"prompt_bytes":6277}
 {"id":"3d24b762","ended_at":1797973628,"elapsed_s":27,"outcome":"ok","detail":null}
+{"id":"2a22693d","kind":"tess","task":"3","queued_at":1797973668,"prompt_bytes":19286}
+{"id":"a2bb8a0e","kind":"tess","task":"3","queued_at":1797973673,"prompt_bytes":19356}
+{"id":"2a22693d","ended_at":1797973678,"elapsed_s":10,"outcome":"error","detail":null}
+{"id":"a2bb8a0e","ended_at":1797973912,"elapsed_s":239,"outcome":"ok","detail":null}
+{"id":"fa261736","kind":"ivan","task":"3","queued_at":1797973927,"prompt_bytes":19165}
+{"id":"fa261736","ended_at":1797974029,"elapsed_s":102,"outcome":"ok","detail":null}
+{"id":"13f3aa50","kind":"pat","task":"3","queued_at":1797974036,"prompt_bytes":28000}
+{"id":"13f3aa50","ended_at":1797974058,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"792e7c25","ended_at":1797974557,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797974557,"phase":"review","prd":"00010-related-context-relevance-v1.md"}
