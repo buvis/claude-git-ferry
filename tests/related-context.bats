@@ -409,6 +409,17 @@ Staleness: index fresh"
   assert_line_only "$FAILED_LINE"
 }
 
+@test "related-context: shell metacharacters in the topic reach engram query as one literal argument" {
+  mkdir -p "$WIP_DIR"
+  cp "$FIXTURES/prd-injection.md" "$WIP_DIR/prd-injection.md"
+  # joins the fixture's paragraph; creates ./pwned if the topic is ever evaluated
+  printf '%s\n' '$(touch pwned) `touch pwned`' >>"$WIP_DIR/prd-injection.md"
+
+  run_script
+  [ ! -e pwned ]
+  assert_topic 'Users reported a weird error: "unexpected token" near a `backtick` while running $(whoami) in their shell, and want catchup to handle that text safely. $(touch pwned) `touch pwned`'
+}
+
 @test "related-context: failing status keeps the results and reports staleness unavailable" {
   git checkout -q -b feature/my-topic
   wrap_engram
