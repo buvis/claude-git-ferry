@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **review-deps-prs**: discovery now runs a constant number of `gh search prs` calls instead of one `gh pr list` call per repo, so a rate-limited repo no longer drops out of triage silently and an archived repo's PRs are no longer listed.
 - **review-deps-prs**: discovery no longer aborts when a PR has a null or missing author, and the renovate/dependabot author-axis searches now chunk owners the same way the title search does, so an account with 7 or more owners no longer silently loses author-axis coverage.
 - **review-deps-prs**: dependency PR merges (individual and batch) are now gated on CI check status; red or pending PRs are skipped loudly with a follow-up hint instead of being merged on unprotected repos.
+- **catchup**: the Related context section no longer returns only the PRD its topic was built from; the topic now comes from that PRD's Problem Statement instead of its title, the PRD is filtered from the results, and one widened query runs before reporting no prior art.
 
 ## [0.5.2] - 2026-12-10
 

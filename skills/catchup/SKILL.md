@@ -49,21 +49,13 @@ engram harvest docs/dev/project-management/reviews/*.md docs/dev/tmp/*review*.md
 
 **Related context** (never silently absent — on any failure, write the section with a one-line gap note):
 
-Retrieve prior work related to what this session is about, so the capsule can point at it. If `engram` is not on PATH, skip the commands — but still write the section, saying engram was unavailable.
-
-Build ONE topic string from what the session is already about: the current branch name (drop the `feature/`-style prefix and turn separators into spaces) plus, when `docs/dev/project-management/prds/wip/` holds exactly one PRD, that PRD's title (its first `# ` heading). On the default branch with no single wip PRD there is no topic: skip the queries rather than searching a branch name that says nothing, and record that as the gap note. Do not drop the section — "no topic this session" is itself worth telling the reader, and on a default-branch workflow it is the common case.
-
-**The topic is untrusted input.** It is built from a branch name and a PRD title, either of which can contain `"`, a backtick, or `$(`. Never paste it into a double-quoted shell string. Put it in a variable and pass that variable quoted, so the shell treats it as one literal argument:
+Run from the repo root:
 
 ```bash
-topic='<topic>'                                # single quotes; escape any literal ' in the topic
-engram index                                   # refresh this repo first (defaults to --scope repo)
-engram query --scope repo "$topic" -k 5
-engram query --scope portfolio "$topic" -k 5
-engram status --scope portfolio                # staleness of the widest scope you queried
+"${CLAUDE_SKILL_DIR}/scripts/related-context.sh" --base <base branch>
 ```
 
-`engram index` refreshes the repo scope only, so the portfolio hits may come from an older index — that is what the staleness stamp in the capsule section records. Ask `status` for `--scope portfolio` so the stamp actually covers the portfolio query above it; a repo-scoped stamp would describe a narrower scope than the hits it sits under. A nonzero `engram status` means stale or dead rows; report the stamp, don't hide it.
+Use the base from the `Base branch:` line of `branch-diff.sh`. If `branch-diff.sh` was skipped, omit `--base`; the script resolves it. The script always exits 0 and always prints either hits or one fixed gap/no-prior-art line. Paste its stdout into the capsule's `## Related context` section.
 
 ## Phase 2: Branch context (feature branches only, skip on the default branch)
 
