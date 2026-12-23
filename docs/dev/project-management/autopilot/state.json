@@ -59,8 +59,8 @@
   "lane_reason": "security_path",
   "lane_effective": "full",
   "tasks_total": 9,
-  "tasks_completed": 6,
-  "cycle": 1,
+  "tasks_completed": 9,
+  "cycle": 2,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00004-harden-release-pipeline-v1-review-1.md::decision-gate",
@@ -72,7 +72,7 @@
   ],
   "phases_completed": [],
   "replan_count": 0,
-  "contract_card": "step: review cycle 1 of 00010-related-context-relevance-v1.md done; decision gate applied; rework tasks 7, 8, 9 queued and pending | invariants: resume at Phase 4's skip (\"Skip Phases 4 and 5 and resume at Phase 6 Dispatch rework\") and invoke /autopilot:work in rework mode on ids 7,8,9 at sonnet - do NOT re-review, do NOT hand off again; no rework design doc (no CRITICAL this cycle); full suite is `tests/lib/bats-core/bin/bats tests/` (216 ok at 1c8e53d); `dev/bin/release-checks` exit 1 is pre-existing shellcheck SC2337 in dev/bin/lint-plugin, outside this PRD | next: after /autopilot:work returns, `autopilot phase-done --outcome rework` then hand off review -> review for cycle 2 (cap 2)",
+  "contract_card": "step: rework cycle 1 of 00010-related-context-relevance-v1.md complete (tasks 7,8,9 reworked, committed, full suite 219/219 green); cycle advanced to 2 | invariants: review cycle 2 runs all three lenses (consensus/Alice, blind/Blake, doubt/Bob+Eve) against work_start_sha..HEAD; cap is 2 cycles \u2014 this is the last cycle before cap handling applies if it does not converge | next: `references/phase-review.md` for cycle 2 dispatch",
   "prd_budget_since": "2026-12-14T06:36:51Z",
   "design_mode": "run",
   "design_doc": "docs/dev/project-management/designs/00010-related-context-relevance-v1-design.md",
@@ -398,21 +398,86 @@
       "description": "### Findings (verbatim)\n- \ud83d\udfe0 skills/catchup/scripts/related-context.sh:23: The \"always exits 0 and always prints a line\" contract fails outside a git repository. Under `set -e`, `CURRENT=$(git branch --show-current)` exits 128 with empty stdout, and `git rev-parse --show-toplevel` at line 79 would do the same. The section then goes silently missing, although SKILL.md:58 promises a line and lists \"Not a git repo\" as a supported case. Guard both git calls and add a test. (found by: ALICE, BLAKE, BOB)\n- \ud83d\udfe0 skills/catchup/scripts/related-context.sh:121: The staleness stamp is thrown away whenever the index is stale. `engram status` exits 1 for stale files, dead rows or missing sources and still prints the stamp on stdout, but the script replaces that output with `Staleness: unavailable`. Keep stdout on nonzero exit and print \"unavailable\" only when stdout is empty. tests/related-context.bats:423-436 currently locks in the discard. (found by: ALICE, BLAKE)\n- \ud83d\udfe0 skills/catchup/scripts/related-context.sh:93: Body lines of surviving rows are always discarded and headings are never rendered. The PRD says a body line \"is kept or dropped with that row\". The awk prints only `path:range \u2014 score`, so findings-corpus bodies are lost. The test at tests/related-context.bats:297 expects the surviving row's body to be omitted, so it pins the deviation. (found by: BLAKE)\n",
       "model": "sonnet",
       "id": "7",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 127177,
+      "calls_at_start": 8,
+      "started_at": 1798013417,
+      "attempts": [
+        {
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "pipeline": "lean",
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": 1,
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 205113,
+      "calls_at_done": 121,
+      "done_at": 1798015408
     },
     {
       "name": "[D1] prose",
       "description": "### Findings (verbatim)\n- \ud83d\udfe0 skills/catchup/SKILL.md:55: The documented invocation uses the shell-invalid placeholder `<base branch>` instead of the quoted `$BASE` argument required by the design. (found by: BOB)\n",
       "model": "sonnet",
       "id": "8",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 205702,
+      "calls_at_start": 123,
+      "started_at": 1798015416,
+      "attempts": [
+        {
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "pipeline": "lean",
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": 1,
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 214341,
+      "calls_at_done": 136,
+      "done_at": 1798015492
     },
     {
       "name": "[D1] tests/fixtures/related-context/rows-mixed.tsv",
       "description": "### Findings (verbatim)\n- \u26aa tests/fixtures/related-context/rows-mixed.tsv:1: `rows-mixed.tsv` and `rows-self.tsv` are dead fixtures: no test references them. The PRD tree lists both, so either use them in a test or delete them and record the substitution. (found by: ALICE, BLAKE)\n",
       "model": "sonnet",
       "id": "9",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 215019,
+      "calls_at_start": 138,
+      "started_at": 1798015497,
+      "attempts": [
+        {
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "pipeline": "lean",
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": 1,
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 227833,
+      "calls_at_done": 154,
+      "done_at": 1798015572
     }
   ],
   "work_start_sha": "80ad63d60b83a809c04b6b5f492562f2ad7d60b5",
@@ -458,9 +523,5 @@
       "verdict": "pass"
     }
   ],
-  "rework_task_ids": [
-    "7",
-    "8",
-    "9"
-  ]
+  "rework_task_ids": []
 }

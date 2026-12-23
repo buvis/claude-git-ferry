@@ -214,3 +214,24 @@
 {"id":"e35cd398","ended_at":1797977156,"elapsed_s":817,"outcome":"error","detail":null}
 {"id":"21028300","ended_at":1797977180,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797977180,"phase":"review","prd":"00010-related-context-relevance-v1.md"}
+{"id":"d1bfc935","kind":"tess","task":"7","queued_at":1798013465,"prompt_bytes":25395}
+{"id":"39b06028","kind":"tess","task":"7","queued_at":1798013472,"prompt_bytes":25395}
+{"id":"39b06028","ended_at":1798013874,"elapsed_s":402,"outcome":"ok","detail":null}
+{"id":"589bd8ed","kind":"ivan","task":"7","queued_at":1798013933,"prompt_bytes":22737}
+{"id":"79435329","kind":"ivan","task":"7","queued_at":1798013936,"prompt_bytes":22737}
+{"id":"79435329","ended_at":1798015178,"elapsed_s":1242,"outcome":"ok","detail":null}
+{"id":"3015657d","kind":"pat","task":"7","queued_at":1798015239,"prompt_bytes":9671}
+{"id":"a34603d7","kind":"pat","task":"7","queued_at":1798015251,"prompt_bytes":9671}
+{"id":"a34603d7","ended_at":1798015306,"elapsed_s":55,"outcome":"ok","detail":null}
+{"id":"3a681072","kind":"pat","task":"8","queued_at":1798015456,"prompt_bytes":5121}
+{"id":"faa2b2c9","kind":"pat","task":"8","queued_at":1798015459,"prompt_bytes":5121}
+{"id":"faa2b2c9","ended_at":1798015470,"elapsed_s":11,"outcome":"ok","detail":null}
+{"id":"727b40d9","kind":"pat","task":"9","queued_at":1798015554,"prompt_bytes":5119}
+{"id":"42ca1111","kind":"pat","task":"9","queued_at":1798015557,"prompt_bytes":5119}
+{"id":"42ca1111","ended_at":1798015565,"elapsed_s":8,"outcome":"ok","detail":null}
+{"id":"d1bfc935","ended_at":1798016368,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"589bd8ed","ended_at":1798016368,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"3015657d","ended_at":1798016368,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"3a681072","ended_at":1798016368,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"727b40d9","ended_at":1798016368,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798016368,"phase":"review","prd":"00010-related-context-relevance-v1.md"}
