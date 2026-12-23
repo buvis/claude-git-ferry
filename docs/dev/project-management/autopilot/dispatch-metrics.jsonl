@@ -235,3 +235,11 @@
 {"id":"3a681072","ended_at":1798016368,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"id":"727b40d9","ended_at":1798016368,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798016368,"phase":"review","prd":"00010-related-context-relevance-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798025878,"phase":"review","prd":"00010-related-context-relevance-v1.md"}
+{"id":"0dd859cd","kind":"bob","task":"review-00010-c2","queued_at":1798026102,"prompt_bytes":29625}
+{"id":"9b8f6e6e","kind":"carl","task":"review-00010-c2","queued_at":1798026102,"prompt_bytes":23210}
+{"id":"72fa0825","kind":"carl","task":"review-00010-c2","queued_at":1798026371,"detail":"retry of 9b8f6e6e"}
+{"id":"9b8f6e6e","ended_at":1798026384,"elapsed_s":282,"outcome":"error","detail":"exit 1"}
+{"id":"72fa0825","ended_at":1798026384,"elapsed_s":13,"outcome":"error","detail":"retry: exit 1"}
+{"id":"0dd859cd","ended_at":1798026661,"elapsed_s":559,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798026837,"phase":"build","prd":"00010-related-context-relevance-v1.md"}

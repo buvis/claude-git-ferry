@@ -397,6 +397,43 @@
       "cycle": 2,
       "prd": "00008-search-dep-prs-v1.md",
       "op_id": "0b31579c3336-dd3"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R1 bba46cd R3 58e8207",
+      "op_id": "cd4337bfe392",
+      "prd": "00010-related-context-relevance-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "severity": "high",
+      "consensus": "3/3",
+      "issue": "R1: Prior R5 only partly fixed - the awk keeps just the first body line after a surviving row (keep_body = 0 after one print) and drops the rest, although the PRD says every non-row line is kept or dropped with its row. File: skills/catchup/scripts/related-context.sh:105",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00010-related-context-relevance-v1.md",
+      "op_id": "cd4337bfe392-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "severity": "high",
+      "consensus": "1/3",
+      "issue": "R3: Prior R1 remains partially unresolved - the new git probe accepts exit 0 with stdout false in a bare repository or inside .git, and the later unguarded git rev-parse --show-toplevel can still terminate the script under set -e with no section output. File: skills/catchup/scripts/related-context.sh:14",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00010-related-context-relevance-v1.md",
+      "op_id": "cd4337bfe392-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "severity": "medium",
+      "consensus": "2/3",
+      "issue": "R2: The outside-git-repo test accepts any single non-empty line, so a wrong gap note would still pass; assert the exact no-topic string. File: tests/related-context.bats:472",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00010-related-context-relevance-v1.md",
+      "op_id": "cd4337bfe392-dd2"
     }
   ]
 }
