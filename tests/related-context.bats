@@ -420,7 +420,7 @@ Staleness: index fresh"
   assert_topic 'Users reported a weird error: "unexpected token" near a `backtick` while running $(whoami) in their shell, and want catchup to handle that text safely. $(touch pwned) `touch pwned`'
 }
 
-@test "related-context: failing status keeps the results and reports staleness unavailable" {
+@test "related-context: failing status still reports the staleness text it printed to stdout" {
   git checkout -q -b feature/my-topic
   wrap_engram
   export STATUS_TEXT="partial status output"
@@ -432,6 +432,68 @@ Staleness: index fresh"
 $PWD/docs/adr/0002-index.md:120-188 — 0.6007
 /srv/portfolio/beta/README.md:40-55 — 1.0000
 Topic queried: \"my topic\"
+Staleness: partial status output"
+  assert_line_only "$expected"
+}
+
+@test "related-context: failing status with empty stdout reports staleness unavailable" {
+  git checkout -q -b feature/my-topic
+  wrap_engram
+  export STATUS_TEXT=""
+  export ENGRAM_STUB_FAIL_SUBCMD=status
+  export ENGRAM_STUB_ROWS="hit-repo.tsv;hit-portfolio.tsv"
+
+  run_script
+  expected="$PWD/docs/design/search notes.md:3-9 — 0.8123
+$PWD/docs/adr/0002-index.md:120-188 — 0.6007
+/srv/portfolio/beta/README.md:40-55 — 1.0000
+Topic queried: \"my topic\"
 Staleness: unavailable"
   assert_line_only "$expected"
+}
+
+@test "related-context: outside a git repo exits 0 and prints exactly one non-empty line" {
+  local orig_dir outside_dir
+  orig_dir="$PWD"
+  outside_dir="$(mktemp -d /tmp/related-context-outside.XXXXXX)"
+
+  cd "$outside_dir" || return 1
+  run bash -c 'bash "$@" 2>/dev/null' _ "$SCRIPT"
+  cd "$orig_dir" || return 1
+  rm -rf "$outside_dir"
+
+  [ "$status" -eq 0 ]
+  [ -n "$output" ]
+  [[ "$output" != *$'\n'* ]]
+}
+
+@test "related-context: a body line following a hit row is kept alongside that row, a row without one is unaffected" {
+  git checkout -q -b feature/my-topic
+  make_stub_path
+  cat >"$STUB_BIN/engram" <<EOF
+#!/usr/bin/env bash
+case "\$1" in
+  index) exit 0 ;;
+  status) exit 0 ;;
+  query)
+    if [ "\$3" = "repo" ]; then
+      printf '1\t0.9100\t%s/docs/notes.md:10-20\tNotes heading\n' "$PWD"
+      printf 'This is the retrieved body text for notes.md.\n'
+      printf '2\t0.8200\t%s/docs/other.md:1-5\tOther heading\n' "$PWD"
+    elif [ "\$3" = "portfolio" ]; then
+      printf '1\t0.7000\t%s/docs/third.md:30-40\tThird heading\n' "$PWD"
+      printf 'A different body text for third.md.\n'
+    fi
+    exit 0 ;;
+esac
+EOF
+  chmod +x "$STUB_BIN/engram"
+
+  run_script
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"$PWD/docs/notes.md:10-20 — 0.9100"* ]]
+  [[ "$output" == *"This is the retrieved body text for notes.md."* ]]
+  [[ "$output" == *"$PWD/docs/other.md:1-5 — 0.8200"* ]]
+  [[ "$output" == *"$PWD/docs/third.md:30-40 — 0.7000"* ]]
+  [[ "$output" == *"A different body text for third.md."* ]]
 }
