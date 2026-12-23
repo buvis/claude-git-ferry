@@ -373,7 +373,7 @@ Staleness: index fresh"
 
   run_script
   expected="$PWD/$WIP_DIR/00010-widen.md:1-12 — 0.9900
-body of the self chunk
+$(sed -n '2,8p' "$FIXTURES/self-only.tsv")
 $PWD/$WIP_DIR/00010-widen.md:40-60 — 0.4000
 trailing body of the second self chunk
 Topic queried: \"my topic\"
@@ -469,8 +469,36 @@ Staleness: unavailable"
   rm -rf "$outside_dir"
 
   [ "$status" -eq 0 ]
-  [ -n "$output" ]
-  [[ "$output" != *$'\n'* ]]
+  [ "$output" = "$NO_TOPIC_LINE" ]
+}
+
+@test "related-context: inside .git counts as no work tree and yields the no-topic line" {
+  git checkout -q -b feature/my-topic
+  cd .git || return 1
+  run_script
+  assert_line_only "$NO_TOPIC_LINE"
+}
+
+@test "related-context: every body line stays with its row and never crosses into the next scope" {
+  git checkout -q -b feature/my-topic
+  make_stub_path
+  cat >"$STUB_BIN/engram" <<'EOS'
+#!/usr/bin/env bash
+case "$1 $3" in
+  "query repo") printf '1\t0.9100\t/srv/a.md:1-2\tA\nfirst body\nsecond body\n' ;;
+  "query portfolio") printf 'portfolio preamble\n1\t0.7000\t/srv/b.md:3-4\tB\n' ;;
+  "status portfolio") echo "index fresh" ;;
+esac
+EOS
+  chmod +x "$STUB_BIN/engram"
+
+  run_script
+  assert_line_only "/srv/a.md:1-2 — 0.9100
+first body
+second body
+/srv/b.md:3-4 — 0.7000
+Topic queried: \"my topic\"
+Staleness: index fresh"
 }
 
 @test "related-context: a body line following a hit row is kept alongside that row, a row without one is unaffected" {

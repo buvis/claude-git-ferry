@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **review-deps-prs**: discovery no longer aborts when a PR has a null or missing author, and the renovate/dependabot author-axis searches now chunk owners the same way the title search does, so an account with 7 or more owners no longer silently loses author-axis coverage.
 - **review-deps-prs**: dependency PR merges (individual and batch) are now gated on CI check status; red or pending PRs are skipped loudly with a follow-up hint instead of being merged on unprotected repos.
 - **catchup**: the Related context section no longer returns only the PRD its topic was built from; the topic now comes from that PRD's Problem Statement instead of its title, the PRD is filtered from the results, and one widened query runs before reporting no prior art.
-- **catchup**: the Related context section now prints a line outside a git repository instead of dying under `set -e`, keeps the staleness text an `engram status` failure still wrote to stdout instead of discarding it, and keeps a surviving hit's body line alongside it instead of dropping every body line.
+- **catchup**: the Related context section now prints a line outside a git work tree instead of dying under `set -e`, keeps the staleness text an `engram status` failure still wrote to stdout instead of discarding it, and keeps all of a surviving hit's body lines alongside it instead of dropping them.
 
 ## [0.5.2] - 2026-12-10
 

@@ -11,7 +11,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../lib" && pwd)/resolve-base.
 
 NO_TOPIC_LINE="Related context: no topic (no feature branch and no single wip PRD)."
 
-if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+if [ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" != "true" ]; then
     echo "$NO_TOPIC_LINE"
     exit 0
 fi
@@ -85,14 +85,15 @@ if [ "${#prds[@]}" -eq 1 ]; then
 fi
 
 # Sets HITS to the rendered non-self rows of both scopes, repo first. A row is
-# rank, score, path:start-end, heading (tab separated). A line directly after a
-# surviving row is that row's body and is kept; a line directly after a dropped
-# (self) row, or any other non-row line, is dropped.
+# rank, score, path:start-end, heading (tab separated). Every non-row line after a
+# row is that row's body: kept with a surviving row, dropped with a self row.
+# Each scope is its own awk input, so a body never crosses into the next scope.
 query_pass() {
     local repo portfolio
     repo=$(engram query --scope repo "$1" -k 5) || fail
     portfolio=$(engram query --scope portfolio "$1" -k 5) || fail
-    HITS=$(printf '%s\n' "$repo" "$portfolio" | SELF="$SELF" awk -F'\t' '
+    HITS=$(SELF="$SELF" awk -F'\t' '
+        FNR == 1 { keep_body = 0 }
         $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+\.[0-9][0-9][0-9][0-9]$/ && $3 ~ /^.+:[0-9]+-[0-9]+$/ {
             path = $3
             sub(/:[0-9]+-[0-9]+$/, "", path)
@@ -100,11 +101,8 @@ query_pass() {
             if (keep_body) print $3 " — " $2
             next
         }
-        {
-            if (keep_body) print
-            keep_body = 0
-        }
-    ')
+        keep_body
+    ' <(printf '%s\n' "$repo") <(printf '%s\n' "$portfolio"))
 }
 
 engram index >/dev/null || fail
