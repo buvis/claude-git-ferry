@@ -91,3 +91,9 @@
 - A failing `resolve_base_branch` or `git rev-parse` still exits non-zero, against "exit is always 0". No test covers this.
 - Rendered output has no header or blank lines; multi-line `engram status` output is printed verbatim.
 - SKILL.md omits `--base` when `branch-diff.sh` was skipped.
+
+### Rework (cycle 1) — Tasks 7-9
+
+- Task 7 fixed: outside a git repo the script now exits 0 and prints the no-topic line instead of dying under `set -e`; a failing `engram status` keeps whatever staleness text it still wrote to stdout, falling back to "unavailable" only when stdout is empty; a body line directly following a surviving (non-self) hit row is now kept alongside it. This reverses the "body lines are never rendered" assumption from Tasks 3-6 above for surviving rows specifically; self rows and their bodies are still dropped together.
+- Task 7: `tests/related-context.bats:297`'s test and four other pre-existing tests (18, 24, 29, 30) pinned the old body-drop behavior with fixture rows that do carry a body line on a surviving row; updated their expected output to include that body line rather than leaving them inconsistent with the corrected script.
+- Task 9: `tests/fixtures/related-context/rows-mixed.tsv` and `rows-self.tsv` were unreferenced by any test; per the finding, deleted both rather than writing a test for them. The PRD's file tree (00010-related-context-relevance-v1.md) still lists them under Task 1 — left as-is (a historical plan artifact), recorded here as the actual substitution.
