@@ -18,8 +18,10 @@
   Result: 8 findings (1 verified, 6 mocked, 1 unverified), all accepted by the operator.
   Report: `docs/dev/project-management/audit-results/agoge-2026-12-13.md`. Commit `dced43a`.
 >>> - [ ] Resume PRD 00010 related-context-relevance
-  Tasks 1-6 are built (2026-12-22, head `afefbcd`, 216 of 216 bats ok). The review gate remains.
-  Run `/autopilot:run-autopilot` in a fresh session to start it.
+  Parked 2026-12-23 at the review cycle cap (2 of 2). The PRD is in `prds/hold/`.
+  The two HIGH findings are fixed after the cap (221 of 221 bats ok). No review covers that fix.
+  To close: review the fix in a fresh session, move the PRD to `prds/done/`, and close
+  triage stubs 00045, 00046 and 00047 in `prds/hold/`.
   See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
   - [x] Verify the selected Qwen review route and record the implementation evidence.
   - [x] Rebuild the Task 2 review from its own commits and run it in a fresh session.
