@@ -49,13 +49,15 @@ engram harvest docs/dev/project-management/reviews/*.md docs/dev/tmp/*review*.md
 
 **Related context** (never silently absent — on any failure, write the section with a one-line gap note):
 
+Set `$BASE` to the base from the `Base branch:` line of `branch-diff.sh`. If `branch-diff.sh` was skipped, omit `--base`; the script resolves it.
+
 Run from the repo root:
 
 ```bash
 "${CLAUDE_SKILL_DIR}/scripts/related-context.sh" --base "$BASE"
 ```
 
-Set `$BASE` to the base from the `Base branch:` line of `branch-diff.sh`. If `branch-diff.sh` was skipped, omit `--base`; the script resolves it. The script always exits 0 and always prints either hits or one fixed gap/no-prior-art line. Paste its stdout into the capsule's `## Related context` section.
+The script always exits 0 and always prints either hits or one fixed gap/no-prior-art line. Paste its stdout into the capsule's `## Related context` section.
 
 ## Phase 2: Branch context (feature branches only, skip on the default branch)
 
