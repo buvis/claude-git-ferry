@@ -11,6 +11,11 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../lib" && pwd)/resolve-base.
 
 NO_TOPIC_LINE="Related context: no topic (no feature branch and no single wip PRD)."
 
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "$NO_TOPIC_LINE"
+    exit 0
+fi
+
 BASE=""
 if [ "$1" = "--base" ]; then
     BASE="$2"
@@ -80,8 +85,9 @@ if [ "${#prds[@]}" -eq 1 ]; then
 fi
 
 # Sets HITS to the rendered non-self rows of both scopes, repo first. A row is
-# rank, score, path:start-end, heading (tab separated). Any other line is a body
-# line, which is never rendered.
+# rank, score, path:start-end, heading (tab separated). A line directly after a
+# surviving row is that row's body and is kept; a line directly after a dropped
+# (self) row, or any other non-row line, is dropped.
 query_pass() {
     local repo portfolio
     repo=$(engram query --scope repo "$1" -k 5) || fail
@@ -90,7 +96,14 @@ query_pass() {
         $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+\.[0-9][0-9][0-9][0-9]$/ && $3 ~ /^.+:[0-9]+-[0-9]+$/ {
             path = $3
             sub(/:[0-9]+-[0-9]+$/, "", path)
-            if (path != ENVIRON["SELF"]) print $3 " — " $2
+            keep_body = (path != ENVIRON["SELF"])
+            if (keep_body) print $3 " — " $2
+            after_row = 1
+            next
+        }
+        {
+            if (after_row && keep_body) print $0
+            after_row = 0
         }
     ')
 }
@@ -118,5 +131,8 @@ if [ -z "$HITS" ]; then
     exit 0
 fi
 
-STALENESS=$(engram status --scope portfolio) || STALENESS="unavailable"
+STALENESS=$(engram status --scope portfolio) || true
+if [ -z "$STALENESS" ]; then
+    STALENESS="unavailable"
+fi
 printf '%s\n' "$HITS" "Topic queried: \"$TOPIC\"" "Staleness: $STALENESS"

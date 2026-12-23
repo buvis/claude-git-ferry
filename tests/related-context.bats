@@ -285,6 +285,7 @@ CASES
 
   run_script
   expected="$PWD/docs/design/search notes.md:3-9 — 0.8123
+body text of the first hit
 $PWD/docs/adr/0002-index.md:120-188 — 0.6007
 /srv/portfolio/beta/README.md:40-55 — 1.0000
 Topic queried: \"my topic\"
@@ -294,7 +295,7 @@ beta: fresh"
   assert_calls "my topic"
 }
 
-@test "related-context: self rows and their body lines are dropped, lookalike paths survive in both scopes" {
+@test "related-context: self rows and their body lines are dropped, lookalike paths and bodies survive in both scopes" {
   git checkout -q -b feature/my-topic
   write_prd 00010-widen.md "### Capability: Alpha search"
   wrap_engram
@@ -303,6 +304,7 @@ beta: fresh"
   run_script
   wip="$WIP_DIR/00010-widen"
   expected="$PWD/docs/dev/project-management/prds/done/00010-widen.md:2-4 — 0.8000
+9	0.5000	/srv/under-survivor.md	body line under a surviving row
 $PWD/$wip.md.bak:5-6 — 0.7000
 /srv/mirror$PWD/$wip.md:7-8 — 0.6000
 $wip.md:9-10 — 0.5500
@@ -371,7 +373,9 @@ Staleness: index fresh"
 
   run_script
   expected="$PWD/$WIP_DIR/00010-widen.md:1-12 — 0.9900
+body of the self chunk
 $PWD/$WIP_DIR/00010-widen.md:40-60 — 0.4000
+trailing body of the second self chunk
 Topic queried: \"my topic\"
 Staleness: index fresh"
   assert_line_only "$expected"
@@ -429,6 +433,7 @@ Staleness: index fresh"
 
   run_script
   expected="$PWD/docs/design/search notes.md:3-9 — 0.8123
+body text of the first hit
 $PWD/docs/adr/0002-index.md:120-188 — 0.6007
 /srv/portfolio/beta/README.md:40-55 — 1.0000
 Topic queried: \"my topic\"
@@ -445,6 +450,7 @@ Staleness: partial status output"
 
   run_script
   expected="$PWD/docs/design/search notes.md:3-9 — 0.8123
+body text of the first hit
 $PWD/docs/adr/0002-index.md:120-188 — 0.6007
 /srv/portfolio/beta/README.md:40-55 — 1.0000
 Topic queried: \"my topic\"
@@ -470,17 +476,17 @@ Staleness: unavailable"
 @test "related-context: a body line following a hit row is kept alongside that row, a row without one is unaffected" {
   git checkout -q -b feature/my-topic
   make_stub_path
-  cat >"$STUB_BIN/engram" <<EOF
+  cat >"$STUB_BIN/engram" <<'EOF'
 #!/usr/bin/env bash
-case "\$1" in
+case "$1" in
   index) exit 0 ;;
   status) exit 0 ;;
   query)
-    if [ "\$3" = "repo" ]; then
+    if [ "$3" = "repo" ]; then
       printf '1\t0.9100\t%s/docs/notes.md:10-20\tNotes heading\n' "$PWD"
       printf 'This is the retrieved body text for notes.md.\n'
       printf '2\t0.8200\t%s/docs/other.md:1-5\tOther heading\n' "$PWD"
-    elif [ "\$3" = "portfolio" ]; then
+    elif [ "$3" = "portfolio" ]; then
       printf '1\t0.7000\t%s/docs/third.md:30-40\tThird heading\n' "$PWD"
       printf 'A different body text for third.md.\n'
     fi
