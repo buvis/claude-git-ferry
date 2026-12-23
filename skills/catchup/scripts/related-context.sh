@@ -98,12 +98,11 @@ query_pass() {
             sub(/:[0-9]+-[0-9]+$/, "", path)
             keep_body = (path != ENVIRON["SELF"])
             if (keep_body) print $3 " — " $2
-            after_row = 1
             next
         }
         {
-            if (after_row && keep_body) print $0
-            after_row = 0
+            if (keep_body) print
+            keep_body = 0
         }
     ')
 }
@@ -132,7 +131,4 @@ if [ -z "$HITS" ]; then
 fi
 
 STALENESS=$(engram status --scope portfolio) || true
-if [ -z "$STALENESS" ]; then
-    STALENESS="unavailable"
-fi
-printf '%s\n' "$HITS" "Topic queried: \"$TOPIC\"" "Staleness: $STALENESS"
+printf '%s\n' "$HITS" "Topic queried: \"$TOPIC\"" "Staleness: ${STALENESS:-unavailable}"
