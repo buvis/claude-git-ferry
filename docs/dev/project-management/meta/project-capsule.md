@@ -86,7 +86,11 @@ PRD 00013 (skill-hygiene-leftovers) is DONE (9/9 tasks, cycle 1).
 PRD 00014 (hard-stop-upstream-sync-review) is DONE (2/2 tasks, cycle 1, solo
 lane).
 
-Still in `prds/backlog/`: 00015-00019 and 00022-00024.
+Current: PRD 00015 (fix-github-state-output) is in `prds/wip/`, full lane
+(fast-track uncardable). The paragraph above calling it blocked is superseded:
+the PRD applies whether or not 00003 landed.
+
+Still in `prds/backlog/`: 00016-00019 and 00022-00024.
 
 Observations: `dev/bin/lint-plugin` can be blocked by warden on this host;
 codex is unavailable inside the nested sandbox (claude fallback used).
