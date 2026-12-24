@@ -75,7 +75,7 @@ the silent-success fetch. Genuine gap, not unreachable code.
 
 ## skills/catchup/scripts/github-state.sh
 
-Branches (14 total; `resolve_base_branch()`'s own tiers are covered
+Branches (27 total; `resolve_base_branch()`'s own tiers are covered
 separately above — this script uses `GH_STUB_DEFAULT_BRANCH` to drive it to
 `main` for the main-default cases below):
 
@@ -90,19 +90,37 @@ separately above — this script uses `GH_STUB_DEFAULT_BRANCH` to drive it to
 | 7 | Active-branch filter: branch_epoch < cutoff - branch excluded | `github-state: active-branch age filter includes recent branch and excludes old branch` | yes |
 | 8 | `LATEST_TAG` non-empty - print unreleased commit count against `$BASE_BRANCH` | `github-state: populated repo renders release v0.2.1`, `github-state: main-default repo reports unreleased count against main` | yes |
 | 9 | `LATEST_TAG` empty - prints "No releases found" | `github-state: no releases prints 'No releases found'` | yes |
-| 10 | `MASTER_FAIL_IDS` non-empty - print run list + fetch error log, against `$BASE_BRANCH` | (none) | no |
-| 11 | `MASTER_FAIL_IDS` empty - prints "(none)" for the default branch | `github-state: populated repo renders all sections`, `github-state: main-default repo renders main failures header` | yes |
+| 10 | `DEFAULT_FAIL_IDS` non-empty - print run list + fetch error log, against `$BASE_BRANCH` | `github-state: workflow name with spaces renders whole`, `github-state: multi-job failure prints an error excerpt per failed job` | yes |
+| 11 | `DEFAULT_FAIL_IDS` empty - prints "(none)" for the default branch | `github-state: populated repo renders all sections`, `github-state: main-default repo renders main failures header` | yes |
 | 12 | `CURRENT_BRANCH` != `$BASE_BRANCH` and != "detached" - enter per-current-branch block | `github-state: non-master branch failure block renders run list and error-log header`, `github-state: current-branch guard compares against detected default, not literal master` | yes |
 | 13 | `BRANCH_FAIL_IDS` non-empty - print run list + fetch error log | `github-state: non-master branch failure block renders run list and error-log header` | yes |
 | 14 | `BRANCH_FAIL_IDS` empty - prints "(none)" for branch | `github-state: non-master branch with no failures prints (none) for branch` | yes |
+| 15 | Detached HEAD - `CURRENT_BRANCH` is "detached", per-current-branch block skipped | `github-state: detached HEAD prints detached and skips the branch failures block` | yes |
+| 16 | `CURRENT_BRANCH` = `$BASE_BRANCH` - per-current-branch block skipped | `github-state: workflow name with spaces renders whole` (the run line prints exactly once) | yes |
+| 17 | PR `reviewDecision` empty - prints "none required" | `github-state: empty review decision and conclusion print fallback words` | yes |
+| 18 | Active-branch loop skips `origin` (the short name of `origin/HEAD`) | `github-state: origin/HEAD is not listed as an active branch` | yes |
+| 19 | Active-branch loop skips a literal `origin/HEAD` name | (none) | no |
+| 20 | Failed-job list fetch fails - prints "(could not fetch logs)" | (none) | no |
+| 21 | Run has no failed job - prints "(no failed jobs listed)" | `github-state: failed run with no failed job says so` | yes |
+| 22 | More than 3 failed jobs - only the first 3 get logs | (none) | no |
+| 23 | Job loop: empty `job_id` - `continue` | (none) | no |
+| 24 | Job log holds `##[error]` - per-job loop prints an excerpt for each failed job | `github-state: multi-job failure prints an error excerpt per failed job` | yes |
+| 25 | Job log holds no `##[error]` - prints the last 100 lines | (none) | no |
+| 26 | Job log fetch fails - prints "(could not fetch logs)" | (none) | no |
+| 27 | Workflow run `conclusion` empty - prints "running" | `github-state: empty review decision and conclusion print fallback words` | yes |
 
-**Coverage: 13/14 = 93%**
+**Coverage: 21/27 = 78%**
 
-Uncovered branch: branch 10 - the default-branch `*_FAIL_IDS` non-empty case
-(default-branch CI failures exist, triggering the run-list print and
-error-log fetch). The gh stub is never configured to return default-branch
-failure runs. This is a genuine gap, carried over unchanged from before PRD
-00002 — only the branch's target (literal `master` -> `$BASE_BRANCH`) changed.
+Uncovered branches: a literal `origin/HEAD` name (19 - git shortens that ref
+to `origin`, so branch 18 is the one that fires), both "(could not fetch logs)"
+paths (20, 26), the 3-job cap (22), the empty-`job_id` guard (23, defensive: an
+empty job list already returns at branch 21) and the last-100-lines fallback
+(25).
+
+`--repo` adds no branch. `github-state: every gh call after repo detection
+passes --repo` checks it. The `||` fallbacks on other `gh` and `git` calls (for
+example "(failed to fetch)" for a PR) are not counted as branches, and no test
+listed here covers them.
 
 ---
 
@@ -222,7 +240,7 @@ frontmatter, version agreement across `.claude-plugin/plugin.json`,
 `.claude-plugin/marketplace.json` and `CHANGELOG.md`, and the README skill
 table. Maintainer tooling, not a skill script.
 
-Branches (32 total):
+Branches (35 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
@@ -278,17 +296,19 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 |--------|----------|---------|---|-----------|
 | lib/resolve-base.sh | 8 | 8 | 100% | yes |
 | branch-diff.sh | 8 | 7 | 88% | yes |
-| github-state.sh | 14 | 13 | 93% | yes |
+| github-state.sh | 27 | 21 | 78% | no |
 | load-memories.sh | 6 | 5 | 83% | yes |
 | list-dep-prs.sh | 14 | 14 | 100% | yes |
 | watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |
 
-All eight scripts/files meet the 80% target. Uncovered branches are genuine
-gaps rather than unreachable code: branch-diff.sh's silent-success fetch
-against a reachable `origin/<default>` ref, github-state.sh's default-branch
-CI failures non-empty path (branch 10), watch-run.sh's `gh`-not-installed
+Seven of the eight scripts/files meet the 80% target; github-state.sh does
+not. Uncovered branches are genuine gaps (github-state.sh's branches 19 and 23
+are defensive guards): branch-diff.sh's silent-success fetch
+against a reachable `origin/<default>` ref, github-state.sh's log-fetch
+failures, 3-job cap, last-100-lines fallback and those two guards (its
+default-branch CI failures path, branch 10, is now covered), watch-run.sh's `gh`-not-installed
 preflight (already covered identically for github-state.sh) plus its
 untested `cancelled`/unrecognized `conclusion` branches, and
 dev/bin/lint-plugin's `script-ref` reverse scan running with an empty
