@@ -179,3 +179,30 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   # fields, must not pass.
   [ "$(grep -cxF -- "Run 9101: Build and Test — 2026-12-09 commit:abc12345" <<< "$output")" -eq 1 ]
 }
+
+@test "github-state: multi-job failure prints an error excerpt per failed job" {
+  export GH_STUB_LOG="$TEST_TEMP_DIR/gh-calls.log"
+  GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  # One header per failed job, none for the successful "build" job.
+  [ "$(grep -cxF -- "--- job: lint ---" <<< "$output")" -eq 1 ]
+  [ "$(grep -cxF -- "--- job: test (ubuntu-latest) ---" <<< "$output")" -eq 1 ]
+  [ "$(grep -c -- "--- job: " <<< "$output")" -eq 2 ]
+
+  # A block runs from its header to the next section header.
+  lint_block=$(awk '$0 == "--- job: lint ---" {f=1; next} /^(---|===) / {f=0} f' <<< "$output")
+  test_block=$(awk '$0 == "--- job: test (ubuntu-latest) ---" {f=1; next} /^(---|===) / {f=0} f' <<< "$output")
+
+  # Each block holds its own error line and the line before it, not the other's.
+  grep -qF -- "##[error] job 5001 failed: exit code 1" <<< "$lint_block"
+  grep -qF -- "job 5001: running step" <<< "$lint_block"
+  [ "$(grep -c -- "job 5002" <<< "$lint_block")" -eq 0 ]
+  grep -qF -- "##[error] job 5002 failed: exit code 1" <<< "$test_block"
+  grep -qF -- "job 5002: running step" <<< "$test_block"
+  [ "$(grep -c -- "job 5001" <<< "$test_block")" -eq 0 ]
+
+  # Each job log is requested from the detected repo; the passing job's is not.
+  grep -F -- "--job 5001" "$GH_STUB_LOG" | grep -qF -- "--repo buvis/claude-git-ferry"
+  grep -F -- "--job 5002" "$GH_STUB_LOG" | grep -qF -- "--repo buvis/claude-git-ferry"
+  [ "$(grep -c -- "--job 5003" "$GH_STUB_LOG")" -eq 0 ]
+}
