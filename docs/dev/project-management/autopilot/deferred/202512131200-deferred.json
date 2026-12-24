@@ -449,6 +449,15 @@
       "issue": "Branch tables still omit: watch-run.sh:65 rate-limit 0-guard (row 6 claims it covered, no test runs it), watch-run.sh:67 60s backoff cap, list-dep-prs.sh:48 unparseable search result. Counts and percentages are therefore too high.",
       "action": "Add the rows or the tests and recount.",
       "prd": "00016-fail-on-wrong-gh-queries-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "low",
+      "file": "N/A",
+      "issue": "Outside this repo and PRD scope: `project_memory_dir` in buvis/agent-skills (skills/review-prd-backlog/scripts/check_links.py, line 36) has the same defect, since it encodes only `/` and `.`. Record it as a follow-up there.",
+      "reason": "deferred by review-close",
+      "prd": "00017-fix-project-path-encoding-v1.md"
     }
   ]
 }
