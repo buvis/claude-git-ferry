@@ -37,6 +37,10 @@
 /plugin install git-ferry@claude-git-ferry
 ```
 
+## Platforms
+
+macOS and Linux only. Windows is not supported: the skills' helper scripts are bash, and CI tests them on macOS and Linux.
+
 ## Why "git-ferry"
 
 A ferry's job is unglamorous: get you from one bank to the other without losing cargo. These skills are the same — they shuttle you across branch boundaries, upstream drift, conflict resolution, and CI gates. Nothing flashy; just safe passage.
