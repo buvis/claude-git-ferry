@@ -35,30 +35,30 @@ echo ""
 
 # --- Open Issues (full bodies) ---
 echo "=== Open Issues ==="
-TOTAL_ISSUES=$(gh issue list --state open --json number -q 'length' --limit 200 2>/dev/null || echo "?")
+TOTAL_ISSUES=$(gh issue list --repo "$REPO" --state open --json number -q 'length' --limit 200 2>/dev/null || echo "?")
 echo "Total open: $TOTAL_ISSUES"
 echo ""
 
 echo "--- High Priority (bug/critical/urgent/P0/P1) ---"
-gh issue list --state open --label "bug" --limit 10 --json number,title,labels,updatedAt,body \
+gh issue list --repo "$REPO" --state open --label "bug" --limit 10 --json number,title,labels,updatedAt,body \
     -q '.[] | "### #\(.number) \(.title)\nupdated: \(.updatedAt[:10])\n\(.body[:500])\n"' 2>/dev/null || true
-gh issue list --state open --label "critical,urgent,P0,P1" --limit 10 --json number,title,labels,updatedAt,body \
+gh issue list --repo "$REPO" --state open --label "critical,urgent,P0,P1" --limit 10 --json number,title,labels,updatedAt,body \
     -q '.[] | "### #\(.number) \(.title)\nupdated: \(.updatedAt[:10])\n\(.body[:500])\n"' 2>/dev/null || true
 echo ""
 
 echo "--- Recent Issues (last 20) ---"
-gh issue list --state open --limit 20 --json number,title,labels,createdAt,body \
+gh issue list --repo "$REPO" --state open --limit 20 --json number,title,labels,createdAt,body \
     -q '.[] | "### #\(.number) \(.title) [created: \(.createdAt[:10])]\n\(.body[:300])\n"' 2>/dev/null || echo "(none)"
 echo ""
 
 # --- Open PRs (full bodies + review comments) ---
 echo "=== Open Pull Requests ==="
-PR_NUMBERS=$(gh pr list --state open --limit 20 --json number -q '.[].number' 2>/dev/null || echo "")
+PR_NUMBERS=$(gh pr list --repo "$REPO" --state open --limit 20 --json number -q '.[].number' 2>/dev/null || echo "")
 
 if [ -n "$PR_NUMBERS" ]; then
     for pr in $PR_NUMBERS; do
         echo "--- PR #$pr ---"
-        gh pr view "$pr" --json number,title,author,baseRefName,headRefName,createdAt,updatedAt,reviewDecision,isDraft,body,comments,reviews \
+        gh pr view "$pr" --repo "$REPO" --json number,title,author,baseRefName,headRefName,createdAt,updatedAt,reviewDecision,isDraft,body,comments,reviews \
             -q '"#\(.number) \(.title)\n← \(.headRefName) → \(.baseRefName) by \(.author.login)\ncreated: \(.createdAt[:10]), updated: \(.updatedAt[:10])\nreview: \(if (.reviewDecision // "") == "" then "none required" else .reviewDecision end), draft: \(.isDraft)\n\n\(.body[:1000])\n\nReview comments (\(.reviews | length)):\n" + ([.reviews[] | select(.body != "") | "  [\(.state)] \(.author.login): \(.body[:300])"] | join("\n")) + "\n\nComments (\(.comments | length)):\n" + ([.comments[] | "  \(.author.login): \(.body[:300])"] | join("\n"))' \
             2>/dev/null || echo "(failed to fetch)"
         echo ""
@@ -86,12 +86,12 @@ echo ""
 
 # --- Releases ---
 echo "=== Releases ==="
-gh release list --limit 3 --json tagName,publishedAt,isDraft,isPrerelease \
+gh release list --repo "$REPO" --limit 3 --json tagName,publishedAt,isDraft,isPrerelease \
     -q '.[] | "\(.tagName) (published: \(.publishedAt[:10]), draft: \(.isDraft), prerelease: \(.isPrerelease))"' \
     2>/dev/null || echo "(none)"
 echo ""
 
-LATEST_TAG=$(gh release list --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
+LATEST_TAG=$(gh release list --repo "$REPO" --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
 if [ -n "$LATEST_TAG" ]; then
     UNRELEASED=$(git rev-list "$LATEST_TAG..origin/$BASE_BRANCH" --count 2>/dev/null || echo "?")
     echo "Unreleased commits on $BASE_BRANCH since $LATEST_TAG: $UNRELEASED"
@@ -133,7 +133,7 @@ echo "=== Failed Workflow Runs ==="
 
 # Get recent failure run IDs on the default branch
 echo "--- $BASE_BRANCH failures ---"
-DEFAULT_FAIL_IDS=$(gh run list --branch "$BASE_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
+DEFAULT_FAIL_IDS=$(gh run list --repo "$REPO" --branch "$BASE_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
     -q '.[] | "\(.databaseId) \(.createdAt[:10]) \(.headSha[:8]) \(.workflowName)"' 2>/dev/null || echo "")
 
 if [ -n "$DEFAULT_FAIL_IDS" ]; then
@@ -157,7 +157,7 @@ echo ""
 # Failures on current branch
 if [ "$CURRENT_BRANCH" != "$BASE_BRANCH" ] && [ "$CURRENT_BRANCH" != "detached" ]; then
     echo "--- $CURRENT_BRANCH failures ---"
-    BRANCH_FAIL_IDS=$(gh run list --branch "$CURRENT_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
+    BRANCH_FAIL_IDS=$(gh run list --repo "$REPO" --branch "$CURRENT_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
         -q '.[] | "\(.databaseId) \(.createdAt[:10]) \(.headSha[:8]) \(.workflowName)"' 2>/dev/null || echo "")
 
     if [ -n "$BRANCH_FAIL_IDS" ]; then
@@ -180,7 +180,7 @@ fi
 
 # Overall latest runs
 echo "--- Latest workflow runs ---"
-gh run list --limit 5 --json workflowName,status,conclusion,headBranch,createdAt \
+gh run list --repo "$REPO" --limit 5 --json workflowName,status,conclusion,headBranch,createdAt \
     -q '.[] | "\(.workflowName) on \(.headBranch): \(.status)/\(if (.conclusion // "") == "" then "running" else .conclusion end) (\(.createdAt[:10]))"' \
     2>/dev/null || echo "(none)"
 echo ""
