@@ -49,27 +49,30 @@ than a new code path.
 
 ## skills/catchup/scripts/branch-diff.sh
 
-Branches (8 total; `resolve_base_branch()`'s own tiers are covered separately
+Branches (11 total; `resolve_base_branch()`'s own tiers are covered separately
 above):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
 | 1 | `CURRENT` empty - detached HEAD - exit 0 SKIP | `branch-diff: detached HEAD prints SKIP and exits 0` | yes |
 | 2 | `CURRENT` = resolved default branch - exit 0 SKIP | `branch-diff: on master prints SKIP and exits 0`, `branch-diff: on main-default repo's main branch prints SKIP` | yes |
-| 3 | `origin/<default>` exists - `BASE="origin/<default>"`, fetch succeeds silently | (none) | no |
+| 3 | `origin/<default>` exists - `BASE="origin/<default>"`, fetch succeeds silently | `branch-diff: live origin remote is fetched without WARN` | yes |
 | 4 | `origin/<default>` absent, local `<default>` present - `BASE="<default>"` (bare, no fetch attempted) | `branch-diff: no-remote repo prints no Fetching latest line` | yes |
 | 5 | Neither `origin/<default>` nor local `<default>` exists - exit 1 ERROR | `branch-diff: missing master base exits 1 with ERROR` | yes |
 | 6 | `BASE` is `origin/`-prefixed and the fetch fails - WARN printed, diff still completes | `branch-diff: dead origin remote prints WARN but still completes` | yes |
 | 7 | `git merge-base` finds no common ancestor - exit 1 ERROR (never a silent `set -e` death) | `branch-diff: no merge base between HEAD and base exits 1 with ERROR` | yes |
 | 8 | On feature branch - all output sections rendered | `branch-diff: feature branch prints info, stats, log, and diff sections`, `branch-diff: main-default feature branch produces a diff` | yes |
+| 9 | `BRANCH_DIFF_MAX_LINES` is not a whole number - WARN printed, limit falls back to 4000 | `branch-diff: a non-integer BRANCH_DIFF_MAX_LINES warns and keeps the default guard` | yes |
+| 10 | Changed lines over the limit - prints the `FULL_DIFF_OMITTED` marker instead of the diff | `branch-diff: branch over the line limit omits the full diff and prints the marker`, `branch-diff: default limit prints 4000 changed lines and omits 4001` | yes |
+| 11 | Changed lines at or under the limit - prints the full diff | `branch-diff: branch under the line limit still prints the full diff`, `branch-diff: default limit prints 4000 changed lines and omits 4001` | yes |
 
-**Coverage: 7/8 = 88%**
+**Coverage: 11/11 = 100%**
 
-Uncovered branch: a reachable `origin/<default>` ref whose fetch *succeeds*
-(branch 3). Every test that configures an `origin` remote either leaves it
-unfetched (so the resolved base stays local, branch 4) or fetches once and
-then kills the remote to exercise the WARN path (branch 6); none exercises
-the silent-success fetch. Genuine gap, not unreachable code.
+The `BRANCH_DIFF_MAX_LINES` override (`:-4000`) is a parameter default, not a
+branch. `branch-diff: BRANCH_DIFF_MAX_LINES lowers the limit` and
+`branch-diff: BRANCH_DIFF_MAX_LINES accepts an arbitrary limit` test it. The
+other tests in the file also add no branch: they pin how changed lines are
+counted, which base and fork point are used, and that the output goes to stdout.
 
 ---
 
@@ -302,7 +305,7 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | Script | Branches | Covered | % | Meets 80% |
 |--------|----------|---------|---|-----------|
 | lib/resolve-base.sh | 8 | 8 | 100% | yes |
-| branch-diff.sh | 8 | 7 | 88% | yes |
+| branch-diff.sh | 11 | 11 | 100% | yes |
 | github-state.sh | 27 | 25 | 93% | yes |
 | load-memories.sh | 6 | 5 | 83% | yes |
 | list-dep-prs.sh | 15 | 14 | 93% | yes |
@@ -312,7 +315,6 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 
 All eight scripts/files meet the 80% target. The uncovered branches are:
 
-- branch-diff.sh 3: a successful, silent fetch of a reachable `origin/<default>`.
 - github-state.sh 19 and 23: the literal `origin/HEAD` name and the empty
   `job_id` guard, both defensive.
 - load-memories.sh 2: a memory dir with no `.md` files.
