@@ -92,7 +92,8 @@ no deferred items). The paragraph above calling it blocked is superseded.
 PRD 00016 (fail-on-wrong-gh-queries) is DONE (5/5 tasks, cycle 1, solo lane;
 one MEDIUM deferred: `tests/README.md` branch tables still omit some branches).
 
-Still in `prds/backlog/`: 00017-00019 and 00022-00024.
+PRD 00017 (fix-project-path-encoding) is in `prds/wip/` (full lane, design
+skip). Still in `prds/backlog/`: 00018, 00019 and 00022-00024.
 
 Observations: `dev/bin/lint-plugin` can be blocked by warden on this host;
 codex is unavailable inside the nested sandbox (claude fallback used).

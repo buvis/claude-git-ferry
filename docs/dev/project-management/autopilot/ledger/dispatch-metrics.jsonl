@@ -375,3 +375,11 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1798129858,"phase":"done","prd":"00016-fail-on-wrong-gh-queries-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798129874,"phase":"done","prd":"00016-fail-on-wrong-gh-queries-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798129901,"phase":"build","prd":"00016-fail-on-wrong-gh-queries-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798129907,"phase":"build","prd":"00017-fix-project-path-encoding-v1.md"}
+{"id":"eeace56b","kind":"tess","task":"1","queued_at":1798129955,"prompt_bytes":8750}
+{"id":"eeace56b","ended_at":1798129995,"elapsed_s":40,"outcome":"ok","detail":null}
+{"id":"8ef948a8","kind":"ivan","task":"1","queued_at":1798130010,"prompt_bytes":7862}
+{"id":"8ef948a8","ended_at":1798130037,"elapsed_s":27,"outcome":"ok","detail":null}
+{"id":"116571c0","kind":"pat","task":"1","queued_at":1798130051,"prompt_bytes":9234}
+{"id":"116571c0","ended_at":1798130063,"elapsed_s":12,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798130266,"phase":"review","prd":"00017-fix-project-path-encoding-v1.md"}

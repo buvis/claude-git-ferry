@@ -1,17 +1,5 @@
-## 1: Add gh stub knobs and fixtures for github-state tests
+## 1: Encode every non-alphanumeric character in the load-memories project dir name
 
-- `GH_STUB_LOG` logs every call, including ones `GH_STUB_EXIT` then fails.
-- With `GH_STUB_EMPTY_REVIEW`, `run list` without `--branch` returns a run with an empty conclusion, ahead of other run-list knobs.
-
-## 2: Fix 1: detached HEAD prints detached
-
-- The default-branch failures header stays; only the current-branch block is skipped. The test expected `master`, corrected to the stub's `main`.
-
-## 4: Fix 3: per-job error excerpt
-
-- A run with no failed job prints `(no failed jobs listed)`.
-- `gh` errors in the per-job calls now go to stderr (no new `2>/dev/null ||` guard).
-
-## 8: Record the six fixes
-
-- `||` fallbacks on gh/git calls are not counted as branches in the README table; the practically unreachable guards are counted.
+- Only ASCII letters and digits are kept, matching the PRD's sed expression. Non-ASCII paths are not tested.
+- A second test (other punctuation) beyond the named one is in scope.
+- The new tests add no script branch, so tests/README.md names them in a note, not as branch rows.

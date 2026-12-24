@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "review",
+  "next_phase": "review",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -112,17 +112,17 @@
     "catchup_completed_at": "2026-12-24T14:53:00Z",
     "catchup_head_sha": "31bd30d8f697083b98e249642e80597403d4914f"
   },
-  "prd": "00016-fail-on-wrong-gh-queries-v1.md",
+  "prd": "00017-fix-project-path-encoding-v1.md",
   "catchup_mode": "run",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
   "session_model": "sonnet",
   "rework_cap": 2,
-  "lane": "solo",
-  "lane_reason": "no_production_code",
-  "lane_effective": "solo",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "lane": "full",
+  "lane_reason": "security_path",
+  "lane_effective": "full",
+  "tasks_total": 1,
+  "tasks_completed": 1,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -160,5 +160,67 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00016 done, handed off | invariants: batch 202512131200 preserved; next PRD starts a fresh build | next: build gate, references/phase-build.md (select 00017)"
+  "contract_card": "step: PRD 00017 build complete (1/1 task, bats 226/226, work range 811dfa3..a4fdf6b) | invariants: all review lenses run; SC2337 in dev/bin/lint-plugin is pre-existing and deferred | next: review gate, references/phase-review.md, cycle 1",
+  "prd_budget_since": "2026-12-24T16:31:47Z",
+  "design_mode": "skip",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00017-fix-project-path-encoding-v1.md",
+    "result": {
+      "stop": null,
+      "detail": "",
+      "prd": "00017-fix-project-path-encoding-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "full",
+      "catchup": "delta",
+      "design": "skip",
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "tasks": [
+    {
+      "name": "Encode every non-alphanumeric character in the load-memories project dir name",
+      "description": "Fix `load-memories.sh` so project memories are found when the project path contains `_` or another non-alphanumeric character. One commit: test, fix, tests/README.md, CHANGELOG.md.\n\nLocation: skills/catchup/scripts/load-memories.sh (line 8), tests/load-memories.bats, tests/README.md, CHANGELOG.md\n\nPremise: `list-task-sessions.sh` and `tests/list-task-sessions.bats` no longer exist (removed by PRD 00011); do not create them.\n\nContract (verbatim from the PRD):\n- Encode the path with `sed 's/[^a-zA-Z0-9]/-/g'` in `load-memories.sh`.\n- New test name: `load-memories: finds the memory dir for a project path containing an underscore`\n- In `tests/load-memories.bats` make the same replacement in the `enc=` helper and in the header comment (change whatever names `tr '/.' '-'`).\n- Do not change `pwd`.\n\nDetails:\n- Add the named test first and watch it fail on the unmodified script.\n- With `HOME` set to a scratch directory and cwd `<scratch>/my_proj`, memory placed under `<HOME>/.claude/projects/<scratch with / . _ as ->-my-proj/memory/fact.md`, `load-memories.sh` prints `--- fact.md ---`.\n- `CHANGELOG.md` `[Unreleased]` `### Fixed` gets an entry prefixed `**catchup**:` saying project memories are found for paths that contain `_` or other non-alphanumeric characters.\n- tests/README.md: update the load-memories.sh branch table only where it names tests or encoding that this change alters.\n\nAcceptance criteria:\n- `tests/lib/bats-core/bin/bats tests/load-memories.bats -f \"underscore\"` fails on the unmodified script.\n- `tests/lib/bats-core/bin/bats tests/load-memories.bats -f \"underscore\"` passes; `rg -n \"tr '/\\.' '-'\" skills tests` returns nothing.\n- `rg -n \"^- \\*\\*catchup\\*\\*: .*underscore|^- \\*\\*catchup\\*\\*: .*non-alphanumeric\" CHANGELOG.md` returns a hit in `[Unreleased]`.\n\nVerify: `tests/lib/bats-core/bin/bats tests/` passes; the two `shellcheck` commands of the \"Lint shell scripts\" step in `.github/workflows/ci.yml` exit 0.",
+      "files": [
+        "skills/catchup/scripts/load-memories.sh",
+        "tests/load-memories.bats",
+        "tests/README.md",
+        "CHANGELOG.md"
+      ],
+      "estimated_tokens": 68000,
+      "est_context_peak": 88000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 140073,
+      "calls_at_start": 19,
+      "started_at": 1798129945,
+      "attempts": [
+        {
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "pipeline": "lean",
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": null,
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 235898,
+      "calls_at_done": 59,
+      "done_at": 1798130072
+    }
+  ],
+  "work_start_sha": "811dfa377b32cff18ef37a3be8daf54074e7135a",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry"
 }
