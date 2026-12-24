@@ -7,18 +7,16 @@ Generated: 2026-12-24
 - **Runtime must not hardcode `master`.** git-ferry is published MIT on the buvis marketplace and runs on other people's repos, where `main` is the GitHub default. Detect the default branch dynamically (`git symbolic-ref refs/remotes/origin/HEAD` → `gh repo view` → ref existence → `master` fallback) via the shared `lib/resolve-base.sh` five-tier resolver PRD 00002 added. This overrides the global "master everywhere" rule. Exception: `dev/bin/release` is maintainer-only and may keep `git push origin master`.
 - **Fail-loud over silent "(none)".** `github-state.sh` must distinguish "query failed" from "genuinely empty" — a blanket `2>/dev/null || true` collapses both into the same output, which PRD 00003 is removing section by section in favor of explicit status capture and `(unavailable: ...)` markers.
 - **Helper scripts are pure shell, offline-testable.** The six helpers under `skills/**/scripts/` produce deterministic stdout from git/gh/filesystem state. `gh`-coupled scripts must be testable via a PATH-shadowing stub — never call real GitHub in tests.
-- **`list-task-sessions.sh` reads undocumented Claude Code internals** (`sessions-index.json` `.entries[]`, `~/.claude/tasks/<id>/*.json`). It fails LOUD (`schema_unexpected`, `index_unreadable`) when that layout drifts, vs benign skips (`no_project_data`, `no_tasks_dir`, `no_index`). v0.2.1 added this.
-
 ## Architecture Decisions
 
 - **Plugin = skills only.** No application code. Each skill is a `SKILL.md` plus optional `scripts/` and `references/`. Six skills: catchup, catchup-upstream, resolve-git-conflicts, review-deps-prs, sync-plan-issue, watch-ci.
-- **Deterministic work lives in bash scripts, not skill prose** (per ai-app-design rule): catchup delegates diff/github-state/memory-loading/task-restore to scripts.
+- **Deterministic work lives in bash scripts, not skill prose** (per ai-app-design rule): catchup delegates diff/github-state/memory-loading/related-context to scripts.
 - **Releases via `dev/bin/release`**: bumps version in 3 places (plugin.json, self marketplace.json, central buvis-plugins marketplace.json), stamps CHANGELOG, commits, tags, pushes both repos. Already runs `test_*.py` if any exist (none yet).
 
 ## Component Boundaries
 
-- `skills/catchup/scripts/`: branch-diff.sh, github-state.sh, load-memories.sh, list-task-sessions.sh, dump-tasks.sh (5 of the 6 tested scripts).
-- `skills/review-deps-prs/scripts/list-dep-prs.sh`: the 6th tested script.
+- `skills/catchup/scripts/`: branch-diff.sh, github-state.sh, load-memories.sh, related-context.sh.
+- `skills/review-deps-prs/scripts/list-dep-prs.sh`.
 - `dev/bin/release`: maintainer tooling (in shellcheck scope; preflight only looks for `test_*.py`, so it does NOT run the bats suite — gap, PRD 00004).
 - `tests/`: 33 bats tests, vendored bats-core v1.11.0 submodule, gh PATH stub, fixtures. Coverage by hand-enumerated branch tables in `tests/README.md` (80-100% per script) — those tables must be re-enumerated whenever script branches change.
 - `.github/workflows/ci.yml`: shellcheck + bats on ubuntu + macos matrix.
@@ -78,10 +76,9 @@ stalled (not done) means 00015 stays blocked too.
 PRD 00010 (related-context-relevance) STALLED at the cycle-2 review cap
 (`cap_regression`) and sits in `prds/hold/`; stubs 00045-00047 minted.
 
-PRD 00011 (retire-dead-task-restore) is IN PROGRESS in `wip/` (build gate).
-It removes catchup Phase 4 (task restore), `list-task-sessions.sh`,
-`dump-tasks.sh`, their suites and the `tests/fixtures/task-index/` fixtures.
-Until it lands, do not follow catchup Phase 4: the task tools do not exist.
+PRD 00011 (retire-dead-task-restore) is implemented and reviewed (cycle 1
+converged). It removed catchup's task-restore phase, its two reader scripts,
+their suites and fixtures.
 
 ## Related context
 
