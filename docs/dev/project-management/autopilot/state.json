@@ -1,6 +1,6 @@
 {
-  "phase": "review",
-  "next_phase": "review",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -146,7 +146,7 @@
   "lane_reason": "uncardable",
   "lane_effective": "full",
   "tasks_total": 3,
-  "tasks_completed": 2,
+  "tasks_completed": 3,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -168,7 +168,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00019-gate-release-on-removed-skill-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00019-gate-release-on-removed-skill-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -298,7 +300,30 @@
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 dev/bin/release-checks:14: The changelog parser ends `[Unreleased]` at any `## ` heading and accepts `[Unreleased]` prefixes, while the PRD contract and release-plugin end the section at `## [`. A non-bracketed `## ` line before `### Removed` would be refused. Match the exact opening heading and stop at the next `## [` as specified. Add regression tests for both boundaries. (found by: ALICE, BOB)\n",
       "model": "sonnet",
       "id": "3",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 150995,
+      "calls_at_start": 10,
+      "started_at": 1798134905,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": 1,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": null,
+          "pipeline": "lean",
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 174643,
+      "calls_at_done": 24,
+      "done_at": 1798134950
     }
   ],
   "work_start_sha": "723a229fde54fe280bcd7b87c0008e2e8e914fe5",
@@ -317,7 +342,7 @@
       "reason": "fixed by review-close"
     }
   ],
-  "contract_card": "step: review cycle 1 converged, decision gate applied, tail sweep task 3 queued; resume at Tail sweep step 3 (references/phase-review.md) | invariants: run /autopilot:work in rework mode on task 3 only; then finalize with phase-done --outcome converged, never --outcome rework; do not bump cycle or re-review; no push from the loop; bats 253 passed, 0 failed at 5e7e9cb | next: done gate after task 3 is completed",
+  "contract_card": "step: review converged at cycle 1, tail sweep done (task 3, 3b736f4) | invariants: do not re-review; no push from the loop; bats 255 passed, 0 failed, 0 skipped at 3b736f4; SC2337 in dev/bin/lint-plugin is pre-existing and deferred | next: done gate (references/phase-done.md)",
   "review_lenses": {
     "consensus": "done",
     "blind": "done",
