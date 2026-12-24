@@ -75,6 +75,7 @@ git for-each-ref --sort=-committerdate --format='%(refname:short) %(committerdat
     head -20 | \
     while read -r branch date relative; do
         [ "$branch" = "origin/HEAD" ] && continue
+        [ "$branch" = "origin" ] && continue
         branch_epoch=$(date -j -f "%Y-%m-%d" "$date" "+%s" 2>/dev/null || date -d "$date" "+%s" 2>/dev/null || echo "0")
         cutoff_epoch=$(date -v-14d "+%s" 2>/dev/null || date -d "14 days ago" "+%s" 2>/dev/null || echo "0")
         if [ "$branch_epoch" -ge "$cutoff_epoch" ] 2>/dev/null; then
