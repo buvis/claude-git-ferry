@@ -164,7 +164,7 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   [ "$status" -eq 0 ]
   grep -qx -- "Current branch: detached" <<< "$output"
   # The default-branch block is the only failures header left.
-  grep -q -- "--- master failures ---" <<< "$output"
+  grep -q -- "--- main failures ---" <<< "$output"
   [ "$(grep -c -- "failures ---" <<< "$output")" -eq 1 ]
   [ "$(grep -c -- "---  failures ---" <<< "$output")" -eq 0 ]
 }

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **catchup**: the GitHub survey prints `detached` on a detached HEAD instead of a blank branch name and every branch's failures
 - **catchup-upstream**: the skill stops after the review table and waits for the user's reply before it cherry-picks, merges or pushes
 - **watch-ci**: a failed run offers debugging from the collected logs instead of naming a skill this plugin does not ship
 - **sync-plan-issue**: the issue body goes to a temp file of its own, not to a fixed path in /tmp, so two sessions cannot post each other's text

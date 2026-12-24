@@ -25,7 +25,8 @@ REPO=$(gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null) || {
     exit 1
 }
 
-CURRENT_BRANCH=$(git branch --show-current 2>/dev/null || echo "detached")
+CURRENT_BRANCH=$(git branch --show-current 2>/dev/null)
+CURRENT_BRANCH=${CURRENT_BRANCH:-detached}
 BASE_BRANCH=$(resolve_base_branch)
 
 echo "=== GitHub State for $REPO ==="
