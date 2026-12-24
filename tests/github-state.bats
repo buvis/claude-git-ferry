@@ -244,3 +244,38 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   grep -q -- "/running" <<< "$runs_block"
   [ "$(grep -c -- "/ (" <<< "$runs_block")" -eq 0 ]
 }
+
+@test "github-state: every gh call after repo detection passes --repo" {
+  export GH_STUB_LOG="$TEST_TEMP_DIR/gh-calls.log"
+  # A non-default branch with failures on both branches reaches every call site.
+  git -C "$TEST_TEMP_DIR" checkout -q -b feature/add-tests
+  # Wrap the stub so the detected repo name can vary: a hardcoded --repo value
+  # must not pass.
+  make_stub_path
+  cat > "$STUB_BIN/gh" <<EOF
+#!/usr/bin/env bash
+if [ "\$1 \$2" = "repo view" ]; then
+  "$STUBS/gh" "\$@" | sed "s|buvis/claude-git-ferry|\$STUB_REPO_NAME|g"
+else
+  exec "$STUBS/gh" "\$@"
+fi
+EOF
+  chmod +x "$STUB_BIN/gh"
+
+  for repo in acme/widget buvis/claude-git-ferry; do
+    : > "$GH_STUB_LOG"
+    STUB_REPO_NAME="$repo" GH_STUB_MASTER_FAIL=1 GH_STUB_BRANCH_FAIL=1 GH_STUB_DEFAULT_BRANCH=master run bash "$SCRIPT"
+    [ "$status" -eq 0 ]
+    grep -qxF -- "=== GitHub State for $repo ===" <<< "$output"
+
+    # Guard against passing vacuously: each kind of call was logged.
+    for call in "issue list" "pr list" "pr view" "release list" "run list" "run view"; do
+      grep -q -- "^$call " "$GH_STUB_LOG"
+    done
+
+    offenders=$(grep -vE -- "^(repo view|auth status)( |$)" "$GH_STUB_LOG" | grep -vE -- "--repo $repo( |$)" || true)
+    echo "gh calls without --repo $repo:"
+    echo "$offenders"
+    [ -z "$offenders" ]
+  done
+}
