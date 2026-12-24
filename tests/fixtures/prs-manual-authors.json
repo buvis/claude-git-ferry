@@ -1,0 +1,83 @@
+[
+  {
+    "number": 501,
+    "title": "Update README",
+    "author": { "login": "mallory", "is_bot": false },
+    "labels": [],
+    "createdAt": "2026-11-10T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/501",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  },
+  {
+    "number": 502,
+    "title": "[security] urgent",
+    "author": { "login": "mallory", "is_bot": false },
+    "labels": [],
+    "createdAt": "2026-11-11T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/502",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  },
+  {
+    "number": 503,
+    "title": "Bump lodash from 4.17.20 to 4.17.21",
+    "author": { "login": "mallory", "is_bot": false },
+    "labels": [],
+    "createdAt": "2026-11-12T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/503",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  },
+  {
+    "number": 504,
+    "title": "Update parser",
+    "author": { "login": "renovate", "is_bot": true },
+    "labels": [],
+    "createdAt": "2026-11-13T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/504",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  },
+  {
+    "number": 505,
+    "title": "Refactor parser",
+    "author": { "login": "renovate", "is_bot": true },
+    "labels": [],
+    "createdAt": "2026-11-14T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/505",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  },
+  {
+    "number": 506,
+    "title": "chore(deps): update x",
+    "author": { "login": "app/renovate" },
+    "labels": [],
+    "createdAt": "2026-11-15T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/506",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  },
+  {
+    "number": 507,
+    "title": "chore(deps): update x",
+    "author": { "login": "renovate[bot]" },
+    "labels": [],
+    "createdAt": "2026-11-16T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/507",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  },
+  {
+    "number": 508,
+    "title": "chore(deps): update x",
+    "author": { "login": "app/dependabot" },
+    "labels": [],
+    "createdAt": "2026-11-17T10:00:00Z",
+    "url": "https://github.com/buvis/claude-git-ferry/pull/508",
+    "repository": { "nameWithOwner": "buvis/claude-git-ferry" }
+  },
+  {
+    "number": 509,
+    "title": "chore(deps): update x",
+    "author": { "login": "dependabot[bot]" },
+    "labels": [],
+    "createdAt": "2026-11-18T10:00:00Z",
+    "url": "https://github.com/acme/org-repo/pull/509",
+    "repository": { "nameWithOwner": "acme/org-repo" }
+  }
+]

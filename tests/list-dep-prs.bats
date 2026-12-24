@@ -49,6 +49,27 @@ SCRIPT="$BATS_TEST_DIRNAME/../skills/review-deps-prs/scripts/list-dep-prs.sh"
 STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
 FIX="$BATS_TEST_DIRNAME/fixtures"
 
+# Print the PR lines of $output that match a jq filter, keys in output order.
+listed() { # listed <jq-filter>
+  printf '%s\n' "$output" | jq -cR "fromjson? | $1"
+}
+
+# Make the title query replay prs-manual-authors.json rewritten by a jq filter.
+# Every other call goes to the shared stub.
+stub_title_query() { # stub_title_query <jq-filter>
+  jq "$1" "$FIX/prs-manual-authors.json" >"$TEST_TEMP_DIR/title-prs.json"
+  make_stub_path
+  cat >"$STUB_BIN/gh" <<EOF
+#!/usr/bin/env bash
+if [[ "\$1 \$2" == "search prs" && "\$*" == *"--match title"* ]]; then
+  cat "$TEST_TEMP_DIR/title-prs.json"
+  exit 0
+fi
+exec "$STUBS/gh" "\$@"
+EOF
+  chmod +x "$STUB_BIN/gh"
+}
+
 @test "list-dep-prs: happy path prints the full exact grouped output ending with Gap count: 0" {
   PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
@@ -57,13 +78,14 @@ FIX="$BATS_TEST_DIRNAME/fixtures"
   # matches no dependency pattern and must never reach the output; checked
   # separately below too, but a mismatch here would also break the exact
   # match.
-  pr_101=$(jq -c '.[] | select(.number == 101)' "$FIX/search-prs-renovate.json")
-  pr_202=$(jq -c '.[] | select(.number == 202)' "$FIX/search-prs-dependabot.json")
-  pr_301=$(jq -c '.[] | select(.number == 301)' "$FIX/search-prs-title.json")
-  pr_302=$(jq -c '.[] | select(.number == 302)' "$FIX/search-prs-title.json")
-  pr_303=$(jq -c '.[] | select(.number == 303)' "$FIX/search-prs-title.json")
-  pr_304=$(jq -c '.[] | select(.number == 304)' "$FIX/search-prs-title.json")
-  pr_305=$(jq -c '.[] | select(.number == 305)' "$FIX/search-prs-title.json")
+  # Each line carries `class` as its last key.
+  pr_101=$(jq -c '.[] | select(.number == 101) | . + {class: "bot"}' "$FIX/search-prs-renovate.json")
+  pr_202=$(jq -c '.[] | select(.number == 202) | . + {class: "bot"}' "$FIX/search-prs-dependabot.json")
+  pr_301=$(jq -c '.[] | select(.number == 301) | . + {class: "manual"}' "$FIX/search-prs-title.json")
+  pr_302=$(jq -c '.[] | select(.number == 302) | . + {class: "manual"}' "$FIX/search-prs-title.json")
+  pr_303=$(jq -c '.[] | select(.number == 303) | . + {class: "manual"}' "$FIX/search-prs-title.json")
+  pr_304=$(jq -c '.[] | select(.number == 304) | . + {class: "manual"}' "$FIX/search-prs-title.json")
+  pr_305=$(jq -c '.[] | select(.number == 305) | . + {class: "manual"}' "$FIX/search-prs-title.json")
 
   # group_by(.repository.nameWithOwner) sorts groups and (via the
   # unique_by dedupe feeding it) sorts each group's rows by PR number;
@@ -320,7 +342,57 @@ EOF
   run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [[ "$output" == *"pull/401"* ]]
+  [ "$(listed 'select(.number == 401) | .class')" = '"manual"' ]
   [[ "$output" == *"=== Gap count: 0 ==="* ]]
+}
+
+@test "list-dep-prs: a non-bot author with a dependency title is classed manual" {
+  GH_STUB_MANUAL_PRS=1 PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+
+  # Output order: repository, then PR number.
+  expected=$(jq -c 'sort_by(.repository.nameWithOwner, .number) | .[]
+    | select(.title == "Update README" or .title == "[security] urgent"
+        or .title == "Bump lodash from 4.17.20 to 4.17.21")
+    | . + {class: "manual"}' "$FIX/prs-manual-authors.json")
+  [ "$(wc -l <<<"$expected")" -eq 3 ]
+  [ "$(listed 'select(.author.login == "mallory")')" = "$expected" ]
+}
+
+@test "list-dep-prs: a renovate login without the bot marker is classed manual" {
+  GH_STUB_MANUAL_PRS=1 PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+
+  # The fixture marks this author "is_bot": true, which must not count.
+  # "Refactor parser" matches neither the bot list nor a title pattern.
+  expected=$(jq -c '.[] | select(.title == "Update parser") | . + {class: "manual"}' "$FIX/prs-manual-authors.json")
+  [ -n "$expected" ]
+  [ "$(listed 'select(.author.login == "renovate")')" = "$expected" ]
+
+  # Other logins that only resemble a listed bot get the same treatment.
+  for login in "dependabot" "app/renovate-fork" "xdependabot[bot]"; do
+    stub_title_query "map(select(.author.login == \"renovate\") | .author.login = \"$login\")"
+    run --separate-stderr bash "$SCRIPT"
+    [ "$status" -eq 0 ]
+    [ "$(listed "select(.author.login == \"$login\") | [.title, .class]")" = '["Update parser","manual"]' ]
+  done
+}
+
+@test "list-dep-prs: the four bot logins are classed bot" {
+  GH_STUB_MANUAL_PRS=1 PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+
+  # Output order: repository, then PR number.
+  expected=$(printf '%s\n' \
+    '["renovate[bot]","bot"]' '["dependabot[bot]","bot"]' \
+    '["app/renovate","bot"]' '["app/dependabot","bot"]')
+  [ "$(listed 'select(.title == "chore(deps): update x") | [.author.login, .class]')" = "$expected" ]
+
+  # A bot login is enough on its own: the title need not match a pattern.
+  stub_title_query 'map(select(.title == "chore(deps): update x") | .title = "Refactor parser")'
+  run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(listed 'select(.title == "Refactor parser") | [.author.login, .class]')" = "$expected" ]
 }
 
 @test "list-dep-prs: the script header notes that search results can be seconds-stale" {

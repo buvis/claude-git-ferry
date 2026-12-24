@@ -28,6 +28,8 @@
 #   GH_STUB_EMPTY_REVIEW  if non-empty, `pr view` returns PRs with an empty
 #                         reviewDecision and `run list` without `--branch` returns
 #                         a run with an empty conclusion.
+#   GH_STUB_MANUAL_PRS   if non-empty, the `search prs` query that carries
+#                        `--match title` returns prs-manual-authors.json.
 set -euo pipefail
 
 if [[ -n "${GH_STUB_LOG:-}" ]]; then
@@ -281,7 +283,11 @@ case "$cmd $sub" in
                 echo "gh stub: search prs (title-keywords query) failed" >&2
                 exit 1
             fi
-            emit search-prs-title.json
+            if [[ -n "${GH_STUB_MANUAL_PRS:-}" ]]; then
+                emit prs-manual-authors.json
+            else
+                emit search-prs-title.json
+            fi
         else
             echo "gh stub: unsupported invocation: $*" >&2
             exit 1
