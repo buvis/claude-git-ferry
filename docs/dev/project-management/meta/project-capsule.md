@@ -24,6 +24,10 @@ Generated: 2026-12-24
 
 ## Active Work
 
+Current wip: PRD 00018 (cap-branch-diff-size): size guard in `branch-diff.sh`
+(`BRANCH_DIFF_MAX_LINES`, `FULL_DIFF_OMITTED`), catchup Phase 2 rewrite, bats
+tests and changelog. Full lane (uncardable), design skipped.
+
 Autopilot batch 202512131200. PRD 00002 (dynamic-default-branch) is DONE
 (merged to master, commit range ending e1d4b3c..2e5e460); its review cycle 2
 closed at the rework cap on a regression, which triggered a `cap_regression`

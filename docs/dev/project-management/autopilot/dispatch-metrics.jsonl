@@ -395,3 +395,25 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798131176,"phase":"done","prd":"00017-fix-project-path-encoding-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798131191,"phase":"done","prd":"00017-fix-project-path-encoding-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798131217,"phase":"build","prd":"00017-fix-project-path-encoding-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798131222,"phase":"build","prd":"00018-cap-branch-diff-size-v1.md"}
+{"id":"4d7148d9","kind":"tess","task":"1","queued_at":1798131291,"prompt_bytes":12921}
+{"id":"4d7148d9","ended_at":1798131393,"elapsed_s":102,"outcome":"ok","detail":null}
+{"id":"d9790e43","kind":"devon","task":"1","queued_at":1798131405,"prompt_bytes":1999}
+{"id":"d9790e43","ended_at":1798131497,"elapsed_s":92,"outcome":"ok","detail":null}
+{"id":"6e97541e","kind":"tess","task":"1","queued_at":1798131503,"prompt_bytes":6462}
+{"id":"6e97541e","ended_at":1798131810,"elapsed_s":307,"outcome":"ok","detail":null}
+{"id":"67e07000","kind":"ivan","task":"1","queued_at":1798131831,"prompt_bytes":18444}
+{"id":"67e07000","ended_at":1798131889,"elapsed_s":58,"outcome":"ok","detail":null}
+{"id":"3fb83cb4","kind":"pat","task":"1","queued_at":1798131939,"prompt_bytes":16833}
+{"id":"3fb83cb4","ended_at":1798131962,"elapsed_s":23,"outcome":"ok","detail":null}
+{"id":"e424dff7","kind":"ivan","task":"1","queued_at":1798131973,"prompt_bytes":6444}
+{"id":"e424dff7","ended_at":1798132007,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"2cef63a5","kind":"pat","task":"1","queued_at":1798132029,"prompt_bytes":4314}
+{"id":"2cef63a5","ended_at":1798132042,"elapsed_s":13,"outcome":"ok","detail":null}
+{"id":"298847d0","kind":"ivan","task":"2","queued_at":1798132058,"prompt_bytes":6713}
+{"id":"298847d0","ended_at":1798132080,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"62bc9b82","kind":"ivan","task":"3","queued_at":1798132093,"prompt_bytes":6812}
+{"id":"62bc9b82","ended_at":1798132112,"elapsed_s":19,"outcome":"error","detail":"test file missing from allowlist"}
+{"id":"57846555","kind":"ivan","task":"3","queued_at":1798132115,"prompt_bytes":7037}
+{"id":"57846555","ended_at":1798132162,"elapsed_s":47,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798132370,"phase":"review","prd":"00018-cap-branch-diff-size-v1.md"}
