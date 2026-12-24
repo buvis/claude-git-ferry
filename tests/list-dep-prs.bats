@@ -54,20 +54,27 @@ listed() { # listed <jq-filter>
   printf '%s\n' "$output" | jq -cR "fromjson? | $1"
 }
 
-# Make the title query replay prs-manual-authors.json rewritten by a jq filter.
-# Every other call goes to the shared stub.
-stub_title_query() { # stub_title_query <jq-filter>
-  jq "$1" "$FIX/prs-manual-authors.json" >"$TEST_TEMP_DIR/title-prs.json"
+# Make the search queries whose arguments contain <args> print <payload> and
+# exit 0. Every other call goes to the shared stub.
+stub_query() { # stub_query <args> <payload>
+  printf '%s\n' "$2" >"$TEST_TEMP_DIR/query-payload"
   make_stub_path
   cat >"$STUB_BIN/gh" <<EOF
 #!/usr/bin/env bash
-if [[ "\$1 \$2" == "search prs" && "\$*" == *"--match title"* ]]; then
-  cat "$TEST_TEMP_DIR/title-prs.json"
+if [[ "\$1 \$2" == "search prs" && "\$*" == *"$1"* ]]; then
+  cat "$TEST_TEMP_DIR/query-payload"
   exit 0
 fi
 exec "$STUBS/gh" "\$@"
 EOF
   chmod +x "$STUB_BIN/gh"
+}
+
+# Make the title query replay prs-manual-authors.json rewritten by a jq filter.
+stub_title_query() { # stub_title_query <jq-filter>
+  local payload
+  payload=$(jq "$1" "$FIX/prs-manual-authors.json")
+  stub_query "--match title" "$payload"
 }
 
 @test "list-dep-prs: happy path prints the full exact grouped output ending with Gap count: 0" {
@@ -114,6 +121,17 @@ EOF
   PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [[ "$output" != *"pull/306"* ]]
+
+  # Human PRs that carry a pattern word, but not at the start of the title.
+  # "Update README" is the control: it matches, so it must be the only one.
+  stub_title_query '.[0] as $pr
+    | ["Update README", "Fix speed bump bug", "Please update docs", "chore: tidy",
+       "Improve security docs", "Revert chore(deps): x", "Revert fix(deps): x",
+       "Document [security] prefix"]
+    | to_entries | map($pr + {number: (600 + .key), title: .value})'
+  run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(listed 'select(.author.login == "mallory") | .title')" = '"Update README"' ]
 }
 
 @test "list-dep-prs: renovate-author query returning an empty array omits its PR from output" {
@@ -208,6 +226,7 @@ EOF
 set -euo pipefail
 FIX="$FIX"
 if [[ "\$1 \$2" == "api user/repos" ]]; then
+  printf '%s\n' "\$*" >>"$TEST_TEMP_DIR/api-calls.log"
   cat "\$FIX/user-repos-scope-guard.json"
   exit 0
 fi
@@ -236,6 +255,9 @@ EOF
   [[ "$output" != *"pull/304"* ]]
   [[ "$output" == *"--- buvis/claude-git-ferry ---"* ]]
   [[ "$output" == *"pull/101"* ]]
+
+  # Without --paginate the guard would drop every repo past the first page.
+  [[ "$(<"$TEST_TEMP_DIR/api-calls.log")" == *"--paginate"* ]]
 }
 
 @test "list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker and the matching --limit" {
@@ -246,8 +268,16 @@ EOF
   # user-repos.json's two owners fit in one author-axis chunk, so the axis
   # still names its owner chunk like the title-keywords axis does.
   [[ "$output" == *"(truncated: renovate-author[owners: buvis,acme] query, limit 1)"* ]]
+  [[ "$output" == *"(truncated: dependabot-author[owners: buvis,acme] query, limit 1)"* ]]
   [ -f "$TEST_TEMP_DIR/search-calls.log" ]
   grep -q -- "--limit 1" "$TEST_TEMP_DIR/search-calls.log"
+
+  # search-prs-title.json has exactly 7 rows; the author fixtures have fewer.
+  GIT_FERRY_DEP_PR_LIMIT=7 PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"(truncated: title-keywords[owners: buvis,acme] query, limit 7)"* ]]
+  [[ "$output" != *"(truncated: renovate-author"* ]]
+  [[ "$output" != *"(truncated: dependabot-author"* ]]
 }
 
 @test "list-dep-prs: a failed title-keywords query reports unavailable (named by owner chunk) and Gap count 1, other queries still print" {
@@ -260,6 +290,17 @@ EOF
   # renovate-author and dependabot-author queries still ran and printed.
   [[ "$output" == *"pull/101"* ]]
   [[ "$output" == *"pull/202"* ]]
+
+  # Output that is not a JSON array is a failed query too, even at exit 0.
+  for payload in 'not json' '{"message":"x"}'; do
+    stub_query "--match title" "$payload"
+    run --separate-stderr bash "$SCRIPT"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"(unavailable: title-keywords[owners: buvis,acme] query)"* ]]
+    [[ "$output" == *"=== Gap count: 1 ==="* ]]
+    [[ "$output" == *"pull/101"* ]]
+    [[ "$output" == *"pull/202"* ]]
+  done
 }
 
 @test "list-dep-prs: both author queries failing reports two unavailable markers, Gap count 2, title results still print" {
@@ -309,11 +350,21 @@ EOF
   [ "$dependabot_calls" -eq 2 ]
 
   while IFS= read -r call; do
-    if [[ "$call" == *"--author app/renovate"* || "$call" == *"--author app/dependabot"* ]]; then
-      owner_count=$(grep -o -- "--owner" <<<"$call" | wc -l)
-      [ "$owner_count" -le 6 ]
-    fi
+    max_owners=2
+    if [[ "$call" == *"--author "* ]]; then max_owners=6; fi
+    owner_count=$(grep -o -- "--owner" <<<"$call" | wc -l)
+    [ "$owner_count" -le "$max_owners" ]
   done <"$call_log"
+
+  # Title queries carry at most 2 owners each: 2 + 2 + 2 + 1.
+  [ "$(grep -c -- "--match title" "$call_log")" -eq 4 ]
+
+  # The chunks of each axis cover every owner exactly once.
+  all_owners=$(printf -- '--owner o%s\n' 1 2 3 4 5 6 7)
+  for axis in "--author app/renovate" "--author app/dependabot" "--match title"; do
+    axis_owners=$(grep -- "$axis" "$call_log" | grep -o -- "--owner [^ ]*" | sort)
+    [ "$axis_owners" = "$all_owners" ]
+  done
 }
 
 @test "list-dep-prs: a PR with a null author does not abort the run and still matches by title" {
@@ -359,6 +410,19 @@ EOF
   [ "$(listed 'select(.author.login == "mallory")')" = "$expected" ]
 }
 
+@test "list-dep-prs: a non-bot login returned by an author query is classed manual" {
+  # The class comes from the login, not from the query that found the PR.
+  # "Refactor parser" (#505) matches no title pattern, so it is not listed.
+  non_bots=$(jq 'map(select(.author.login == "mallory" or .author.login == "renovate"))' "$FIX/prs-manual-authors.json")
+  expected=$(printf '%s\n' '[502,"manual"]' '[504,"manual"]' '[501,"manual"]' '[503,"manual"]')
+  for axis in "--author app/renovate" "--author app/dependabot"; do
+    stub_query "$axis" "$non_bots"
+    run --separate-stderr bash "$SCRIPT"
+    [ "$status" -eq 0 ]
+    [ "$(listed 'select(.number > 500) | [.number, .class]')" = "$expected" ]
+  done
+}
+
 @test "list-dep-prs: a renovate login without the bot marker is classed manual" {
   GH_STUB_MANUAL_PRS=1 PATH="$STUBS:$PATH" run --separate-stderr bash "$SCRIPT"
   [ "$status" -eq 0 ]
@@ -370,7 +434,8 @@ EOF
   [ "$(listed 'select(.author.login == "renovate")')" = "$expected" ]
 
   # Other logins that only resemble a listed bot get the same treatment.
-  for login in "dependabot" "app/renovate-fork" "xdependabot[bot]"; do
+  for login in "dependabot" "app/renovate-fork" "xdependabot[bot]" \
+    "renovatefan" "dependabot-evil" "renovate[bot]x" "renovate-x[bot]"; do
     stub_title_query "map(select(.author.login == \"renovate\") | .author.login = \"$login\")"
     run --separate-stderr bash "$SCRIPT"
     [ "$status" -eq 0 ]
