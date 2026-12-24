@@ -39,8 +39,9 @@
   No test shows that the model reads the marker and loads only the diffs it needs.
   Setup: a scratch repo with a feature branch of more than 4000 changed lines.
   Pass: the session does not run the full `git diff` again and reads selected files only.
-- [ ] Run PRD 00022 require-bot-author-batch-merge
+- [x] Run PRD 00022 require-bot-author-batch-merge
   HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
   Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
-- [ ] Run PRD 00023 fence-remote-text-in-catchup
+- [x] Run PRD 00023 fence-remote-text-in-catchup
 - [ ] Run PRD 00024 harden-upstream-remote-step
+  Parked 2026-12-24 at the review cycle cap. The PRD is in `prds/hold/`; stubs 00048 to 00050.
