@@ -243,3 +243,9 @@
 {"id":"72fa0825","ended_at":1798026384,"elapsed_s":13,"outcome":"error","detail":"retry: exit 1"}
 {"id":"0dd859cd","ended_at":1798026661,"elapsed_s":559,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798026837,"phase":"build","prd":"00010-related-context-relevance-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798122044,"phase":"build","prd":"00011-retire-dead-task-restore-v1.md"}
+{"id":"50f74d10","kind":"ivan","task":"1","queued_at":1798122408,"prompt_bytes":11563}
+{"id":"50f74d10","ended_at":1798122457,"elapsed_s":49,"outcome":"ok","detail":null}
+{"id":"a30c0fa1","kind":"pat","task":"1","queued_at":1798122484,"prompt_bytes":37552}
+{"id":"a30c0fa1","ended_at":1798122516,"elapsed_s":32,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798122776,"phase":"review","prd":"00011-retire-dead-task-restore-v1.md"}

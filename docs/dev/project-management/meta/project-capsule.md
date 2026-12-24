@@ -1,6 +1,6 @@
 # Project Capsule: git-ferry
 
-Generated: 2026-12-22
+Generated: 2026-12-24
 
 ## Key Invariants
 
@@ -75,27 +75,29 @@ Backlog PRD `00015-fix-github-state-output-v1.md` targets the same file as
 and explicitly defers to both 00002 and 00003 landing first; 00003 being
 stalled (not done) means 00015 stays blocked too.
 
-PRD 00010 (related-context-relevance) is IN PROGRESS in `wip/` (batch
-202512131200, review gate next, cycle 1). All 6 tasks built, head afefbcd.
-Task 2 was implemented by local Qwen. The pause over a missing Qwen review
-mapping was specific to the Autocodex host; resumed 2026-12-22 in Claude Code.
+PRD 00010 (related-context-relevance) STALLED at the cycle-2 review cap
+(`cap_regression`) and sits in `prds/hold/`; stubs 00045-00047 minted.
+
+PRD 00011 (retire-dead-task-restore) is IN PROGRESS in `wip/` (build gate).
+It removes catchup Phase 4 (task restore), `list-task-sessions.sh`,
+`dump-tasks.sh`, their suites and the `tests/fixtures/task-index/` fixtures.
+Until it lands, do not follow catchup Phase 4: the task tools do not exist.
 
 ## Related context
 
-- `.../engram/docs/dev/project-management/reviews/00003-engram-findings-corpus-v1-audit.md:38-47` — 0.0159, earlier decision on catchup's harvest glob.
-- Other hits were the wip PRD itself or bare transcript turns.
+- No related prior work: hits were the wip PRD itself, two bare transcript turns and one unrelated `claude-autopilot` function.
 
-Topic queried: "catchup related context returns only the source PRD; filter
-self hits and widen query" (portfolio). Staleness: memory stale=20 dead=1,
-prd stale=81 dead=625, code stale=259 dead=690.
+Topic queried: "Retire catchup task-restore phase built on tools that no longer
+exist" (repo and portfolio). Staleness: memory stale=23 dead=1, prd stale=66
+dead=481, code stale=269 dead=690.
 
 ## GitHub State
 
 - 1 open issue (#3: Renovate onboarding PR #2 still unmerged, blocking all
   dependency updates — not actionable by this PRD, just a standing nag).
 - 1 open PR (#2, Renovate onboarding, untouched since 2026-10-30).
-- CI and CodeQL green on master as of 2026-12-13 (latest 3 CI runs and 2
-  CodeQL runs all success); no failed workflow runs.
+- CI green on master as of 2026-12-13, CodeQL as of 2026-12-24; no failed
+  workflow runs.
 - No releases found via `gh release list` (tags exist but `gh release create`
   still isn't run — PRD 00004, unchanged since last capsule).
 

@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "review",
+  "next_phase": "review",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -49,10 +49,10 @@
       "00046-triage-r1-prior-r5-only-partly-fixed-the-awk-ke-v1.md",
       "00047-triage-r3-prior-r1-remains-partially-unresolved-v1.md"
     ],
-    "catchup_completed_at": "2026-12-22T12:00:00Z",
-    "catchup_head_sha": "6f69a0bc1c0b3f776b4cda08c5b6753c84c3499b"
+    "catchup_completed_at": "2026-12-24T14:25:00Z",
+    "catchup_head_sha": "a9028d5705c40f76c51511c1dac42edcff8d419d"
   },
-  "prd": "00010-related-context-relevance-v1.md",
+  "prd": "00011-retire-dead-task-restore-v1.md",
   "catchup_mode": "run",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
@@ -61,8 +61,8 @@
   "lane": "full",
   "lane_reason": "security_path",
   "lane_effective": "full",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "tasks_total": 1,
+  "tasks_completed": 1,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -87,5 +87,99 @@
     "engram": "ok",
     "checked_at": "2026-12-17T15:55:07Z"
   },
-  "contract_card": "step: 00010-related-context-relevance-v1 stalled at the cycle-2 cap-out (cap_regression); PRD moved to prds/hold/, 3 cap-overflow deferrals migrated, stubs 00045-00047 minted | invariants: the batch keeps draining \u2014 a cap_regression stall is per-PRD, never a batch halt; no custody was captured for this site, so no `autopilot custody` command applies; state is already reset (phase/next_phase build, cycle 1) | next: `references/phase-build.md` Phase 0 \u2014 select the next PRD from wip/ (empty) then backlog/"
+  "contract_card": "step: PRD 00011 build done (1/1 task, commit 1b1b3a1; bats 209/209) | invariants: review range starts at work_start_sha 52cadcc (foreign 00010 closeout excluded); dev/bin/lint-plugin NOT run (warden blocks it), do not work around; codex and nested `claude -p` both fail here (sandbox / Keychain), use native reviewers | next: review gate, cycle 1, `references/phase-review.md`",
+  "prd_budget_since": "2026-12-24T14:20:43Z",
+  "design_mode": "run",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00011-retire-dead-task-restore-v1.md",
+    "result": {
+      "stop": null,
+      "detail": "",
+      "prd": "00011-retire-dead-task-restore-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "full",
+      "catchup": "full",
+      "design": "run",
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "design_doc": "docs/dev/project-management/designs/00011-retire-dead-task-restore-v1-design.md",
+  "autonomous_decisions": [
+    {
+      "issue": "design choice for retiring catchup task restore",
+      "action": "delete Phase 4, both task readers, their suites and fixtures; skill edit and script removal in one commit",
+      "reason": "lint-plugin fails on an unreferenced script; review found 0 blockers; codex unavailable (nested sandbox), claude fallback",
+      "cycle": 1,
+      "severity": "low"
+    },
+    {
+      "issue": "a foreign commit 52cadcc (PRD 00010 closeout) landed after work_start_sha was captured",
+      "action": "moved work_start_sha to 52cadcc so the review range holds only PRD 00011 commits",
+      "reason": "the foreign commit is docs-only and precedes the task commit",
+      "cycle": 1,
+      "severity": "low"
+    }
+  ],
+  "tasks": [
+    {
+      "name": "Retire catchup's task-restore phase, its readers and their tests",
+      "description": "Delete catchup Phase 4 (task restore), its two reader scripts, their bats suites and fixtures; update tests docs; record the removal. ONE commit, `fix(catchup): ...`: this replaces the PRD's per-phase commit boundaries, because `dev/bin/lint-plugin` fails on an unreferenced script and the old suites fail without the scripts. This is a pure deletion with no new behavior, so no new test is written; the checks under Verify are the proof.\n\nLocation: skills/catchup/SKILL.md, skills/catchup/scripts/, tests/, CHANGELOG.md. Find targets by heading or `rg`, never by line number.\n\nPremise: `rg -n \"list-task-sessions|dump-tasks\" skills` hits only Phase 4 of `skills/catchup/SKILL.md` and the two scripts; if not, skip and report. `rg -l \"list-task-sessions|dump-tasks|task-index\" tests` lists no file other than `tests/list-task-sessions.bats`, `tests/dump-tasks.bats`, `tests/load-memories.bats` and `tests/README.md`; if it does, skip and report.\n\nContract (verbatim from the design doc):\n\n`skills/catchup/SKILL.md`:\n- Delete from the `## Phase 4: Restore tasks` heading up to, not including, `## Phase 5: Report`.\n- Rename `## Phase 5: Report` to `## Phase 4: Report`.\n- Change every other `Phase 5` to `Phase 4` (Phase 1 Sources list, the `**Recent default branch:**` paragraph, the Error handling table row for `ERROR: Cannot find ... branch`). Find them with `rg -n \"Phase 5\"`.\n- Frontmatter and all other text stay as is.\n\nDelete (`git rm`): `skills/catchup/scripts/list-task-sessions.sh`, `skills/catchup/scripts/dump-tasks.sh`, `tests/list-task-sessions.bats`, `tests/dump-tasks.bats`, `tests/fixtures/task-index/` (3 files).\n\n`tests/README.md`:\n- Delete the sections `## skills/catchup/scripts/list-task-sessions.sh` and `## skills/catchup/scripts/dump-tasks.sh`, each with its trailing `---`.\n- Delete the two Summary rows `| list-task-sessions.sh |` and `| dump-tasks.sh |`.\n- Change `All ten scripts/files meet the 80% target.` to `All eight scripts/files meet the 80% target.`\n\n`tests/load-memories.bats`, header comment lines after the `MEMORY_DIR = ...` line, replaced by:\n`# (the script encodes pwd with `tr '/.' '-'`).`\n\n`CHANGELOG.md`, new `### Removed` heading under `## [Unreleased]`, after the `### Fixed` block and before `## [0.5.2]`:\n`- **catchup**: catchup no longer restores tasks from the previous session, because the task tools and task store it relied on no longer exist.`\n\nAcceptance criteria:\n- `rg -n \"TaskCreate|TaskUpdate|list-task-sessions|dump-tasks|Restored N tasks|Phase 5\" skills/catchup/SKILL.md` returns nothing; `rg -n \"^## Phase\" skills/catchup/SKILL.md` shows Phases 1 to 4.\n- `rg -n \"list-task-sessions|dump-tasks\" skills` returns nothing; `rg --files skills/catchup/scripts` lists neither script.\n- `rg -n \"list-task-sessions|dump-tasks|task-index\" tests` returns nothing; `tests/lib/bats-core/bin/bats tests/load-memories.bats` green.\n- `rg -n \"^- \\*\\*catchup\\*\\*: .*restore\" CHANGELOG.md` returns a hit inside the `[Unreleased]` section.\n- `rg -n \"TaskCreate|TaskUpdate|TaskList|TaskGet|TodoWrite|list-task-sessions|dump-tasks\" skills tests README.md` returns nothing; `rg -n \"^## Phase\" skills/catchup/SKILL.md` shows Phases 1 to 4; `tests/lib/bats-core/bin/bats tests/` green.\n\nVerify: run every acceptance command, then `dev/bin/lint-plugin` prints `LINT: ok`.",
+      "files": [
+        "skills/catchup/SKILL.md",
+        "skills/catchup/scripts/list-task-sessions.sh",
+        "skills/catchup/scripts/dump-tasks.sh",
+        "tests/list-task-sessions.bats",
+        "tests/dump-tasks.bats",
+        "tests/fixtures/task-index/sessions-index.json",
+        "tests/fixtures/task-index/tasks/sess-newer/task-1.json",
+        "tests/fixtures/task-index/tasks/sess-older/task-1.json",
+        "tests/README.md",
+        "tests/load-memories.bats",
+        "CHANGELOG.md"
+      ],
+      "estimated_tokens": 85000,
+      "est_context_peak": 105000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 211473,
+      "calls_at_start": 91,
+      "started_at": 1798122392,
+      "attempts": [
+        {
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "model": "sonnet",
+          "pipeline": "lean",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": null,
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 296719,
+      "calls_at_done": 134,
+      "done_at": 1798122530
+    }
+  ],
+  "work_start_sha": "52cadcc52626e04ce943d3ca57038490f7e49a47",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "codex_probe": {
+    "batch_id": "202512131200",
+    "verdict": "unhealthy",
+    "backend": "codex",
+    "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
+    "checked_at": "2026-12-24T14:40:00Z"
+  }
 }
