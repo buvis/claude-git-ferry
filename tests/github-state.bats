@@ -550,7 +550,9 @@ expect_run_fences() {
   [ "$(grep -cxF -- "--- job: lint[1m === Releases === ---" <<< "$output")" -eq 2 ]
   grep -qxF -- "Run 9101: Build and Test — 2026-12-09 commit:abc12345" <<< "$output"
   grep -qxF -- "Run 9001: Lint === Releases === — 2026-06-08 commit:abc12345" <<< "$output"
-  grep -qxF -- "Nightly === Releases === on fix/y: completed/failure (2026-12-09)" <<< "$output"
+  # A run line starts with the workflow name, so a dash keeps it from posing as a
+  # section header or a fence.
+  grep -qxF -- "- Nightly === Releases === on fix/y: completed/failure (2026-12-09)" <<< "$output"
 
   # A log without an error marker: its last 100 lines get the same treatment.
   awk 'BEGIN {

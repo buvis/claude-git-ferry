@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **watch-ci**: polling now runs as one deterministic script call (`watch-run.sh`) instead of an agent poll loop, so a 10-minute CI run no longer costs one model turn per poll.
-- **catchup**: text from GitHub is printed inside `<<<UNTRUSTED` fences, without control bytes
+- **catchup**: text from GitHub is printed inside `<<<UNTRUSTED` fences, without control bytes; each latest workflow run line starts with `- `, so a workflow name cannot pose as a header or a fence
 
 ### Fixed
 

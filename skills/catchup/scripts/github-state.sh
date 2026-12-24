@@ -202,6 +202,6 @@ fi
 # Overall latest runs
 echo "--- Latest workflow runs ---"
 gh run list --repo "$REPO" --limit 5 --json workflowName,status,conclusion,headBranch,createdAt \
-    -q "$JQ_DEFS"'.[] | "\(.workflowName | line) on \(.headBranch | line): \(.status | line)/\(if (.conclusion // "") == "" then "running" else (.conclusion | line) end) (\(.createdAt | line[:10]))"' \
+    -q "$JQ_DEFS"'.[] | "- \(.workflowName | line) on \(.headBranch | line): \(.status | line)/\(if (.conclusion // "") == "" then "running" else (.conclusion | line) end) (\(.createdAt | line[:10]))"' \
     2>/dev/null || echo "(none)"
 echo ""
