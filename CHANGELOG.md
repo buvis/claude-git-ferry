@@ -16,9 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **watch-ci**: polling now runs as one deterministic script call (`watch-run.sh`) instead of an agent poll loop, so a 10-minute CI run no longer costs one model turn per poll.
+- **catchup**: text from GitHub is printed inside `<<<UNTRUSTED` fences, without control bytes
 
 ### Fixed
 
+- **catchup**: a release tag that looks like an option no longer reaches git as one
 - **review-deps-prs**: a PR from a non-bot author is listed as manual with its author and is never part of a batch merge
 - **catchup**: large branches no longer load the full diff; above 4000 changed lines (`BRANCH_DIFF_MAX_LINES`) the branch diff prints a `FULL_DIFF_OMITTED` marker instead; a limit that is not a whole number warns and uses 4000
 - **catchup**: project memories are found for paths that contain `_` or other non-alphanumeric characters

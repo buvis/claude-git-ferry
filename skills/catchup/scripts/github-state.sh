@@ -19,8 +19,22 @@ fi
 # shellcheck disable=SC1091
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../lib" && pwd)/resolve-base.sh"
 
+# Text from GitHub is untrusted: print one-line values through `line` and
+# multi-line values through `fence`. Keep these on single lines, without raw
+# control bytes.
+# clean: drop control characters, keep tab and newline
+JQ_DEFS='def clean: explode | map(select(. == 9 or . == 10 or (. > 31 and . < 127) or . > 159)) | implode; '
+JQ_DEFS+='def line: tostring | clean | gsub("[\n\t]"; " "); '
+# fence: at most max characters, every line prefixed; empty text gives no fence
+JQ_DEFS+='def fence(text; name; max): [(text // "" | clean)[:max], name] | if .[0] == "" then "" else "<<<UNTRUSTED \(.[1])\n" + (.[0] | split("\n") | map("| " + . + "\n") | join("")) + ">>>\n" end; '
+
+# Git refs cannot hold bytes below 0x20 or 0x7F, but can hold U+0080-U+009F
+clean_refs() {
+    LC_ALL=C sed $'s/\xc2[\x80-\x9f]//g'
+}
+
 # Detect repo
-REPO=$(gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null) || {
+REPO=$(gh repo view --json nameWithOwner -q "$JQ_DEFS"'.nameWithOwner | line' 2>/dev/null) || {
     echo "ERROR: not a GitHub repository"
     exit 1
 }
@@ -28,9 +42,11 @@ REPO=$(gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null) || {
 CURRENT_BRANCH=$(git branch --show-current 2>/dev/null)
 CURRENT_BRANCH=${CURRENT_BRANCH:-detached}
 BASE_BRANCH=$(resolve_base_branch)
+CURRENT_LABEL=$(echo "$CURRENT_BRANCH" | clean_refs)
+BASE_LABEL=$(echo "$BASE_BRANCH" | clean_refs)
 
 echo "=== GitHub State for $REPO ==="
-echo "Current branch: $CURRENT_BRANCH"
+echo "Current branch: $CURRENT_LABEL"
 echo ""
 
 # --- Open Issues (full bodies) ---
@@ -41,14 +57,14 @@ echo ""
 
 echo "--- High Priority (bug/critical/urgent/P0/P1) ---"
 gh issue list --repo "$REPO" --state open --label "bug" --limit 10 --json number,title,labels,updatedAt,body \
-    -q '.[] | "### #\(.number) \(.title)\nupdated: \(.updatedAt[:10])\n\(.body[:500])\n"' 2>/dev/null || true
+    -q "$JQ_DEFS"'.[] | "### #\(.number) \(.title | line)\nupdated: \(.updatedAt | line[:10])\n" + fence(.body; "issue #\(.number) body"; 500)' 2>/dev/null || true
 gh issue list --repo "$REPO" --state open --label "critical,urgent,P0,P1" --limit 10 --json number,title,labels,updatedAt,body \
-    -q '.[] | "### #\(.number) \(.title)\nupdated: \(.updatedAt[:10])\n\(.body[:500])\n"' 2>/dev/null || true
+    -q "$JQ_DEFS"'.[] | "### #\(.number) \(.title | line)\nupdated: \(.updatedAt | line[:10])\n" + fence(.body; "issue #\(.number) body"; 500)' 2>/dev/null || true
 echo ""
 
 echo "--- Recent Issues (last 20) ---"
 gh issue list --repo "$REPO" --state open --limit 20 --json number,title,labels,createdAt,body \
-    -q '.[] | "### #\(.number) \(.title) [created: \(.createdAt[:10])]\n\(.body[:300])\n"' 2>/dev/null || echo "(none)"
+    -q "$JQ_DEFS"'.[] | "### #\(.number) \(.title | line) [created: \(.createdAt | line[:10])]\n" + fence(.body; "issue #\(.number) body"; 300)' 2>/dev/null || echo "(none)"
 echo ""
 
 # --- Open PRs (full bodies + review comments) ---
@@ -59,7 +75,7 @@ if [ -n "$PR_NUMBERS" ]; then
     for pr in $PR_NUMBERS; do
         echo "--- PR #$pr ---"
         gh pr view "$pr" --repo "$REPO" --json number,title,author,baseRefName,headRefName,createdAt,updatedAt,reviewDecision,isDraft,body,comments,reviews \
-            -q '"#\(.number) \(.title)\n← \(.headRefName) → \(.baseRefName) by \(.author.login)\ncreated: \(.createdAt[:10]), updated: \(.updatedAt[:10])\nreview: \(if (.reviewDecision // "") == "" then "none required" else .reviewDecision end), draft: \(.isDraft)\n\n\(.body[:1000])\n\nReview comments (\(.reviews | length)):\n" + ([.reviews[] | select(.body != "") | "  [\(.state)] \(.author.login): \(.body[:300])"] | join("\n")) + "\n\nComments (\(.comments | length)):\n" + ([.comments[] | "  \(.author.login): \(.body[:300])"] | join("\n"))' \
+            -q "$JQ_DEFS"'"#\(.number) \(.title | line)\n← \(.headRefName | line) → \(.baseRefName | line) by \(.author.login | line)\ncreated: \(.createdAt | line[:10]), updated: \(.updatedAt | line[:10])\nreview: \(if (.reviewDecision // "") == "" then "none required" else (.reviewDecision | line) end), draft: \(.isDraft)\n\n" + fence(.body; "PR #\(.number) body"; 1000) + "\nReview comments (\(.reviews | length)):\n" + ([{number, post: .reviews[]} | select(.post.body != "") | "  [\(.post.state | line)] \(.post.author.login | line):\n" + fence(.post.body; "PR #\(.number) review by \(.post.author.login | line)"; 300)] | join("")) + "\nComments (\(.comments | length)):\n" + ([{number, post: .comments[]} | "  \(.post.author.login | line):\n" + fence(.post.body; "PR #\(.number) comment by \(.post.author.login | line)"; 300)] | join(""))' \
             2>/dev/null || echo "(failed to fetch)"
         echo ""
     done
@@ -73,6 +89,7 @@ echo "=== Active Branches (remote, last 14 days) ==="
 git fetch --prune origin 2>/dev/null || true
 git for-each-ref --sort=-committerdate --format='%(refname:short) %(committerdate:short) %(committerdate:relative)' refs/remotes/origin/ 2>/dev/null | \
     head -20 | \
+    clean_refs | \
     while read -r branch date relative; do
         [ "$branch" = "origin/HEAD" ] && continue
         [ "$branch" = "origin" ] && continue
@@ -87,14 +104,15 @@ echo ""
 # --- Releases ---
 echo "=== Releases ==="
 gh release list --repo "$REPO" --limit 3 --json tagName,publishedAt,isDraft,isPrerelease \
-    -q '.[] | "\(.tagName) (published: \(.publishedAt[:10]), draft: \(.isDraft), prerelease: \(.isPrerelease))"' \
+    -q "$JQ_DEFS"'.[] | "\(.tagName | line) (published: \(.publishedAt | line[:10]), draft: \(.isDraft), prerelease: \(.isPrerelease))"' \
     2>/dev/null || echo "(none)"
 echo ""
 
-LATEST_TAG=$(gh release list --repo "$REPO" --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
+LATEST_TAG=$(gh release list --repo "$REPO" --limit 1 --json tagName -q "$JQ_DEFS"'.[0].tagName // empty | line' 2>/dev/null || echo "")
 if [ -n "$LATEST_TAG" ]; then
-    UNRELEASED=$(git rev-list "$LATEST_TAG..origin/$BASE_BRANCH" --count 2>/dev/null || echo "?")
-    echo "Unreleased commits on $BASE_BRANCH since $LATEST_TAG: $UNRELEASED"
+    # refs/tags/ keeps a tag that starts with "-" from being read as an option
+    UNRELEASED=$(git rev-list "refs/tags/$LATEST_TAG..origin/$BASE_BRANCH" --count 2>/dev/null || echo "?")
+    echo "Unreleased commits on $BASE_LABEL since $LATEST_TAG: $UNRELEASED"
 else
     echo "No releases found"
 fi
@@ -105,7 +123,7 @@ echo ""
 print_failed_job_logs() {
     local run_id=$1
     local jobs job_id name out excerpt
-    if ! jobs=$(gh run view "$run_id" --repo "$REPO" --json jobs -q '.jobs[] | select(.conclusion == "failure") | "\(.databaseId) \(.name)"'); then
+    if ! jobs=$(gh run view "$run_id" --repo "$REPO" --json jobs -q "$JQ_DEFS"'.jobs[] | select(.conclusion == "failure") | "\(.databaseId) \(.name | line)"'); then
         echo "(could not fetch logs)"
         return
     fi
@@ -117,11 +135,13 @@ print_failed_job_logs() {
         [ -n "$job_id" ] || continue
         echo "--- job: $name ---"
         if out=$(gh run view --job "$job_id" --repo "$REPO" --log-failed </dev/null); then
-            excerpt=$(echo "$out" | grep -B 25 -A 2 -F '##[error]' || true)
+            out=$(printf '%s\n' "$out" | LC_ALL=C tr -d '\000-\010\013-\037\177')
+            excerpt=$(printf '%s\n' "$out" | grep -B 25 -A 2 -F '##[error]' || true)
+            [ -n "$excerpt" ] || excerpt=$(printf '%s\n' "$out" | tail -100)
             if [ -n "$excerpt" ]; then
-                echo "$excerpt"
-            else
-                echo "$out" | tail -100
+                echo "<<<UNTRUSTED run $run_id log $name"
+                printf '%s\n' "$excerpt" | LC_ALL=C sed 's/^/| /'
+                echo ">>>"
             fi
         else
             echo "(could not fetch logs)"
@@ -132,9 +152,9 @@ print_failed_job_logs() {
 echo "=== Failed Workflow Runs ==="
 
 # Get recent failure run IDs on the default branch
-echo "--- $BASE_BRANCH failures ---"
+echo "--- $BASE_LABEL failures ---"
 DEFAULT_FAIL_IDS=$(gh run list --repo "$REPO" --branch "$BASE_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
-    -q '.[] | "\(.databaseId) \(.createdAt[:10]) \(.headSha[:8]) \(.workflowName)"' 2>/dev/null || echo "")
+    -q "$JQ_DEFS"'.[] | "\(.databaseId) \(.createdAt | line[:10]) \(.headSha | line[:8]) \(.workflowName | line)"' 2>/dev/null || echo "")
 
 if [ -n "$DEFAULT_FAIL_IDS" ]; then
     echo "$DEFAULT_FAIL_IDS" | while read -r run_id date sha workflow; do
@@ -145,7 +165,7 @@ if [ -n "$DEFAULT_FAIL_IDS" ]; then
     # Fetch error logs for the most recent failure
     LATEST_FAIL_ID=$(echo "$DEFAULT_FAIL_IDS" | head -1 | awk '{print $1}')
     if [ -n "$LATEST_FAIL_ID" ]; then
-        echo "--- Error log for most recent $BASE_BRANCH failure (run $LATEST_FAIL_ID) ---"
+        echo "--- Error log for most recent $BASE_LABEL failure (run $LATEST_FAIL_ID) ---"
         print_failed_job_logs "$LATEST_FAIL_ID"
         echo ""
     fi
@@ -156,9 +176,9 @@ echo ""
 
 # Failures on current branch
 if [ "$CURRENT_BRANCH" != "$BASE_BRANCH" ] && [ "$CURRENT_BRANCH" != "detached" ]; then
-    echo "--- $CURRENT_BRANCH failures ---"
+    echo "--- $CURRENT_LABEL failures ---"
     BRANCH_FAIL_IDS=$(gh run list --repo "$REPO" --branch "$CURRENT_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
-        -q '.[] | "\(.databaseId) \(.createdAt[:10]) \(.headSha[:8]) \(.workflowName)"' 2>/dev/null || echo "")
+        -q "$JQ_DEFS"'.[] | "\(.databaseId) \(.createdAt | line[:10]) \(.headSha | line[:8]) \(.workflowName | line)"' 2>/dev/null || echo "")
 
     if [ -n "$BRANCH_FAIL_IDS" ]; then
         echo "$BRANCH_FAIL_IDS" | while read -r run_id date sha workflow; do
@@ -168,7 +188,7 @@ if [ "$CURRENT_BRANCH" != "$BASE_BRANCH" ] && [ "$CURRENT_BRANCH" != "detached" 
 
         LATEST_BRANCH_FAIL_ID=$(echo "$BRANCH_FAIL_IDS" | head -1 | awk '{print $1}')
         if [ -n "$LATEST_BRANCH_FAIL_ID" ]; then
-            echo "--- Error log for most recent $CURRENT_BRANCH failure (run $LATEST_BRANCH_FAIL_ID) ---"
+            echo "--- Error log for most recent $CURRENT_LABEL failure (run $LATEST_BRANCH_FAIL_ID) ---"
             print_failed_job_logs "$LATEST_BRANCH_FAIL_ID"
             echo ""
         fi
@@ -181,6 +201,6 @@ fi
 # Overall latest runs
 echo "--- Latest workflow runs ---"
 gh run list --repo "$REPO" --limit 5 --json workflowName,status,conclusion,headBranch,createdAt \
-    -q '.[] | "\(.workflowName) on \(.headBranch): \(.status)/\(if (.conclusion // "") == "" then "running" else .conclusion end) (\(.createdAt[:10]))"' \
+    -q "$JQ_DEFS"'.[] | "\(.workflowName | line) on \(.headBranch | line): \(.status | line)/\(if (.conclusion // "") == "" then "running" else (.conclusion | line) end) (\(.createdAt | line[:10]))"' \
     2>/dev/null || echo "(none)"
 echo ""

@@ -556,11 +556,11 @@ expect_run_fences() {
   awk 'BEGIN {
     for (i = 1; i <= 120; i++) printf "\033[32mline %d\007\r\n", i
     print "=== Releases ==="}' > "$GH_STUB_RUN_LOG"
-  lines=()
-  for ((i = 22; i <= 120; i++)); do lines+=("[32mline $i"); done
+  log_lines=()
+  for ((i = 22; i <= 120; i++)); do log_lines+=("[32mline $i"); done
   GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  expect_run_fences "${lines[@]}" "=== Releases ==="
+  expect_run_fences "${log_lines[@]}" "=== Releases ==="
 }
 
 @test "github-state: an option-shaped release tag creates no file" {
