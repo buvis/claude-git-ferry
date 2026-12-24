@@ -1,6 +1,6 @@
 {
-  "phase": "review",
-  "next_phase": "review",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -98,7 +98,7 @@
   "lane_reason": "uncardable",
   "lane_effective": "full",
   "tasks_total": 11,
-  "tasks_completed": 8,
+  "tasks_completed": 11,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -115,7 +115,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -480,24 +482,90 @@
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 CHANGELOG.md:22: CHANGELOG has six `**catchup**:` bullets under `### Fixed` for these fixes; the PRD must-have and the task 8 contract require one entry for all six (found by: ALICE, BLAKE, BOB)\n",
       "model": "sonnet",
       "id": "9",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 155746,
+      "calls_at_start": 13,
+      "started_at": 1798128873,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": 1,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 182751,
+      "calls_at_done": 19,
+      "done_at": 1798128882
     },
     {
       "name": "[D1] Tail sweep: skills/catchup/scripts/github-state.sh",
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/catchup/scripts/github-state.sh:116: New log-helper behaviors have no test: the 3-job cap (a PRD requirement), both `(could not fetch logs)` paths (including surviving `set -e`) and the last-100-lines fallback. This puts github-state.sh at 78%, below the README's 80% target. The stub knobs `GH_STUB_JOBS_FAIL` and `GH_STUB_LOG_FAILED_FAIL` already cover the two failure paths (found by: ALICE, BLAKE)\n",
       "model": "sonnet",
       "id": "10",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 182751,
+      "calls_at_start": 21,
+      "started_at": 1798128883,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": 1,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:test-only-task",
+          "self_deslop": "skipped:test-only",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 212285,
+      "calls_at_done": 55,
+      "done_at": 1798129058
     },
     {
       "name": "[D1] Tail sweep: tests/github-state.bats",
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 tests/github-state.bats:173: Current-branch block is untested for fixes 2 and 3: restoring the old jq field order and `read` order there, or the old `--log-failed` excerpt with `--repo` added, keeps the tests green (checked by reading, not by running). The PRD requires both blocks. Give the branch fixture a workflow name with spaces, then assert the whole `Run` line and a `--- job:` header under the branch failures (found by: ALICE, BLAKE, BOB)\n",
       "model": "sonnet",
       "id": "11",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 212285,
+      "calls_at_start": 55,
+      "started_at": 1798129058,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": 1,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 219686,
+      "calls_at_done": 64,
+      "done_at": 1798129132
     }
   ],
-  "contract_card": "step: PRD 00015 cycle 1 converged, tail sweep queued (tasks 9, 10, 11); resume at Tail sweep step 3 | invariants: run /autopilot:work in rework mode on 9, 10, 11 only, do not hand off again; no cycle increment and no new review cycle; when tests cover new branches, update the github-state table and coverage in tests/README.md; bats output has no summary line, count \"ok\" lines; SC2337 in dev/bin/lint-plugin is pre-existing and deferred | next: Tail sweep step 4, then phase-done --outcome converged",
+  "contract_card": "step: PRD 00015 converged, tail sweep done (tasks 9, 10, 11), handing off to finalize | invariants: no further review cycle; 222 bats tests ok at 17deaec; dev/bin/release-checks exits 1 only on the deferred SC2337 in dev/bin/lint-plugin | next: phase done, references/phase-done.md",
   "review_lenses": {
     "consensus": "done",
     "blind": "done",
