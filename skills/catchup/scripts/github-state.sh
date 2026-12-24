@@ -100,6 +100,29 @@ fi
 echo ""
 
 # --- Failed Actions (with error logs) ---
+# Error excerpt for each failed job (at most 3) of one run
+print_failed_job_logs() {
+    local jobs job_id name out excerpt
+    if ! jobs=$(gh run view "$1" --repo "$REPO" --json jobs -q '.jobs[] | select(.conclusion == "failure") | "\(.databaseId) \(.name)"'); then
+        echo "(could not fetch logs)"
+        return
+    fi
+    echo "$jobs" | head -3 | while read -r job_id name; do
+        [ -n "$job_id" ] || continue
+        echo "--- job: $name ---"
+        if out=$(gh run view --job "$job_id" --repo "$REPO" --log-failed </dev/null); then
+            excerpt=$(echo "$out" | grep -B 25 -A 2 -F '##[error]' || true)
+            if [ -n "$excerpt" ]; then
+                echo "$excerpt"
+            else
+                echo "$out" | tail -100
+            fi
+        else
+            echo "(could not fetch logs)"
+        fi
+    done
+}
+
 echo "=== Failed Workflow Runs ==="
 
 # Get recent failure run IDs on the default branch
@@ -117,7 +140,7 @@ if [ -n "$DEFAULT_FAIL_IDS" ]; then
     LATEST_FAIL_ID=$(echo "$DEFAULT_FAIL_IDS" | head -1 | awk '{print $1}')
     if [ -n "$LATEST_FAIL_ID" ]; then
         echo "--- Error log for most recent $BASE_BRANCH failure (run $LATEST_FAIL_ID) ---"
-        gh run view "$LATEST_FAIL_ID" --log-failed 2>/dev/null | tail -100 || echo "(could not fetch logs)"
+        print_failed_job_logs "$LATEST_FAIL_ID"
         echo ""
     fi
 else
@@ -140,7 +163,7 @@ if [ "$CURRENT_BRANCH" != "$BASE_BRANCH" ] && [ "$CURRENT_BRANCH" != "detached" 
         LATEST_BRANCH_FAIL_ID=$(echo "$BRANCH_FAIL_IDS" | head -1 | awk '{print $1}')
         if [ -n "$LATEST_BRANCH_FAIL_ID" ]; then
             echo "--- Error log for most recent $CURRENT_BRANCH failure (run $LATEST_BRANCH_FAIL_ID) ---"
-            gh run view "$LATEST_BRANCH_FAIL_ID" --log-failed 2>/dev/null | tail -100 || echo "(could not fetch logs)"
+            print_failed_job_logs "$LATEST_BRANCH_FAIL_ID"
             echo ""
         fi
     else
