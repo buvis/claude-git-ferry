@@ -283,6 +283,23 @@ EOF
   done
 }
 
+@test "github-state: every issue and pr list call asks for open items" {
+  export GH_STUB_LOG="$TEST_TEMP_DIR/gh-calls.log"
+  PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  # Four issue lists and one pr list; an empty log must not pass.
+  [ "$(grep -cE -- "^(issue|pr) list " "$GH_STUB_LOG")" -eq 5 ]
+  [ "$(grep -E -- "^(issue|pr) list " "$GH_STUB_LOG" | grep -cE -- "--state open( |$)")" -eq 5 ]
+}
+
+@test "github-state: master failure query asks for failure status on master" {
+  export GH_STUB_LOG="$TEST_TEMP_DIR/gh-calls.log"
+  GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  query=$(grep -E -- "^run list .*--branch master( |$)" "$GH_STUB_LOG")
+  [ "$(grep -cE -- "--status failure( |$)" <<< "$query")" -eq 1 ]
+}
+
 # Wraps the gh stub so a test picks the failed-job list (STUB_JOBS) and the log
 # every job returns (STUB_JOB_LOG). Every other call reaches the real stub.
 wrap_run_view() {
