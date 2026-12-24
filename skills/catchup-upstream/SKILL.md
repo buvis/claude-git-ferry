@@ -71,7 +71,7 @@ Present a summary table:
 hash | subject | classification | reason
 ```
 
-Wait for user confirmation before applying anything.
+**STOP HERE.** The take/skip/ask table is the user's decision, not a routine step, and no standing instruction to proceed without asking covers it. Do not run `git cherry-pick`, `git merge` or `git push` until the user replies in a later message with the commits to take. In a non-interactive session, print the table and end the turn.
 
 ## Step 4 — Apply approved commits
 
@@ -84,7 +84,9 @@ For each approved commit, in order:
    - Commit with message: `feat/fix(...): <description> (from upstream <short-hash>)`
 3. After each successful apply, run build and test commands if the project has them. If tests fail, assess whether the failure is from the upstream change or pre-existing.
 
-## Step 5 — Mark upstream as merged (MANDATORY)
+## Step 5 — Mark upstream as merged (MANDATORY, only after the user's reply to Step 3)
+
+Run this step only after the user has replied to the Step 3 table.
 
 This step is required even if zero commits were taken. It is what makes the fork no longer "behind" on GitHub.
 
