@@ -5,7 +5,7 @@
 
 set -e
 
-MEMORY_DIR="$HOME/.claude/projects/$(printf '%s\n' "${1:-$(pwd)}" | tr '/.' '-')/memory"
+MEMORY_DIR="$HOME/.claude/projects/$(printf '%s\n' "${1:-$(pwd)}" | sed 's/[^a-zA-Z0-9]/-/g')/memory"
 
 if [ ! -d "$MEMORY_DIR" ]; then
     exit 0

@@ -139,6 +139,11 @@ Branches (6 total):
 
 **Coverage: 5/6 = 83%**
 
+`load-memories: finds the memory dir for a project path containing an
+underscore` and `load-memories: turns every non-alphanumeric character of the
+path argument into a dash` add no branch. They pin the path encoding: every
+non-alphanumeric character becomes `-`.
+
 Uncovered branch: the empty-directory case (dir exists, no `.md` files at all).
 The glob yields a literal path, `[ -f ]` is false, the loop body never runs, and
 the script exits 0 silently. Correct behavior; not tested.
