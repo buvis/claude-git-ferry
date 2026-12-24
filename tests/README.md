@@ -160,27 +160,39 @@ guard, dedupe, per-query truncation and gap-count reporting), strengthened
 per an adversarial review that found the original 9 cases gameable by a
 hard-coded script.
 
-Branches (15 total):
+With `GH_STUB_MANUAL_PRS` set, the `gh` stub answers the title query with
+`tests/fixtures/prs-manual-authors.json`.
+
+Branches (19 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
 | 1 | `gh api user/repos` fails - print message on stderr, exit 1 | `list-dep-prs: failed repo enumeration exits 1 with a message` | yes |
 | 2 | Owner list empty (`user-repos.json` is `[]`) - print no-repos message on stderr, exit 1 | `list-dep-prs: empty owner list exits 1 with the no-repos message` | yes |
-| 3 | Happy path: all three queries' results print, grouped by repo (sorted), deduped, in the exact designed shape, ending with `Gap count: 0` as the last line, with no truncation marker | `list-dep-prs: happy path prints the full exact grouped output ending with Gap count: 0` | yes |
-| 4 | Dependency filter: a title-query result not matching the anchored jq regex is dropped even though the stub returns it | `list-dep-prs: a title-fixture PR not matching the dependency filter is absent from output` | yes |
+| 3 | Happy path: all three queries' results print, grouped by repo (sorted), deduped, in the exact designed shape (each PR line carrying `class` as its last key), ending with `Gap count: 0` as the last line, with no truncation marker | `list-dep-prs: happy path prints the full exact grouped output ending with Gap count: 0` | yes |
+| 4 | Dependency filter: a title-query result not matching the anchored jq regex is dropped even though the stub returns it, including titles that carry a pattern word anywhere but at the start | `list-dep-prs: a title-fixture PR not matching the dependency filter is absent from output` | yes |
 | 5 | One query returns an empty result array - no crash, the other queries' results still print | `list-dep-prs: renovate-author query returning an empty array omits its PR from output` | yes |
 | 6 | Dedupe: the same repo+number PR returned by two different queries prints once, identified by exact full URL | `list-dep-prs: a PR in both the dependabot and title fixtures is deduped to one appearance (exact URL)` | yes |
 | 7 | Dedupe keys on (repo, number), not number alone: the same PR number in two different repos both print | `list-dep-prs: the same PR number in two different repos is not collapsed by dedupe` | yes |
-| 8 | Scope guard: a PR under a real owner (derived from the actual `gh api user/repos` payload, not an env override) whose repo is absent from that owner's real repo list is dropped | `list-dep-prs: scope guard derived from the real gh api user/repos call drops a repo absent from the owner's actual repo list` | yes |
-| 9 | `GIT_FERRY_DEP_PR_LIMIT` reached for one query - that query's results are capped, a `(truncated: ... query, limit N)` line is printed, and the logged call carries the matching `--limit N` | `list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker and the matching --limit` | yes |
-| 10 | The title-keywords query fails - `(unavailable: title-keywords[owners: ...] query)` printed (named by owner chunk), `Gap count` incremented, the other queries' results still print | `list-dep-prs: a failed title-keywords query reports unavailable (named by owner chunk) and Gap count 1, other queries still print` | yes |
+| 8 | Scope guard: a PR under a real owner (derived from the actual `gh api user/repos` payload, not an env override) whose repo is absent from that owner's real repo list is dropped; the `gh api user/repos` call carries `--paginate` | `list-dep-prs: scope guard derived from the real gh api user/repos call drops a repo absent from the owner's actual repo list` | yes |
+| 9 | `GIT_FERRY_DEP_PR_LIMIT` reached by a query - a `(truncated: ... query, limit N)` line is printed for the renovate, dependabot and title-keywords queries that hit it (and not for those under it), and the logged calls carry the matching `--limit N` | `list-dep-prs: GIT_FERRY_DEP_PR_LIMIT at the renovate fixture's row count prints a truncated marker and the matching --limit` | yes |
+| 10 | The title-keywords query fails, or exits 0 with output that is not a JSON array (plain text or a JSON object) - `(unavailable: title-keywords[owners: ...] query)` printed (named by owner chunk), `Gap count` incremented, the other queries' results still print | `list-dep-prs: a failed title-keywords query reports unavailable (named by owner chunk) and Gap count 1, other queries still print` | yes |
 | 11 | Both author queries fail, title query healthy - two `(unavailable: ...)` markers, `Gap count: 2`, exit 0, title results still print | `list-dep-prs: both author queries failing reports two unavailable markers, Gap count 2, title results still print` | yes |
 | 12 | Every query across every chunk fails - exit 1 (truly nothing searchable) | `list-dep-prs: every search query failing (both authors and every title chunk) exits 1` | yes |
 | 13 | Every `search prs` call (exactly 3 for a 2-owner account) carries `--owner` flags for every fixture owner, `--archived=false`, `--state open`, `--limit 200` and the full `--json` field list | `list-dep-prs: every search prs call carries the owner, state, archived, limit and json flags, exactly 3 calls` | yes |
 | 14 | The title-keywords query's exact 5-term/4-`OR` token sequence is passed as separate argv elements, in order, not folded into fewer/joined tokens | `list-dep-prs: the title query's search terms and OR operators reach gh as separate, exact argv elements in order` | yes |
 | 15 | `gh api user/repos` returns unparseable output - print message on stderr, exit 1 | (none) | no |
+| 16 | Class: a non-bot author with a dependency title is listed as `manual` | `list-dep-prs: a non-bot author with a dependency title is classed manual` | yes |
+| 17 | Class comes from the login, not from the query: a non-bot login returned by either author query is `manual` | `list-dep-prs: a non-bot login returned by an author query is classed manual` | yes |
+| 18 | Class needs an exact login: `renovate` without the bot marker, and logins that only resemble a bot, are `manual` | `list-dep-prs: a renovate login without the bot marker is classed manual` | yes |
+| 19 | Class: `renovate[bot]`, `dependabot[bot]`, `app/renovate` and `app/dependabot` are `bot`, and are listed even when the title matches no pattern | `list-dep-prs: the four bot logins are classed bot` | yes |
 
-**Coverage: 14/15 = 93%**
+**Coverage: 18/19 = 95%**
+
+`list-dep-prs: seven owners split each author-axis query into owner-chunked
+calls within the operator budget` adds no row. It checks that each call stays
+within its owner limit (6 for author queries, 2 for title queries) and that the
+chunks of each axis cover every owner exactly once.
 
 ---
 
@@ -341,7 +353,7 @@ targets branch 8 or checks its exit code, so it is listed as uncovered.
 | branch-diff.sh | 11 | 11 | 100% | yes |
 | github-state.sh | 27 | 25 | 93% | yes |
 | load-memories.sh | 6 | 5 | 83% | yes |
-| list-dep-prs.sh | 15 | 14 | 93% | yes |
+| list-dep-prs.sh | 19 | 18 | 95% | yes |
 | watch-run.sh | 20 | 19 | 95% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |
