@@ -1,6 +1,6 @@
 {
-  "phase": "review",
-  "next_phase": "review",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -158,7 +158,7 @@
   "lane_reason": "uncardable",
   "lane_effective": "full",
   "tasks_total": 4,
-  "tasks_completed": 3,
+  "tasks_completed": 4,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -182,7 +182,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00022-require-bot-author-batch-merge-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00022-require-bot-author-batch-merge-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -203,7 +205,7 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00022 review cycle 1 converged (no Critical/High); tail sweep queued: task 4 (sonnet), resume at Tail sweep step 3 | invariants: run /autopilot:work in rework mode on task 4 only, then finalize; do not increment cycle, no second review cycle; no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; suite 259/259 at 66ffe57 (count the TAP log, autopilot verify cannot parse bats) | next: phase-done --outcome converged, then the done gate (references/phase-done.md)",
+  "contract_card": "step: PRD 00022 converged, tail sweep done (task 4, 19f8057), handed off to done gate | invariants: no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; suite 259/259 on the 19f8057 tree (count the TAP log, autopilot verify cannot parse bats) | next: done gate (references/phase-done.md)",
   "prd_budget_since": "2026-12-24T18:00:23Z",
   "design_mode": "skipped",
   "loop_entry": {
@@ -353,7 +355,29 @@
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/review-deps-prs/SKILL.md:24: Duplicated prose: line 24 lists the four bot logins again after line 21, and line 28 states \"bot PRs only\" twice in a row. Simpler: line 24 \"The script marks each PR with `class`: `bot` when the author is one of those four logins, else `manual`.\", and delete \"The tiers hold `bot` PRs only.\" from line 28 (found by: ALICE, BOB)\n",
       "model": "sonnet",
       "id": "4",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 152312,
+      "calls_at_start": 9,
+      "started_at": 1798139968,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "pipeline": "lean",
+          "cause": null,
+          "review_cycle": 1,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 197653,
+      "calls_at_done": 25,
+      "done_at": 1798140215
     }
   ],
   "work_start_sha": "bb3feda7ccda38e6aa07a6dbedb74a50ecdb736e",
