@@ -1,7 +1,8 @@
-## 1: Add size guard and FULL_DIFF_OMITTED marker to branch-diff.sh
+## 1: Class listed dependency PRs as bot or manual by an exact bot login list
 
-- The limit is strict: a branch exactly at the limit prints the diff. `BRANCH_DIFF_MAX_LINES=0` is a valid limit.
-- Full Diff stays the last section of the output.
-- An empty `BRANCH_DIFF_MAX_LINES` means 4000, without a warning. Signed values such as `-1` or `+5` warn and use 4000.
-- The non-integer warning goes to stdout inside the Full Diff section (open LOW from review).
-- An all-digit value beyond the bash integer range is not guarded (not run).
+- The doubled form `app/renovate[bot]` (and the dependabot one), which the old regex accepted, is now `manual`.
+- A PR with a null author that matches by title is classed `manual`.
+- `class` is the last key of each PR object; other keys keep their order and values.
+- The fixture marks the two `renovate` PRs `is_bot: true`, so code that reads `is_bot` fails.
+- The `[security]`, `chore(deps)` and `fix(deps)` title patterns stay start-anchored.
+- A fourth test (non-bot login from an author query) was added beyond the three named ones.

@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "review",
+  "next_phase": "review",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -148,8 +148,8 @@
     "catchup_completed_at": "2026-12-24T14:53:00Z",
     "catchup_head_sha": "31bd30d8f697083b98e249642e80597403d4914f"
   },
-  "prd": "00019-gate-release-on-removed-skill-v1.md",
-  "catchup_mode": "run",
+  "prd": "00022-require-bot-author-batch-merge-v1.md",
+  "catchup_mode": "force",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
   "session_model": "sonnet",
@@ -157,8 +157,8 @@
   "lane": "fast-track",
   "lane_reason": "uncardable",
   "lane_effective": "full",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "tasks_total": 3,
+  "tasks_completed": 3,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -201,5 +201,152 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00019 done, next PRD 00022 | invariants: no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred | next: build gate (references/phase-build.md)"
+  "contract_card": "step: PRD 00022 build done (3/3 tasks), review cycle 1 next | invariants: no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; full suite 259/259 at 3f6b90f (autopilot verify exit 3: bats prints no summary line, so no record) | next: review gate (references/phase-review.md)",
+  "prd_budget_since": "2026-12-24T18:00:23Z",
+  "design_mode": "skipped",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00022-require-bot-author-batch-merge-v1.md",
+    "result": {
+      "stop": "lane",
+      "detail": "lane: fast-track (card_sized)",
+      "prd": "00022-require-bot-author-batch-merge-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "fast-track",
+      "catchup": null,
+      "design": null,
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "tasks": [
+    {
+      "name": "Class listed dependency PRs as bot or manual by an exact bot login list",
+      "description": "Add the fixture, the stub knob and three failing tests, watch them fail, then change the jq filter so bot logins are an exact list and each PR object carries `class`.\n\nLocation: skills/review-deps-prs/scripts/list-dep-prs.sh (find the filter by its `chore\\\\(deps\\\\)` text, not by a line number), tests/list-dep-prs.bats, tests/helpers/stubs/gh, tests/fixtures/prs-manual-authors.json (new)\n\nReuse: the existing stub knobs in tests/helpers/stubs/gh and the shape of the fixture the title query replays today.\n\nContract (verbatim from the PRD):\n- Bot logins are an exact list of four: `app/renovate`, `renovate[bot]`, `app/dependabot`, `dependabot[bot]`. A person cannot own one of them (GitHub logins hold no `/` and no `[`). The optional-suffix pattern goes away, so a login `renovate` or `dependabot` is not a bot.\n- A PR is listed when its login is in the list, or when its title matches one of today's title patterns (unchanged).\n- Each listed PR object gets one more key, `class`: `\"bot\"` when the login is in the list, else `\"manual\"`. Never read `is_bot` (PRD 00008, Risks: the two gh commands disagree on it).\n- New symbols: `GH_STUB_MANUAL_PRS`, `list-dep-prs: a non-bot author with a dependency title is classed manual`, `list-dep-prs: a renovate login without the bot marker is classed manual`, `list-dep-prs: the four bot logins are classed bot`\n- Three bats cases in `tests/list-dep-prs.bats` run the script against the new fixture `tests/fixtures/prs-manual-authors.json`. The stub knob `GH_STUB_MANUAL_PRS` selects it: when it is non-empty, the stub replays that fixture for the query that carries PR titles (the title query of `gh search prs` after PRD 00008; `gh pr list` if the script still uses it). Write the fixture in the shape of the fixture that this query replays today. It holds nine PRs: the three PRs of the author mallory, the two `renovate` PRs, and one PR titled `chore(deps): update x` for each of the four bot logins.\n\nDetails:\n- With the fixture, the PRs of the author mallory titled `Update README`, `[security] urgent` and `Bump lodash from 4.17.20 to 4.17.21` are listed with `class` `manual`.\n- A PR by the login `renovate` titled `Update parser` is listed with `class` `manual`. A PR by the login `renovate` titled `Refactor parser` is not listed.\n- One PR for each of the four bot logins is listed with `class` `bot`.\n- Update the header comment of the script.\n\nAcceptance criteria:\n- `tests/lib/bats-core/bin/bats tests/list-dep-prs.bats -f \"classed\"` fails on the unmodified script.\n- `tests/lib/bats-core/bin/bats tests/list-dep-prs.bats` passes; `rg -n -F '(\\\\[bot\\\\])?' skills/review-deps-prs/scripts/list-dep-prs.sh` returns nothing.\n\nVerify: run the two bats commands and the rg command; shellcheck commands of the \"Lint shell scripts\" step in .github/workflows/ci.yml exit 0.",
+      "files": [
+        "skills/review-deps-prs/scripts/list-dep-prs.sh"
+      ],
+      "blocked_by": [],
+      "estimated_tokens": 68000,
+      "est_context_peak": 88000,
+      "model": "opus",
+      "tier_reason": "contract",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "tier",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 158245,
+      "calls_at_start": 31,
+      "started_at": 1798135289,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "opus",
+          "outcome": "completed",
+          "pipeline": "full",
+          "cause": null,
+          "review_cycle": null,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "tier",
+          "devon": "exploit_fixed",
+          "devon_exploit": "class and filter logic could be faked past the fixtures (suffix logins, labels, author axis, unanchored titles)",
+          "devon_weak_points": 8,
+          "devon_in_contract": [],
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 263685,
+      "calls_at_done": 130,
+      "done_at": 1798135925
+    },
+    {
+      "name": "Keep manual PRs out of batch merges in the review-deps-prs skill",
+      "description": "Edit steps 1 to 4 of the skill so manual PRs form their own group and never join a batch merge.\n\nLocation: skills/review-deps-prs/SKILL.md\n\nContract (verbatim from the PRD):\n- Step 1 names the four logins and says that the script marks each PR with `class`.\n- Step 2: the three tiers hold `bot` PRs only. Every `manual` PR goes to a fourth group, whatever its title says.\n- Step 3: each summary line shows the author: `- [repo] #123: title (author, age)`. The fourth group has the heading `## Manual, author is not a bot (N PRs)` and comes last.\n- Step 4 gains this exact sentence: `A batch never includes a manual PR. Merge a manual PR only one at a time, after the user names it.`\n\nThe four logins: `app/renovate`, `renovate[bot]`, `app/dependabot`, `dependabot[bot]`.\n\nAcceptance criteria:\n- `rg -n \"A batch never includes a manual PR\" skills/review-deps-prs/SKILL.md` returns one hit; `rg -n -F \"(author, age)\" skills/review-deps-prs/SKILL.md` returns a hit; `rg -n \"Manual, author is not a bot\" skills/review-deps-prs/SKILL.md` returns a hit.\n\nVerify: run the three rg commands. The text is prose; no unit test applies.",
+      "files": [
+        "skills/review-deps-prs/SKILL.md"
+      ],
+      "blocked_by": [
+        1
+      ],
+      "estimated_tokens": 59000,
+      "est_context_peak": 79000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "id": "2",
+      "status": "completed",
+      "usage_at_start": 268098,
+      "calls_at_start": 131,
+      "started_at": 1798135934,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "pipeline": "lean",
+          "cause": null,
+          "review_cycle": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 273680,
+      "calls_at_done": 143,
+      "done_at": 1798135963
+    },
+    {
+      "name": "Document the classed tests and add the CHANGELOG entry",
+      "description": "Add the three cases and the knob to the `list-dep-prs.sh` tables in tests/README.md, and the `### Fixed` entry under `[Unreleased]` in CHANGELOG.md.\n\nLocation: tests/README.md, CHANGELOG.md\n\nContract (verbatim from the PRD):\n- `CHANGELOG.md` `[Unreleased]` `### Fixed` has an entry prefixed `**review-deps-prs**:` saying that a PR from a non-bot author is listed as manual with its author and is never part of a batch merge.\n- Knob `GH_STUB_MANUAL_PRS`; fixture `tests/fixtures/prs-manual-authors.json`; tests `list-dep-prs: a non-bot author with a dependency title is classed manual`, `list-dep-prs: a renovate login without the bot marker is classed manual`, `list-dep-prs: the four bot logins are classed bot`.\n\nAcceptance criteria:\n- `rg -n \"GH_STUB_MANUAL_PRS\" tests/README.md` returns a hit; `rg -n \"^- \\*\\*review-deps-prs\\*\\*: .*manual\" CHANGELOG.md` returns a hit in `[Unreleased]`.\n\nVerify: run the two rg commands; `tests/lib/bats-core/bin/bats tests/` passes.",
+      "files": [
+        "tests/README.md",
+        "CHANGELOG.md"
+      ],
+      "blocked_by": [
+        1,
+        2
+      ],
+      "estimated_tokens": 68000,
+      "est_context_peak": 88000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "id": "3",
+      "status": "completed",
+      "usage_at_start": 275925,
+      "calls_at_start": 146,
+      "started_at": 1798135969,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "pipeline": "lean",
+          "cause": null,
+          "review_cycle": null,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 281445,
+      "calls_at_done": 159,
+      "done_at": 1798136011
+    }
+  ],
+  "work_start_sha": "bb3feda7ccda38e6aa07a6dbedb74a50ecdb736e",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry"
 }

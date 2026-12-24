@@ -24,6 +24,9 @@ Generated: 2026-12-24
 
 ## Active Work
 
+PRD 00022 (require-bot-author-batch-merge) is in `prds/wip/`, full lane
+(uncardable). Still in `prds/backlog/`: 00023, 00024.
+
 PRD 00019 (gate-release-on-removed-skill) is DONE (3/3 tasks, cycle 1):
 `dev/bin/release-checks` refuses a skill deletion with no `### Removed` entry.
 Two items deferred: the SC2337 lint failure, and an unrelated `### Removed`
