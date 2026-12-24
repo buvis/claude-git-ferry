@@ -467,6 +467,17 @@
       "issue": "The guard counts changed lines, not bytes, so a few very long lines (minified or generated files) still print in full. This matches the PRD contract; record it as a follow-up, with no change required here",
       "reason": "deferred by review-close",
       "prd": "00018-cap-branch-diff-size-v1.md"
+    },
+    {
+      "type": "assumed-ambiguity",
+      "question": "Should renaming a skill directory count as a deletion? git diff reports it as R, which the PRD awk filter on D misses",
+      "assumption": "Yes: the gate passes --no-renames to git diff",
+      "prd": "00019-gate-release-on-removed-skill-v1.md"
+    },
+    {
+      "type": "preexisting-lint",
+      "issue": "PRD success criterion not met locally: the CI shellcheck command exits 1 on SC2337 in dev/bin/lint-plugin lines 178 and 181 (file untouched by this PRD), which also keeps dev/bin/release-checks red",
+      "prd": "00019-gate-release-on-removed-skill-v1.md"
     }
   ]
 }

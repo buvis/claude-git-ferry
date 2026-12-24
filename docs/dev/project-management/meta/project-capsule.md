@@ -24,6 +24,8 @@ Generated: 2026-12-24
 
 ## Active Work
 
+In progress: PRD 00019 (gate-release-on-removed-skill), the only PRD in `prds/wip/`.
+
 PRD 00018 (cap-branch-diff-size) is DONE (5/5 tasks, cycle 1, full lane): size
 guard in `branch-diff.sh` (`BRANCH_DIFF_MAX_LINES`, `FULL_DIFF_OMITTED`). One
 low item deferred: the guard counts lines, not bytes. Next: 00019.

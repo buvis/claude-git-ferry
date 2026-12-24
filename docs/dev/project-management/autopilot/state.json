@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "review",
+  "next_phase": "review",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -136,7 +136,7 @@
     "catchup_completed_at": "2026-12-24T14:53:00Z",
     "catchup_head_sha": "31bd30d8f697083b98e249642e80597403d4914f"
   },
-  "prd": "00018-cap-branch-diff-size-v1.md",
+  "prd": "00019-gate-release-on-removed-skill-v1.md",
   "catchup_mode": "run",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
@@ -145,8 +145,8 @@
   "lane": "fast-track",
   "lane_reason": "uncardable",
   "lane_effective": "full",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "tasks_total": 2,
+  "tasks_completed": 2,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -186,5 +186,120 @@
     "backend": "codex",
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
-  }
+  },
+  "prd_budget_since": "2026-12-24T17:25:56Z",
+  "design_mode": "skipped",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00019-gate-release-on-removed-skill-v1.md",
+    "result": {
+      "stop": "lane",
+      "detail": "lane: fast-track (card_sized)",
+      "prd": "00019-gate-release-on-removed-skill-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "fast-track",
+      "catchup": null,
+      "design": null,
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "tasks": [
+    {
+      "name": "Gate release-checks on a removed SKILL.md, with tests",
+      "files": [
+        "dev/bin/release-checks"
+      ],
+      "model": "opus",
+      "tier_reason": "floor",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "tier",
+      "estimated_tokens": 59000,
+      "est_context_peak": 79000,
+      "blocked_by": [],
+      "description": "Refuse a release that deletes a SKILL.md since the last tag unless the changelog records the removal.\n\nLocation: `dev/bin/release-checks`, `tests/release-checks.bats` (new).\n\nReuse: `tests/helpers/common.bash` and the style of the other `tests/*.bats` suites.\n\nContract (verbatim from the PRD):\n- In `dev/bin/release-checks`, directly after the existing `SKILL.md` loop and before any later gate (PRD 00004 adds bats and shellcheck gates to this file first; this check must run before them, so that its tests do not depend on them):\n- `last_tag=$(git describe --tags --abbrev=0 2>/dev/null || true)`. If empty, skip the check.\n- `removed=$(git diff --name-status \"$last_tag\" -- 'skills/*/SKILL.md' | awk '$1 == \"D\" {print $2}')`.\n- If `removed` is non-empty, take the `## [Unreleased]` section of `CHANGELOG.md` (lines after that heading up to the next `## [`). If it has no `### Removed` heading, print to stderr `Error: skill removed since <last_tag> with no ### Removed entry in [Unreleased]: <paths>` and `exit 1`.\n- New symbols: `release-checks: refuses a skill deletion with no Removed entry`, `release-checks: allows a skill deletion recorded under Removed`, `release-checks: skips the removal check when no tag exists`\n\nDetails:\n- The test builds a temp git repo with an initial commit, a tag, `skills/a/SKILL.md`, `skills/b/SKILL.md`, a `CHANGELOG.md` with `## [Unreleased]`, then removes `skills/a/SKILL.md` and runs `dev/bin/release-checks` from that repo (use the absolute path of the script). The tagged commit must contain the skills, so the deletion is visible against the tag.\n- The last two tests do not assert the exit code: the gates that run after this check decide it, and the temp repo has no test suite.\n- No CHANGELOG entry: release tooling is not user-visible.\n\nAcceptance criteria:\n- `tests/lib/bats-core/bin/bats tests/release-checks.bats -f \"refuses a skill deletion\"` fails on the unmodified script.\n- `tests/lib/bats-core/bin/bats tests/release-checks.bats` passes; `shellcheck -S warning dev/bin/release-checks` exits 0.\n- A repo with tag `v1`, a `skills/a/SKILL.md` deleted after the tag and no `### Removed` in `[Unreleased]`: `dev/bin/release-checks` exits 1 and stderr contains `skill removed since v1`.\n- The same repo with `### Removed` under `[Unreleased]`: the output does not contain `skill removed since`.\n- A repo with no tags: the check is skipped, and the output does not contain `skill removed since`.\n\nVerify: run the two commands in the acceptance criteria, then `tests/lib/bats-core/bin/bats tests/`.",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 154152,
+      "calls_at_start": 25,
+      "started_at": 1798133212,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "opus",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "tier",
+          "pipeline": "full",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests",
+          "devon": "exploit_fixed",
+          "devon_exploit": "gate that refuses every release passed all pass-through tests",
+          "devon_weak_points": 8,
+          "devon_in_contract": [
+            "8. in-contract: the pinned pathspec skills/*/SKILL.md matches nested paths"
+          ]
+        }
+      ],
+      "usage_at_done": 264532,
+      "calls_at_done": 111,
+      "done_at": 1798133667
+    },
+    {
+      "name": "Add the release-checks section to tests/README.md",
+      "files": [
+        "tests/README.md"
+      ],
+      "model": "opus",
+      "tier_reason": "floor",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "tier",
+      "estimated_tokens": 61000,
+      "est_context_peak": 81000,
+      "blocked_by": [
+        1
+      ],
+      "description": "Add a `tests/README.md` section for `release-checks` with its branch table.\n\nLocation: `tests/README.md`. Documentation only, no tests to write.\n\nReuse: the branch-table format of the existing sections in `tests/README.md`; the branches are those of `dev/bin/release-checks`, the tests are in `tests/release-checks.bats`.\n\nContract (verbatim from the PRD):\n- Add a `tests/README.md` section for `release-checks` with its branch table (depends on: previous task)\n\nDetails:\n- List every branch of the removed-skill gate and say which are covered. Name the other `release-checks` branches as uncovered.\n\nAcceptance criteria:\n- `rg -n \"release-checks\" tests/README.md` returns a hit.\n\nVerify: run the acceptance command.",
+      "id": "2",
+      "status": "completed",
+      "usage_at_start": 265210,
+      "calls_at_start": 113,
+      "started_at": 1798133671,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "opus",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "tier",
+          "pipeline": "full",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 269155,
+      "calls_at_done": 129,
+      "done_at": 1798133718
+    }
+  ],
+  "work_start_sha": "723a229fde54fe280bcd7b87c0008e2e8e914fe5",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "autonomous_decisions": [
+    {
+      "type": "assumed-ambiguity",
+      "question": "Should renaming a skill directory count as a deletion? git diff reports it as R, which the PRD awk filter on D misses",
+      "assumption": "Yes: add --no-renames to the git diff in the gate, since the old skill disappears from the release"
+    }
+  ],
+  "contract_card": "step: build done, review cycle 1 next | invariants: all review lenses run; no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; bats 253 passed, 0 failed at 8500f5a | next: review gate (references/phase-review.md)"
 }
