@@ -57,3 +57,12 @@ mem_dir() {
   [[ "$output" == *"other project memory"* ]]
   [[ "$output" != *"--- cwd-only.md ---"* ]]
 }
+
+@test "load-memories: a path argument with no memory dir produces no output and exits 0" {
+  mem="$(mem_dir)"; mkdir -p "$mem"
+  printf 'cwd memory\n' > "$mem/cwd-only.md"
+
+  HOME="$TEST_TEMP_DIR/home" run bash "$SCRIPT" /unseeded/project
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
