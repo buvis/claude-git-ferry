@@ -1,0 +1,189 @@
+#!/usr/bin/env bats
+# skills/catchup-upstream/scripts/resolve-upstream-remote.sh: picks or adds
+# the upstream remote of a fork and never prints the userinfo part of a URL.
+
+load helpers/common
+
+SCRIPT="$BATS_TEST_DIRNAME/../skills/catchup-upstream/scripts/resolve-upstream-remote.sh"
+
+# Keep the developer's url.insteadOf rules away from the fixture URLs.
+export GIT_CONFIG_GLOBAL=/dev/null
+export GIT_CONFIG_SYSTEM=/dev/null
+
+# URLs with a userinfo part are assembled here so no literal one is tracked.
+CRED="FAKE-CRED-MARKER"
+AT="@"
+
+# Run the script in the cwd; $output holds stdout, $err holds stderr.
+resolve() {
+  run bash -c 'bash "$0" "$@" 2>stderr.txt' "$SCRIPT" "$@"
+  err="$(<stderr.txt)"
+}
+
+has_line() {
+  printf '%s\n' "$output" | grep -qxF -- "$1"
+}
+
+no_marker() {
+  case "$output$err" in
+    *"$CRED"*) return 1 ;;
+  esac
+}
+
+assert_result() {
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 3 ]
+  has_line "REMOTE=$1"
+  has_line "URL=$2"
+  has_line "REPO=$3"
+}
+
+@test "resolve-upstream-remote: an owner with shell syntax is refused and no remote is added" {
+  mkdir canary
+  real_git="$(command -v git)"
+  make_stub_path
+  printf '#!/bin/sh\necho "$@" >>"%s"\nexec "%s" "$@"\n' \
+    "$TEST_TEMP_DIR/git-calls" "$real_git" >"$STUB_BIN/git"
+  chmod +x "$STUB_BIN/git"
+
+  for arg in 'x;touch canary/y' '$(touch canary/y)/tool' \
+    'acme/tool;touch canary/y' 'ac_me/tool' 'acme' 'acme/tool/extra' '' \
+    'https://gitlab.com/acme/tool' 'https://github.com.example.org/acme/tool'; do
+    resolve "$arg"
+    [ "$status" -eq 2 ]
+    [ -z "$output" ]
+    [ "$err" = "ERROR: not a GitHub owner/repo: $arg" ]
+  done
+
+  resolve "https://someone:${CRED}${AT}github.com/acme/tool"
+  [ "$status" -eq 2 ]
+  printf '%s\n' "$err" | grep -qF 'ERROR: not a GitHub owner/repo: '
+  no_marker
+
+  [ ! -e git-calls ]
+  [ -z "$(ls -A canary)" ]
+  [ -z "$("$real_git" remote)" ]
+}
+
+@test "resolve-upstream-remote: a valid owner/repo adds a remote named after the owner" {
+  # Near misses: none of these is github.com/acme/tool.
+  git remote add longer https://github.com/acme/tool-extra.git
+  git remote add shorter https://github.com/acme/too.git
+  git remote add suffix https://github.com/not-acme/tool.git
+  git remote add elsewhere https://gitlab.com/acme/tool.git
+  git remote add lookalike https://github.com.example.org/acme/tool.git
+
+  resolve acme/tool
+  assert_result acme https://github.com/acme/tool.git acme/tool
+  [ "$(git remote get-url acme)" = "https://github.com/acme/tool.git" ]
+
+  resolve https://github.com/Other-Org/my.lib_x.git/
+  assert_result Other-Org https://github.com/Other-Org/my.lib_x.git Other-Org/my.lib_x
+  [ "$(git remote get-url Other-Org)" = "https://github.com/Other-Org/my.lib_x.git" ]
+
+  # A remote with the owner's name that points elsewhere is an error.
+  git remote add taken https://github.com/taken/different.git
+  before="$(git remote -v)"
+  resolve taken/tool
+  [ "$status" -eq 1 ]
+  [ -z "$output" ]
+  [ "$err" = "ERROR: remote taken exists and points elsewhere" ]
+  [ "$(git remote -v)" = "$before" ]
+}
+
+@test "resolve-upstream-remote: a remote that already points at the repo is reused" {
+  git remote add origin https://github.com/me/tool.git
+  git remote add acme https://github.com/acme/unrelated.git
+  git remote add up "git${AT}github.com:acme/tool.git"
+  git remote add zed-mirror https://github.com/Zed/Lib
+  before="$(git remote -v)"
+
+  # A match wins even though a remote named after the owner points elsewhere.
+  resolve https://github.com/acme/tool
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 3 ]
+  has_line "REMOTE=up"
+  has_line "REPO=acme/tool"
+  # The scp form may be printed with or without its "git" user.
+  printf '%s\n' "$output" | grep -qxE 'URL=(git@)?github\.com:acme/tool\.git'
+  [ "$(git remote -v)" = "$before" ]
+
+  # Case and a final .git do not matter.
+  resolve zed/lib.git
+  [ "$status" -eq 0 ]
+  has_line "REMOTE=zed-mirror"
+  has_line "URL=https://github.com/Zed/Lib"
+  printf '%s\n' "$output" | grep -qixF 'REPO=zed/lib'
+  [ "$(git remote -v)" = "$before" ]
+}
+
+@test "resolve-upstream-remote: the userinfo part of a remote URL is never printed" {
+  git remote add up "https://someone:${CRED}${AT}github.com/acme/tool.git"
+
+  resolve
+  assert_result up https://github.com/acme/tool.git acme/tool
+  no_marker
+
+  resolve acme/tool
+  assert_result up https://github.com/acme/tool.git acme/tool
+  no_marker
+
+  resolve other/thing
+  assert_result other https://github.com/other/thing.git other/thing
+  no_marker
+
+  # Token-only userinfo, listed together with the other remotes.
+  git remote add taken "https://${CRED}${AT}gitlab.com/x/y.git"
+  resolve
+  [ "$status" -eq 3 ]
+  has_line "up https://github.com/acme/tool.git"
+  has_line "taken https://gitlab.com/x/y.git"
+  no_marker
+
+  # The error path must not leak either.
+  resolve taken/tool
+  [ "$status" -eq 1 ]
+  [ "$err" = "ERROR: remote taken exists and points elsewhere" ]
+  no_marker
+}
+
+@test "resolve-upstream-remote: with no argument and one non-origin remote, that remote is used" {
+  # No remote at all, then only origin: nothing to pick.
+  resolve
+  [ "$status" -eq 3 ]
+  git remote add origin https://github.com/me/tool.git
+  resolve
+  [ "$status" -eq 3 ]
+
+  git remote add up https://github.com/acme/tool.git
+  resolve
+  assert_result up https://github.com/acme/tool.git acme/tool
+
+  # A name that only starts with "origin" is not origin; not on github.com.
+  git remote remove up
+  git remote add origin-source https://gitlab.com/group/lib.git
+  resolve
+  assert_result origin-source https://gitlab.com/group/lib.git ""
+  [ "$(git remote | wc -l)" -eq 2 ]
+}
+
+@test "resolve-upstream-remote: with no argument and two non-origin remotes, exit 3 lists both" {
+  git remote add origin https://github.com/me/tool.git
+  git remote add up https://github.com/acme/tool.git
+  git remote add other https://gitlab.com/x/y.git
+  before="$(git remote -v)"
+
+  resolve
+  [ "$status" -eq 3 ]
+  has_line "up https://github.com/acme/tool.git"
+  has_line "other https://gitlab.com/x/y.git"
+  [ "$(printf '%s\n' "$output" | grep -c '^REMOTE=')" -eq 0 ]
+  [ "$(git remote -v)" = "$before" ]
+
+  git remote add third https://github.com/third/tool.git
+  resolve
+  [ "$status" -eq 3 ]
+  has_line "up https://github.com/acme/tool.git"
+  has_line "other https://gitlab.com/x/y.git"
+  has_line "third https://github.com/third/tool.git"
+}
