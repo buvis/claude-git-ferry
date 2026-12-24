@@ -61,7 +61,7 @@
   "lane": "full",
   "lane_reason": "security_path",
   "lane_effective": "full",
-  "tasks_total": 1,
+  "tasks_total": 2,
   "tasks_completed": 1,
   "cycle": 1,
   "applied_review_batches": [
@@ -71,7 +71,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00006-plugin-consistency-lint-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00007-prune-worktrees-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00008-search-dep-prs-v1-review-1.md::decision-gate",
-    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00010-related-context-relevance-v1-review-1.md::decision-gate"
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00010-related-context-relevance-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::tail-sweep"
   ],
   "phases_completed": [],
   "replan_count": 0,
@@ -87,7 +89,7 @@
     "engram": "ok",
     "checked_at": "2026-12-17T15:55:07Z"
   },
-  "contract_card": "step: PRD 00011 build done (1/1 task, commit 1b1b3a1; bats 209/209) | invariants: review range starts at work_start_sha 52cadcc (foreign 00010 closeout excluded); dev/bin/lint-plugin NOT run (warden blocks it), do not work around; codex and nested `claude -p` both fail here (sandbox / Keychain), use native reviewers | next: review gate, cycle 1, `references/phase-review.md`",
+  "contract_card": "step: PRD 00011 review cycle 1 CONVERGED (3 findings, no critical/high; gate exit 0); tail sweep queued: task 2 (capsule still names deleted task readers) - resume at Tail sweep step 3 | invariants: never increment cycle or run phase-done rework after the sweep; dev/bin/lint-plugin is queued in checks-1.json but warden blocks it: do not work around, record a verify-escape via `autopilot defer` if it does not exit 0; suite = tests/lib/bats-core/bin/bats tests/ (209 ok), its counts must be read from the log | next: /autopilot:work rework mode on task 2, then Tail sweep step 4 -> `phase-done --outcome converged`",
   "prd_budget_since": "2026-12-24T14:20:43Z",
   "design_mode": "run",
   "loop_entry": {
@@ -122,6 +124,27 @@
       "reason": "the foreign commit is docs-only and precedes the task commit",
       "cycle": 1,
       "severity": "low"
+    },
+    {
+      "issue": "dev/bin/lint-plugin was not run; warden blocks it on this host",
+      "severity": "low",
+      "cycle": 1,
+      "action": "routed to verification: dev/bin/lint-plugin",
+      "reason": "queued in 00011-retire-dead-task-restore-v1-checks-1.json; an unrun check must stay visible"
+    },
+    {
+      "issue": "CHANGELOG entry says the task tools and store no longer exist, wider than the evidence",
+      "severity": "low",
+      "cycle": 1,
+      "action": "discarded, recorded in the ledger",
+      "reason": "single-voice low finding; the PRD asks for that reason in the entry"
+    },
+    {
+      "cycle": 1,
+      "issue": "Capsule committed in this range still describes the deleted task readers as live (lines 10, 15, 20). Line 84 (\"do not follow catchup Phase 4\") now points at the renamed Report phase. Refresh it at closeout, as the design review log already notes",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
     }
   ],
   "tasks": [
@@ -171,6 +194,13 @@
       "usage_at_done": 296719,
       "calls_at_done": 134,
       "done_at": 1798122530
+    },
+    {
+      "name": "[D1] Tail sweep: prose",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 docs/dev/project-management/meta/project-capsule.md:10: Capsule committed in this range still describes the deleted task readers as live (lines 10, 15, 20). Line 84 (\"do not follow catchup Phase 4\") now points at the renamed Report phase. Refresh it at closeout, as the design review log already notes (found by: ALICE, BOB)\n",
+      "model": "sonnet",
+      "id": "2",
+      "status": "pending"
     }
   ],
   "work_start_sha": "52cadcc52626e04ce943d3ca57038490f7e49a47",
@@ -181,5 +211,37 @@
     "backend": "codex",
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
-  }
+  },
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "2"
+  ]
 }

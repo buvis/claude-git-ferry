@@ -1,0 +1,10 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The changelog claims universal tool and store removal. The evidence covers specific environments. The PRD mandates this exact wording, so changing it requires a specification change.",
+    "file": "CHANGELOG.md:35",
+    "reason": "single-voice"
+  }
+]
