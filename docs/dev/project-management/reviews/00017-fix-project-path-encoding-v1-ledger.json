@@ -1,0 +1,66 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The encoding depends on the locale. Under C/POSIX, sed turns each byte of a non-ASCII character into its own `-` (probed: `é` gives 2 dashes, against 1 under en_US.UTF-8), so such paths still miss silently there. This is not a regression, and the PRD mandates this expression, so record the limit rather than change it.",
+    "file": "skills/catchup/scripts/load-memories.sh:8",
+    "reason": "the PRD prescribes this exact expression and marks non-ASCII paths as unobserved; no change without evidence of Claude Code's own rule"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "Success criterion does not hold here: the first `shellcheck` command of the CI \"Lint shell scripts\" step exits 1 (ShellCheck 0.12.0, SC2337 twice). The second (`tests/*.bats`) is clean. The file is outside this PRD's locations, so the warnings are probably older than this change (inference). The CI runner's ShellCheck version was not checked",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "settled deferral: pre-existing SC2337 in a file outside this PRD, already in the batch deferred JSON"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The decoy restores `_` only in the project basename. If the scratch path contains `_`, the decoy misses the actual legacy directory and cannot detect reads from it.",
+    "file": "tests/load-memories.bats:55",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Under bash 3.2, a failing non-final `[[ ]]` does not fail the test (errexit behaviour probed with /bin/bash). The positive `fact.md` and `note.md` asserts in the underscore test are then inert, and a script that prints nothing would pass it. It still catches the old encoding through the final `stale.md` assert, and local bats uses bash 5.3. Append an or-false guard to the non-final `[[ ]]` asserts. The rest of the suite uses the same pattern, and I did not check which bash the macOS CI job uses.",
+    "file": "tests/load-memories.bats:60",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "KNOWN, settled deferral: the PRD criterion \"shellcheck commands exit 0\" is not met locally, because SC2337 fires at lines 178 and 181 of a file this diff does not change. The changed script and bats file lint clean.",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "settled deferral: pre-existing SC2337 in a file outside this PRD, already in the batch deferred JSON"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Outside this repo and PRD scope: `project_memory_dir` in buvis/agent-skills (skills/review-prd-backlog/scripts/check_links.py, line 36) has the same defect, since it encodes only `/` and `.`. Record it as a follow-up there.",
+    "file": "N/A",
+    "reason": "defect in another repo (buvis/agent-skills), confirmed by reading check_links.py line 36; deferred to batch end"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Very long paths may still miss: from model knowledge, not verified here, Claude Code cuts project directory names over about 200 characters and adds a hash suffix, which this expression does not do. The PRD does not require it",
+    "file": "skills/catchup/scripts/load-memories.sh:8",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The encoder processes each line separately, leaving embedded newlines unchanged. This violates the stated rule for non-alphanumeric characters.",
+    "file": "skills/catchup/scripts/load-memories.sh:8",
+    "reason": "single-voice"
+  }
+]

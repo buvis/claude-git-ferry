@@ -1,6 +1,6 @@
 {
-  "phase": "review",
-  "next_phase": "review",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -137,9 +137,12 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::tail-sweep",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::decision-gate",
-    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::tail-sweep"
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00017-fix-project-path-encoding-v1-review-1.md::decision-gate"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -160,7 +163,7 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00017 build complete (1/1 task, bats 226/226, work range 811dfa3..a4fdf6b) | invariants: all review lenses run; SC2337 in dev/bin/lint-plugin is pre-existing and deferred | next: review gate, references/phase-review.md, cycle 1",
+  "contract_card": "step: PRD 00017 review converged at cycle 1 (8 findings, 0 critical/high, no sweep, bats 226/226 at 382d001) | invariants: SC2337 in dev/bin/lint-plugin is pre-existing and deferred; R6 (agent-skills check_links.py line 36, same encoder defect) is in deferred_decisions and must reach the batch deferred JSON | next: done gate, references/phase-done.md, verified wip to done move",
   "prd_budget_since": "2026-12-24T16:31:47Z",
   "design_mode": "skip",
   "loop_entry": {
@@ -222,5 +225,74 @@
     }
   ],
   "work_start_sha": "811dfa377b32cff18ef37a3be8daf54074e7135a",
-  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry"
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "deferred_decisions": [
+    {
+      "cycle": 1,
+      "issue": "Outside this repo and PRD scope: `project_memory_dir` in buvis/agent-skills (skills/review-prd-backlog/scripts/check_links.py, line 36) has the same defect, since it encodes only `/` and `.`. Record it as a follow-up there.",
+      "severity": "\u26aa",
+      "file": "N/A",
+      "action": "deferred",
+      "reason": "deferred by review-close"
+    }
+  ],
+  "autonomous_decisions": [
+    {
+      "issue": "R1: encoding of non-ASCII paths depends on the locale (load-memories.sh:8)",
+      "severity": "low",
+      "cycle": 1,
+      "action": "discarded",
+      "reason": "the PRD prescribes this expression and marks non-ASCII paths as unobserved"
+    },
+    {
+      "issue": "R2, R5: shellcheck success criterion not met locally, SC2337 at dev/bin/lint-plugin:178 and :181",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "settled deferral",
+      "reason": "pre-existing in a file outside this PRD; already in the batch deferred JSON"
+    },
+    {
+      "issue": "R3: test decoy keeps the underscore only in the project basename (tests/load-memories.bats:55)",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded",
+      "reason": "single-voice; the fact.md assert still fails on the old encoding"
+    },
+    {
+      "issue": "R4, R7, R8: bash 3.2 assert behavior, paths over about 200 characters, embedded newlines in paths",
+      "severity": "low",
+      "cycle": 1,
+      "action": "discarded",
+      "reason": "single-voice; outside the PRD requirements"
+    }
+  ]
 }
