@@ -120,8 +120,12 @@ separately above — this script uses `GH_STUB_DEFAULT_BRANCH` to drive it to
 
 **Coverage: 31/33 = 94%**
 
-The remote-text cases (28-33) use these `gh` stub knobs: `GH_STUB_FIXTURES`
-and `GH_STUB_RUN_LOG`.
+The remote-text cases use these `gh` stub knobs (case 33 uses neither):
+
+| Knob | When non-empty | Used by cases |
+|------|----------------|---------------|
+| `GH_STUB_FIXTURES` | The stub reads every fixture from this directory, not `tests/fixtures/` | 28-32 |
+| `GH_STUB_RUN_LOG` | `run view --log-failed` prints this file instead of a fixed log | 31 |
 
 Uncovered branches: a literal `origin/HEAD` name (19 - git shortens that ref
 to `origin`, so branch 18 is the one that fires) and the empty-`job_id` guard
