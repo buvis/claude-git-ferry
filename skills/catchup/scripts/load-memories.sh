@@ -1,10 +1,11 @@
 #!/bin/bash
 # Load project memories from Claude Code memory system
 # Outputs all memory files for the current project, or nothing if none exist
+# Usage: load-memories.sh [project-path] (default: the working directory)
 
 set -e
 
-MEMORY_DIR="$HOME/.claude/projects/$(pwd | tr '/.' '-')/memory"
+MEMORY_DIR="$HOME/.claude/projects/$(printf '%s\n' "${1:-$(pwd)}" | tr '/.' '-')/memory"
 
 if [ ! -d "$MEMORY_DIR" ]; then
     exit 0

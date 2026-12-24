@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **git-ferry**: new `prune-worktrees` skill classifies every git worktree into a lifecycle state (main, detached, dirty, merged, conflict, stale, merge-ready, prunable) and removes only provably-merged worktrees and orphan branches after confirmation, never a dirty, conflicting, or unmerged one.
+- **catchup**: load-memories.sh accepts a project path as its first argument
 
 ### Changed
 

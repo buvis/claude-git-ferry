@@ -108,7 +108,7 @@ failure runs. This is a genuine gap, carried over unchanged from before PRD
 
 ## skills/catchup/scripts/load-memories.sh
 
-Branches (5 total):
+Branches (6 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
@@ -117,8 +117,9 @@ Branches (5 total):
 | 3 | File is `MEMORY.md` - skip via `continue` | `load-memories: only MEMORY.md is skipped, no output, exits 0` | yes |
 | 4 | File is not `MEMORY.md` - print header + content | `load-memories: emits each memory file header but skips MEMORY.md` | yes |
 | 5 | `found` stays false after loop - exit 0 | `load-memories: only MEMORY.md is skipped, no output, exits 0` | yes |
+| 6 | First argument given - its path is encoded instead of the working directory | `load-memories: reads the memory dir of the path given as the first argument` | yes |
 
-**Coverage: 4/5 = 80%**
+**Coverage: 5/6 = 83%**
 
 Uncovered branch: the empty-directory case (dir exists, no `.md` files at all).
 The glob yields a literal path, `[ -f ]` is false, the loop body never runs, and
@@ -278,7 +279,7 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | lib/resolve-base.sh | 8 | 8 | 100% | yes |
 | branch-diff.sh | 8 | 7 | 88% | yes |
 | github-state.sh | 14 | 13 | 93% | yes |
-| load-memories.sh | 5 | 4 | 80% | yes |
+| load-memories.sh | 6 | 5 | 83% | yes |
 | list-dep-prs.sh | 14 | 14 | 100% | yes |
 | watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
