@@ -11,7 +11,7 @@ done
 if last_tag=$(git describe --tags --abbrev=0 2>/dev/null); then
   removed=$(git diff --no-renames --name-status "$last_tag" -- 'skills/*/SKILL.md' | awk -F'\t' '$1 == "D" { print $2 }')
   if [ -n "$removed" ] && ! awk '
-    /^## / { unreleased = /^## \[Unreleased\]/ }
+    /^## \[/ { unreleased = /^## \[Unreleased\][[:space:]]*$/ }
     unreleased && /^### Removed[[:space:]]*$/ { found = 1 }
     END { exit !found }
   ' CHANGELOG.md; then

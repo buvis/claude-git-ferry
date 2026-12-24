@@ -141,6 +141,29 @@ EOF
   [[ "$stderr" == *"skill removed since v1"* ]]
 }
 
+@test "release-checks: an unbracketed heading does not end the Unreleased section" {
+  commit_two_skills
+  git tag v1
+  remove_skill a
+  printf '# Changelog\n\n## [Unreleased]\n\n## Notes\n\n### Removed\n\n- **a**: skill removed.\n' >CHANGELOG.md
+  commit_all "record removal"
+
+  run env -u TEST_TEMP_DIR "$SCRIPT"
+  assert_passed_removal_gate
+}
+
+@test "release-checks: refuses when the opening heading only starts like Unreleased" {
+  commit_two_skills
+  git tag v1
+  remove_skill a
+  printf '# Changelog\n\n## [Unreleased] draft\n\n### Removed\n\n- **a**: skill removed.\n' >CHANGELOG.md
+  commit_all "record removal under a draft heading"
+
+  run --separate-stderr env -u TEST_TEMP_DIR "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"skill removed since v1"* ]]
+}
+
 @test "release-checks: refuses a skill deletion when CHANGELOG.md is missing" {
   commit_two_skills
   git tag v1
