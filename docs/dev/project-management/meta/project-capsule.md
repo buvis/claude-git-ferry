@@ -24,8 +24,9 @@ Generated: 2026-12-24
 
 ## Active Work
 
-PRD 00022 (require-bot-author-batch-merge) is in `prds/wip/`, full lane
-(uncardable). Still in `prds/backlog/`: 00023, 00024.
+PRD 00022 (require-bot-author-batch-merge) is DONE (4/4 tasks, cycle 1):
+dependency PRs are classed `bot` or `manual` by an exact login list, and manual
+ones never join a batch merge. Still in `prds/backlog/`: 00023, 00024.
 
 PRD 00019 (gate-release-on-removed-skill) is DONE (3/3 tasks, cycle 1):
 `dev/bin/release-checks` refuses a skill deletion with no `### Removed` entry.

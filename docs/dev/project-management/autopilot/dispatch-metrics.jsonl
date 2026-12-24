@@ -495,3 +495,5 @@
 {"id":"c9646acc","kind":"pat","task":"4","queued_at":1798140190,"prompt_bytes":5341}
 {"id":"c9646acc","ended_at":1798140223,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798140223,"phase":"done","prd":"00022-require-bot-author-batch-merge-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798150246,"phase":"done","prd":"00022-require-bot-author-batch-merge-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798150282,"phase":"build","prd":"00022-require-bot-author-batch-merge-v1.md"}
