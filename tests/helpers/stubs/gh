@@ -37,7 +37,9 @@
 set -euo pipefail
 
 if [[ -n "${GH_STUB_LOG:-}" ]]; then
-    printf '%s\n' "$*" >>"$GH_STUB_LOG"
+    # One line per call, also when a query spans lines.
+    call="$*"
+    printf '%s\n' "${call//$'\n'/ }" >>"$GH_STUB_LOG"
 fi
 
 # Global failure override (covers unauthenticated `auth status` and the
