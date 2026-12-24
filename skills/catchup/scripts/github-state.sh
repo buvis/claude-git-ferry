@@ -102,9 +102,14 @@ echo ""
 # --- Failed Actions (with error logs) ---
 # Error excerpt for each failed job (at most 3) of one run
 print_failed_job_logs() {
+    local run_id=$1
     local jobs job_id name out excerpt
-    if ! jobs=$(gh run view "$1" --repo "$REPO" --json jobs -q '.jobs[] | select(.conclusion == "failure") | "\(.databaseId) \(.name)"'); then
+    if ! jobs=$(gh run view "$run_id" --repo "$REPO" --json jobs -q '.jobs[] | select(.conclusion == "failure") | "\(.databaseId) \(.name)"'); then
         echo "(could not fetch logs)"
+        return
+    fi
+    if [ -z "$jobs" ]; then
+        echo "(no failed jobs listed)"
         return
     fi
     echo "$jobs" | head -3 | while read -r job_id name; do

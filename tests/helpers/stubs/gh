@@ -23,6 +23,8 @@
 #   GH_STUB_LOG          if non-empty, append the args of every call to this file.
 #   GH_STUB_MASTER_FAIL  if non-empty, `run list --branch master` returns a failed
 #                        run and `run view --json jobs` returns jobs-failed.json.
+#   GH_STUB_NO_FAILED_JOBS  if non-empty, `run view --json jobs` returns an empty
+#                           jobs list.
 #   GH_STUB_EMPTY_REVIEW  if non-empty, `pr view` returns PRs with an empty
 #                         reviewDecision and `run list` without `--branch` returns
 #                         a run with an empty conclusion.
@@ -215,7 +217,9 @@ case "$cmd $sub" in
             if [[ -n "${GH_STUB_JOBS_FAIL:-}" ]]; then
                 exit 1
             fi
-            if [[ -n "${GH_STUB_MASTER_FAIL:-}" ]]; then
+            if [[ -n "${GH_STUB_NO_FAILED_JOBS:-}" ]]; then
+                printf '{"jobs":[]}' | jq -r "${query:-.}"
+            elif [[ -n "${GH_STUB_MASTER_FAIL:-}" ]]; then
                 emit jobs-failed.json
             else
                 emit runs-jobs-failed.json

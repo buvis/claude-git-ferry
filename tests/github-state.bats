@@ -206,3 +206,9 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   grep -F -- "--job 5002" "$GH_STUB_LOG" | grep -qF -- "--repo buvis/claude-git-ferry"
   [ "$(grep -c -- "--job 5003" "$GH_STUB_LOG")" -eq 0 ]
 }
+
+@test "github-state: failed run with no failed job says so" {
+  GH_STUB_NO_FAILED_JOBS=1 GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  grep -qxF -- "(no failed jobs listed)" <<< "$output"
+}
