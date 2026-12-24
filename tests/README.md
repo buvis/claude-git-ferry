@@ -115,8 +115,10 @@ Uncovered branches: a literal `origin/HEAD` name (19 - git shortens that ref
 to `origin`, so branch 18 is the one that fires) and the empty-`job_id` guard
 (23, defensive: an empty job list already returns at branch 21).
 
-`--repo` adds no branch. `github-state: every gh call after repo detection
-passes --repo` checks it. The `||` fallbacks on other `gh` and `git` calls (for
+The query flags add no branch. `github-state: every gh call after repo detection
+passes --repo` checks `--repo`, `github-state: every issue and pr list call asks
+for open items` checks `--state open`, and `github-state: master failure query
+asks for failure status on master` checks `--status failure`. The `||` fallbacks on other `gh` and `git` calls (for
 example "(failed to fetch)" for a PR) are not counted as branches, and no test
 listed here covers them.
 
@@ -148,7 +150,7 @@ the script exits 0 silently. Correct behavior; not tested.
 These tests pin the `gh search prs`-based contract (owner flags, scope
 guard, dedupe, per-query truncation and gap-count reporting), strengthened
 per an adversarial review that found the original 9 cases gameable by a
-hard-coded script. All 14 cases pass against the rewritten script.
+hard-coded script.
 
 Branches (14 total):
 
@@ -179,7 +181,7 @@ Branches (17 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
-| 1 | `gh` not in PATH - exit 1 | (none) | no |
+| 1 | `gh` not in PATH - exit 1 | `watch-run: gh not installed exits 1 with the install message and no RESULT line` | yes |
 | 2 | `gh auth status` fails - exit 1 | `watch-run: gh unauthenticated exits 1 with the auth message and no RESULT line` | yes |
 | 3 | `resolve_run`: run found on first `run list` call | `watch-run: success path reports RESULT success and exit 0` | yes |
 | 4 | `resolve_run`: empty on first call, found on retry | `watch-run: no run on first query, present on retry, watches normally to success` | yes |
@@ -189,17 +191,15 @@ Branches (17 total):
 | 8 | `poll_run`: elapsed `>= WATCH_CI_TIMEOUT_SECONDS` - `RESULT: timeout` | `watch-run: timeout reached while in_progress reports last-seen status and RESULT timeout` | yes |
 | 9 | `CONCLUSION == success` | `watch-run: success path reports RESULT success and exit 0` | yes |
 | 10 | `CONCLUSION == failure` - `report_failure` runs, `RESULT: failure` | `watch-run: failure path shows failed-job and log-failed sections, RESULT failure, exit 1` | yes |
-| 11 | `CONCLUSION == cancelled` | (none) | no |
-| 12 | `CONCLUSION` is an unrecognized value | (none) | no |
+| 11 | `CONCLUSION == cancelled` | `watch-run: a cancelled run reports RESULT cancelled and sends a cancelled notification` | yes |
+| 12 | `CONCLUSION` is an unrecognized value | `watch-run: an unrecognized conclusion reports it verbatim in both notify and RESULT, with failure detail` | yes |
 | 13 | `notify`: `notify.py` exists and succeeds - ntfy never tried | `watch-run: a fake notify.py in the temp HOME is called when it exists` | yes |
 | 14 | `notify`: `notify.py` absent, `NTFY_URL`/`NTFY_TOPIC` set - ntfy fires | `watch-run: ntfy fires with both vars set and receives the expected payload` | yes |
 | 15 | `notify`: `notify.py` present but exits non-zero - falls through to ntfy | `watch-run: notify.py exiting 1 falls through to ntfy` | yes |
 | 16 | `notify`: neither `notify.py` nor ntfy vars - `(notification not sent: ...)` | `watch-run: ntfy not fired and not reported sent when neither notify.py nor NTFY vars are set` | yes |
 | 17 | `notify`: branch name holds shell metacharacters - passed as a quoted variable value, never re-evaluated | `watch-run: a branch named with shell syntax reaches the notification as text and runs nothing` | yes |
 
-**Coverage: 14/17 = 82%**
-
-Uncovered branches: branch 1 (`gh` not installed - the same case `github-state.bats` already covers for the identical preflight code, not duplicated here), and branches 11-12 (`cancelled` and an unrecognized `conclusion` value - the gh stub's `GH_STUB_RUN_SEQUENCE` knob can drive any status/conclusion pair, so these are reachable but not exercised; the PRD's Test Strategy names only `success`/`failure`/`timeout`/`no_runs` as scenarios).
+**Coverage: 17/17 = 100%**
 
 The `detached HEAD` and the resolve-by-commit tests add no new branch of their own — they exercise data paths of branches 3/9 (a detached-HEAD repo still reaches the same `resolve_run`/success code paths; the design's own point is that commit-based resolution needs no branch-name special case).
 
@@ -297,15 +297,15 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | github-state.sh | 27 | 25 | 93% | yes |
 | load-memories.sh | 6 | 5 | 83% | yes |
 | list-dep-prs.sh | 14 | 14 | 100% | yes |
-| watch-run.sh | 17 | 14 | 82% | yes |
+| watch-run.sh | 17 | 17 | 100% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |
 
-All eight scripts/files meet the 80% target. Uncovered branches are genuine
-gaps (github-state.sh's branches 19 and 23 are defensive guards):
-branch-diff.sh's silent-success fetch against a reachable `origin/<default>`
-ref, github-state.sh's two guards, watch-run.sh's `gh`-not-installed
-preflight (already covered identically for github-state.sh) plus its
-untested `cancelled`/unrecognized `conclusion` branches, and
-dev/bin/lint-plugin's `script-ref` reverse scan running with an empty
-referenced set when a skill's `SKILL.md` is missing entirely.
+All eight scripts/files meet the 80% target. The uncovered branches are:
+
+- branch-diff.sh 3: a successful, silent fetch of a reachable `origin/<default>`.
+- github-state.sh 19 and 23: the literal `origin/HEAD` name and the empty
+  `job_id` guard, both defensive.
+- load-memories.sh 2: a memory dir with no `.md` files.
+- dev/bin/lint-plugin 13: the `script-ref` reverse scan of a skill with no
+  `SKILL.md`.
