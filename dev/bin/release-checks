@@ -37,6 +37,7 @@ fi
 shellcheck -S warning \
   skills/catchup/scripts/*.sh \
   skills/review-deps-prs/scripts/*.sh \
+  skills/catchup-upstream/scripts/*.sh \
   dev/bin/release \
   dev/bin/release-checks \
   dev/bin/print-release-notes \
