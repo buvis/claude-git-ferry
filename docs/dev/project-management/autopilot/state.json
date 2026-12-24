@@ -1,6 +1,6 @@
 {
-  "phase": "review",
-  "next_phase": "review",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -74,7 +74,7 @@
   "lane_reason": "design",
   "lane_effective": "full",
   "tasks_total": 9,
-  "tasks_completed": 6,
+  "tasks_completed": 9,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -89,7 +89,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -110,7 +112,7 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00013 cycle 1 review CONVERGED, tail sweep queued as tasks 7, 8, 9; resume at Tail sweep step 3 (references/phase-review.md) | invariants: do not re-review, do not increment cycle, do not run phase-done --outcome rework; batch 202512131200 preserved; release-checks red on pre-existing SC2337 only (deferred) | next: /autopilot:work in rework mode on 7, 8, 9, then Tail sweep step 4 and phase-done --outcome converged",
+  "contract_card": "step: PRD 00013 converged, tail sweep done (tasks 7-9) | invariants: batch 202512131200 preserved; do not re-review; release-checks red on pre-existing SC2337 only (deferred) | next: finalize (references/phase-done.md)",
   "prd_budget_since": "2026-12-24T14:50:55Z",
   "design_mode": "run",
   "loop_entry": {
@@ -406,21 +408,87 @@
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/sync-plan-issue/SKILL.md:83: Step 6 does not say to stop when `gh issue view` fails. The redirect leaves the body file empty, and following the next steps would replace the whole issue body with only the plan summary. The risk does not come from the temp-file change, and the PRD does not ask for this guard (found by reading, not run). (found by: BLAKE, BOB)\n",
       "model": "sonnet",
       "id": "7",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 153312,
+      "calls_at_start": 11,
+      "started_at": 1798125624,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": 1,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 181276,
+      "calls_at_done": 25,
+      "done_at": 1798125651
     },
     {
       "name": "[D1] Tail sweep: tests/load-memories.bats",
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 tests/load-memories.bats:46: The PRD critical scenario \"an argument path with no memory dir gives no output, exit 0\" has no test; the only no-dir case (tests/load-memories.bats:19) passes no argument. Add a case that passes an unseeded path while the working directory has a memory file, and assert status 0 and empty output (found by: ALICE, BLAKE, BOB)\n",
       "model": "sonnet",
       "id": "8",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 182220,
+      "calls_at_start": 27,
+      "started_at": 1798125654,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": 1,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "failed:check_split_hygiene: not a Python file: tests/load-memories.bats"
+        }
+      ],
+      "usage_at_done": 189511,
+      "calls_at_done": 38,
+      "done_at": 1798125690
     },
     {
       "name": "[D1] Tail sweep: skills/catchup/scripts/load-memories.sh",
       "description": "### Findings (verbatim)\n- \u26aa skills/catchup/scripts/load-memories.sh:3: The header comment still says the script outputs the memory files \"for the current project\", which is wrong when a path argument is given. Say \"for the given project\" (found by: ALICE, BLAKE, BOB)\n",
       "model": "sonnet",
       "id": "9",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 190485,
+      "calls_at_start": 40,
+      "started_at": 1798125693,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": 1,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 194810,
+      "calls_at_done": 50,
+      "done_at": 1798125720
     }
   ],
   "work_start_sha": "31bd30d8f697083b98e249642e80597403d4914f",

@@ -291,3 +291,11 @@
 {"id":"d64ddaca","ended_at":1798125586,"elapsed_s":674,"outcome":"ok","detail":null}
 {"id":"f4d25336","ended_at":1798125586,"elapsed_s":59,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798125600,"phase":"review","prd":"00013-skill-hygiene-leftovers-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798125616,"phase":"review","prd":"00013-skill-hygiene-leftovers-v1.md"}
+{"id":"f5545220","kind":"pat","task":"7","queued_at":1798125638,"prompt_bytes":5953}
+{"id":"f5545220","ended_at":1798125647,"elapsed_s":9,"outcome":"ok","detail":null}
+{"id":"60f9967e","kind":"pat","task":"8","queued_at":1798125675,"prompt_bytes":4779}
+{"id":"60f9967e","ended_at":1798125686,"elapsed_s":11,"outcome":"ok","detail":null}
+{"id":"e6bfae8b","kind":"pat","task":"9","queued_at":1798125706,"prompt_bytes":4613}
+{"id":"e6bfae8b","ended_at":1798125716,"elapsed_s":10,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798125911,"phase":"done","prd":"00013-skill-hygiene-leftovers-v1.md"}
