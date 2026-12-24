@@ -1,0 +1,74 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Five new tests pass against the pre-change script (I ran the new test file against it in a scratch copy): under-limit (:150, a PRD-required regression guard), no-commits (:253), branch info (:301), live origin fetch (:326) and origin/master base (:347). The last three cover untouched behaviour, beyond the three tests the PRD names",
+    "file": "tests/branch-diff.bats:301",
+    "reason": "regression guards by design: the under-limit test is PRD-required, the live-origin test closes README branch 3, the others pin which base the count uses"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "The guard counts changed lines, not bytes, so a few very long lines (minified or generated files) still print in full. This matches the PRD contract; record it as a follow-up, with no change required here",
+    "file": "skills/catchup/scripts/branch-diff.sh:72",
+    "reason": "the PRD prescribes a changed-line metric; a byte budget is a new requirement, deferred to batch end"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`BRANCH_DIFF_MAX_LINES accepts an arbitrary limit` adds no coverage beyond the \"lowers the limit\" and \"default limit\" tests, and `$RANDOM` makes it nondeterministic. Delete it and its mention at tests/README.md:73",
+    "file": "tests/branch-diff.bats:285",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A failed `git diff --numstat` is masked by successful `awk` execution. The guard can print the entire diff after a failed count. Enable `pipefail` for the counting pipeline and test failure propagation.",
+    "file": "skills/catchup/scripts/branch-diff.sh:72",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Digit-only limits beyond Bash's integer range pass validation. The comparison then reports an integer error and falls through to the full diff. Reject out-of-range values and apply the documented fallback.",
+    "file": "skills/catchup/scripts/branch-diff.sh:67",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Both zero-limit checks use zero changed lines. Treating zero as the default would pass both. Add a one-line text change with limit zero and assert omission.",
+    "file": "tests/branch-diff.bats:242",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The live-origin test removes `WARN` from the output and compares the result with the original. Replace this indirect absence check with `[[ \"$output\" != *WARN* ]]`.",
+    "file": "tests/branch-diff.bats:343",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A single very long line or a large metadata section can still exhaust the context budget. The PRD specifies a changed-line threshold and requires all metadata sections to remain. A byte budget is outside scope.",
+    "file": "skills/catchup/scripts/branch-diff.sh:72",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Model adherence to selective file reading remains an attended operator check. The PRD explicitly assigns the headless catchup run to the agoge follow-up.",
+    "file": "skills/catchup/SKILL.md:67",
+    "reason": "single-voice"
+  }
+]
