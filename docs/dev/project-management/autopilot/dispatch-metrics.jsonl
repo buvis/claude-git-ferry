@@ -481,3 +481,13 @@
 {"id":"a2f64ad6","kind":"ivan","task":"3","queued_at":1798135975,"prompt_bytes":9517}
 {"id":"a2f64ad6","ended_at":1798136009,"elapsed_s":34,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798136232,"phase":"review","prd":"00022-require-bot-author-batch-merge-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798136246,"phase":"review","prd":"00022-require-bot-author-batch-merge-v1.md"}
+{"id":"aebe619f","kind":"bob","task":"review-00022c1","queued_at":1798136479,"prompt_bytes":13459}
+{"id":"4193fff8","kind":"carl","task":"review-00022c1","queued_at":1798136479,"prompt_bytes":6609}
+{"id":"aebe619f","ended_at":1798137095,"elapsed_s":616,"outcome":"ok","detail":null}
+{"id":"4193fff8","ended_at":1798137096,"elapsed_s":617,"outcome":"error","detail":"exit 1"}
+{"id":"359e5a27","kind":"carl","task":"review-00022c1","queued_at":1798137097,"detail":"retry of 4193fff8"}
+{"id":"359e5a27","ended_at":1798137111,"elapsed_s":14,"outcome":"error","detail":"retry: exit 1"}
+{"id":"aebe619f","ended_at":1798137163,"elapsed_s":684,"outcome":"ok","detail":null}
+{"id":"359e5a27","ended_at":1798137163,"elapsed_s":66,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798137173,"phase":"review","prd":"00022-require-bot-author-batch-merge-v1.md"}

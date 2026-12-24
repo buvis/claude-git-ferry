@@ -1,0 +1,42 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The old regex accepted `app/renovate[bot]` and `app/dependabot[bot]`. Neither appears in the negative login tests. Add both to the existing loop to pin their new manual classification and exclusion for unrelated titles.",
+    "file": "tests/list-dep-prs.bats:437",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The strengthened title, pagination, truncation, malformed-response and owner-chunking tests still pass against the original classifier. They pin unchanged behavior outside the PRD. Bob: assert the surviving PRs' classes where applicable and separate unrelated test improvements from this PRD. Alice: they are not hollow, all five failed on a /tmp copy mutated to break those behaviors, so keep them and record the exception, with no code change.",
+    "file": "tests/list-dep-prs.bats:123",
+    "reason": "the tests are not hollow: Alice mutated a copy and all five failed; they pin existing behavior and stay"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The stub documentation says `GH_STUB_MANUAL_PRS` selects the fixture when set. An empty value selects the default fixture. Specify “non-empty” and include the knob in the requested test table.",
+    "file": "tests/README.md:163",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied results establish the green run. Confirm the required red run by executing `tests/lib/bats-core/bin/bats tests/list-dep-prs.bats -f \"classed\"` with the new tests and stub against the classifier from `bb3feda7`. Expect all four classed cases to fail.",
+    "file": "tests/list-dep-prs.bats:400",
+    "reason": "check run during the review: all 4 classed tests fail against the script from bb3feda"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The repository-wide ShellCheck gate remains red with SC2337 at lines 178 and 181. PRD 00019 already deferred this failure, and this diff leaves the affected script unchanged.",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "single-voice; pre-existing SC2337 in a file outside this PRD, already open in the batch deferred file"
+  }
+]

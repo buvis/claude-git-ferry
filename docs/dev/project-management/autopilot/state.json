@@ -157,7 +157,7 @@
   "lane": "fast-track",
   "lane_reason": "uncardable",
   "lane_effective": "full",
-  "tasks_total": 3,
+  "tasks_total": 4,
   "tasks_completed": 3,
   "cycle": 1,
   "applied_review_batches": [
@@ -178,7 +178,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00018-cap-branch-diff-size-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00018-cap-branch-diff-size-v1-review-1.md::tail-sweep",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00019-gate-release-on-removed-skill-v1-review-1.md::decision-gate",
-    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00019-gate-release-on-removed-skill-v1-review-1.md::tail-sweep"
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00019-gate-release-on-removed-skill-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00022-require-bot-author-batch-merge-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00022-require-bot-author-batch-merge-v1-review-1.md::tail-sweep"
   ],
   "phases_completed": [],
   "replan_count": 0,
@@ -201,7 +203,7 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00022 build done (3/3 tasks), review cycle 1 next | invariants: no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; full suite 259/259 at 3f6b90f (autopilot verify exit 3: bats prints no summary line, so no record) | next: review gate (references/phase-review.md)",
+  "contract_card": "step: PRD 00022 review cycle 1 converged (no Critical/High); tail sweep queued: task 4 (sonnet), resume at Tail sweep step 3 | invariants: run /autopilot:work in rework mode on task 4 only, then finalize; do not increment cycle, no second review cycle; no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; suite 259/259 at 66ffe57 (count the TAP log, autopilot verify cannot parse bats) | next: phase-done --outcome converged, then the done gate (references/phase-done.md)",
   "prd_budget_since": "2026-12-24T18:00:23Z",
   "design_mode": "skipped",
   "loop_entry": {
@@ -345,8 +347,98 @@
       "usage_at_done": 281445,
       "calls_at_done": 159,
       "done_at": 1798136011
+    },
+    {
+      "name": "[D1] Tail sweep: prose",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/review-deps-prs/SKILL.md:24: Duplicated prose: line 24 lists the four bot logins again after line 21, and line 28 states \"bot PRs only\" twice in a row. Simpler: line 24 \"The script marks each PR with `class`: `bot` when the author is one of those four logins, else `manual`.\", and delete \"The tiers hold `bot` PRs only.\" from line 28 (found by: ALICE, BOB)\n",
+      "model": "sonnet",
+      "id": "4",
+      "status": "pending"
     }
   ],
   "work_start_sha": "bb3feda7ccda38e6aa07a6dbedb74a50ecdb736e",
-  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry"
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "autonomous_decisions": [
+    {
+      "issue": "R1: SKILL.md repeats the four bot logins and the bot-only rule",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "fix in the tail sweep",
+      "reason": "two reviewers, mechanical wording fix"
+    },
+    {
+      "issue": "R2: app/renovate[bot] and app/dependabot[bot] are missing from the negative login tests",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded",
+      "reason": "single-voice"
+    },
+    {
+      "issue": "R3: five strengthened tests also pass against the old classifier",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded, tests kept",
+      "reason": "not hollow: all five fail on a copy mutated to break the behavior they pin"
+    },
+    {
+      "issue": "R4: tests/README.md says set instead of non-empty for GH_STUB_MANUAL_PRS",
+      "severity": "low",
+      "cycle": 1,
+      "action": "discarded",
+      "reason": "single-voice"
+    },
+    {
+      "issue": "R5: confirm the red run of the classed tests",
+      "severity": "low",
+      "cycle": 1,
+      "action": "check run, passed",
+      "reason": "4 of 4 classed tests fail against the script from bb3feda"
+    },
+    {
+      "issue": "R6: SC2337 in dev/bin/lint-plugin keeps the CI shellcheck command red",
+      "severity": "low",
+      "cycle": 1,
+      "action": "no new record",
+      "reason": "pre-existing, already open in the batch deferred file"
+    },
+    {
+      "cycle": 1,
+      "issue": "Duplicated prose: line 24 lists the four bot logins again after line 21, and line 28 states \"bot PRs only\" twice in a row. Simpler: line 24 \"The script marks each PR with `class`: `bot` when the author is one of those four logins, else `manual`.\", and delete \"The tiers hold `bot` PRs only.\" from line 28",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    }
+  ],
+  "rework_task_ids": [
+    "4"
+  ]
 }
