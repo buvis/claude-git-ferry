@@ -300,6 +300,39 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 
 ---
 
+## dev/bin/release-checks
+
+Pre-release gate, run from the repo root. The tests cover its removed-skill
+gate: a `skills/*/SKILL.md` deleted since the last tag needs a `### Removed`
+heading in the `[Unreleased]` section of `CHANGELOG.md`. Maintainer tooling, not
+a skill script.
+
+Branches (12 total; 1-6 are the removed-skill gate):
+
+| # | Branch | Test | Covered |
+|---|--------|------|---------|
+| 1 | No tag exists - gate skipped | `release-checks: skips the removal check when no tag exists` | yes |
+| 2 | Tag exists, no `SKILL.md` removed since it - gate passes | `release-checks: compares against the latest tag only`, `release-checks: ignores a skill deleted and restored since the last tag`, `release-checks: ignores an edited SKILL.md and deletions of other files` | yes |
+| 3 | `SKILL.md` removed, `### Removed` in `[Unreleased]` - gate passes | `release-checks: allows a skill deletion recorded under Removed` | yes |
+| 4 | `SKILL.md` removed, no `### Removed` in `[Unreleased]` - error naming each removed file, exit 1 | `release-checks: refuses a skill deletion with no Removed entry`, `release-checks: refuses when only an older released section has a Removed heading`, `release-checks: refuses when Unreleased mentions Removed only outside a Removed heading`, `release-checks: names every removed skill and no kept skill`, `release-checks: compares against the latest tag only` | yes |
+| 5 | Skill renamed - counts as a removal of the old name, exit 1 without `### Removed` | `release-checks: refuses a renamed skill with no Removed entry` | yes |
+| 6 | `SKILL.md` removed, `CHANGELOG.md` missing or without `[Unreleased]` - exit 1 | `release-checks: refuses a skill deletion when CHANGELOG.md is missing`, `release-checks: refuses when CHANGELOG.md has no Unreleased section` | yes |
+| 7 | A `skills/*/` directory has no `SKILL.md` - exit 1 | (none) | no |
+| 8 | `tests/` missing - exit 1 | (none) | no |
+| 9 | `tests/lib/bats-core/bin/bats` missing or not executable - exit 1 | (none) | no |
+| 10 | bats suite runs - a failure stops the script | (none) | no |
+| 11 | `shellcheck` not installed - exit 1 | (none) | no |
+| 12 | shellcheck runs on the scripts and the bats files - a warning stops the script | (none) | no |
+
+**Coverage: 6/12 = 50%** (removed-skill gate: 6/6)
+
+Uncovered branches: everything outside the removed-skill gate (7-12). The temp
+repo has no `tests/` directory, so tests that pass the gate stop at branch 8.
+They match its message only as proof that the script went past the gate. No test
+targets branch 8 or checks its exit code, so it is listed as uncovered.
+
+---
+
 ## Summary
 
 | Script | Branches | Covered | % | Meets 80% |
@@ -312,8 +345,10 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | watch-run.sh | 20 | 19 | 95% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |
+| dev/bin/release-checks | 12 | 6 | 50% | no |
 
-All eight scripts/files meet the 80% target. The uncovered branches are:
+Eight of the nine scripts/files meet the 80% target. `dev/bin/release-checks`
+does not: only its removed-skill gate is tested. The uncovered branches are:
 
 - github-state.sh 19 and 23: the literal `origin/HEAD` name and the empty
   `job_id` guard, both defensive.
@@ -322,3 +357,5 @@ All eight scripts/files meet the 80% target. The uncovered branches are:
 - watch-run.sh 18: a failing ntfy `curl`.
 - dev/bin/lint-plugin 13: the `script-ref` reverse scan of a skill with no
   `SKILL.md`.
+- dev/bin/release-checks 7-12: missing `SKILL.md`, missing `tests/`, missing
+  bats, the bats run, missing shellcheck, and the shellcheck runs.
