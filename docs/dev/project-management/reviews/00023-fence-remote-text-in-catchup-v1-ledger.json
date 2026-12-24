@@ -1,0 +1,98 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "Outside this PRD's scope: Phase 2 still loads raw issue and PR bodies, reviews and comments through direct `gh issue view` and `gh pr view`, with no cleaning, fence or data-not-instructions rule. Record it as a follow-up",
+    "file": "skills/catchup/SKILL.md:77",
+    "reason": "outside this PRD: it changes github-state.sh output only; needs its own PRD"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Success criterion not met on this machine: the first shellcheck command of the CI \"Lint shell scripts\" step exits 1 with shellcheck 0.12.0 (SC2337 at dev/bin/lint-plugin:178 and :181). The second command exits 0. The failure predates this PRD and affects an unchanged release tool.",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "pre-existing SC2337 in a file outside this PRD, already open in the batch deferred file"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Log excerpts still carry UTF-8 U+0080-U+009F, including U+009B (CSI), because `tr` removes single bytes only. PRD rule 1 words the log case this way, so this is a residual gap, not a breach. Passing the excerpt through clean_refs would close it",
+    "file": "skills/catchup/scripts/github-state.sh:139",
+    "reason": "PRD rule 1 lists the exact bytes to remove from log text; widening the list is a PRD decision"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Many cleaning points have no test. I removed these together in a /tmp clone and all 33 github-state cases still passed: Active Branches clean_refs, BASE_LABEL, release-list tagName, LATEST_TAG, PR header author and baseRefName, reviewDecision, review state, repo name, the current-branch error-log label, and jq removal of U+0080-U+009F. Add poisoned-input cases for at least tag names, remote branch names, logins and the C1 range",
+    "file": "tests/github-state.bats:408",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new newline folding in the gh stub log is not needed. No query in github-state.sh spans lines, and all 33 cases pass with the old `printf '%s\\n' \"$*\"`. Drop the `call` variable and its comment",
+    "file": "tests/helpers/stubs/gh:41",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Cleaning the release tag before lookup can select a different existing tag and report a false commit count. Keep the original tag for the prefixed Git range and clean only its display label.",
+    "file": "skills/catchup/scripts/github-state.sh:112",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Shell command substitution removes trailing newlines before log selection and can emit warnings for NUL bytes. Clean the stream before capture and preserve blank lines through excerpt selection.",
+    "file": "skills/catchup/scripts/github-state.sh:138",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Both job queries leave GitHub diagnostics on stderr outside the cleaning rule. Handle stderr consistently with the existing fetch-failure markers.",
+    "file": "skills/catchup/scripts/github-state.sh:127",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The log search treats every grep error as an absent marker. Distinguish exit 1 from processing errors and report the latter explicitly.",
+    "file": "skills/catchup/scripts/github-state.sh:140",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The PR formatter creates temporary objects for every review and comment. Bind the PR number once with jq `as` and iterate over the original entries directly.",
+    "file": "skills/catchup/scripts/github-state.sh:79",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Duplicate formatting queries cover both priority issue lists and both branch failure lists. Define each shared query once and reuse it.",
+    "file": "skills/catchup/scripts/github-state.sh:61",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Empty and control-only logs lack regression coverage for the new no-fence behavior. Add cases that retain the job header and assert zero log fences.",
+    "file": "tests/github-state.bats:142",
+    "reason": "single-voice"
+  }
+]

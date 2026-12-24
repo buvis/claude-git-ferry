@@ -515,3 +515,13 @@
 {"id":"d8f3a657","kind":"ivan","task":"2","queued_at":1798151452,"prompt_bytes":6111}
 {"id":"d8f3a657","ended_at":1798151478,"elapsed_s":26,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798151705,"phase":"review","prd":"00023-fence-remote-text-in-catchup-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798151722,"phase":"review","prd":"00023-fence-remote-text-in-catchup-v1.md"}
+{"id":"68de0b6f","kind":"bob","task":"review-00023c1","queued_at":1798151955,"prompt_bytes":13584}
+{"id":"53ca07e3","kind":"carl","task":"review-00023c1","queued_at":1798151955,"prompt_bytes":6609}
+{"id":"68de0b6f","ended_at":1798152597,"elapsed_s":642,"outcome":"ok","detail":null}
+{"id":"53ca07e3","ended_at":1798152598,"elapsed_s":643,"outcome":"error","detail":"exit 1"}
+{"id":"9a812c87","kind":"carl","task":"review-00023c1","queued_at":1798152599,"detail":"retry of 53ca07e3"}
+{"id":"9a812c87","ended_at":1798152614,"elapsed_s":15,"outcome":"error","detail":"retry: exit 1"}
+{"id":"68de0b6f","ended_at":1798152679,"elapsed_s":724,"outcome":"ok","detail":null}
+{"id":"53ca07e3","ended_at":1798152679,"elapsed_s":724,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798152696,"phase":"review","prd":"00023-fence-remote-text-in-catchup-v1.md"}

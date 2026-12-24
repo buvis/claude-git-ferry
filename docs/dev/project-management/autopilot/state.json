@@ -169,7 +169,7 @@
   "lane": "fast-track",
   "lane_reason": "uncardable",
   "lane_effective": "full",
-  "tasks_total": 2,
+  "tasks_total": 4,
   "tasks_completed": 2,
   "cycle": 1,
   "applied_review_batches": [
@@ -192,7 +192,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00019-gate-release-on-removed-skill-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00019-gate-release-on-removed-skill-v1-review-1.md::tail-sweep",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00022-require-bot-author-batch-merge-v1-review-1.md::decision-gate",
-    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00022-require-bot-author-batch-merge-v1-review-1.md::tail-sweep"
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00022-require-bot-author-batch-merge-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00023-fence-remote-text-in-catchup-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00023-fence-remote-text-in-catchup-v1-review-1.md::tail-sweep"
   ],
   "phases_completed": [],
   "replan_count": 0,
@@ -215,7 +217,7 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00023 build done (2/2, full lane) | invariants: no push from the loop; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; full suite at 8fcf705: 265 pass, 0 fail, 0 skip (bats prints no summary line, so no last-verification record) | next: review gate, cycle 1",
+  "contract_card": "step: PRD 00023 review cycle 1 converged (0 critical, 0 high); tail sweep tasks 3 and 4 queued; resume at Tail sweep step 3 (/autopilot:work in rework mode) | invariants: cycle stays 1, no new review cycle after the sweep, no push from the loop; tasks 3 and 4 only (the other findings are in the review ledger or deferred_decisions); the task 4 fix changes the expected \"Nightly ...\" line in tests/github-state.bats and needs a test that fails first; SC2337 in dev/bin/lint-plugin is pre-existing and deferred; Carl's model gemini-3.8-flash is not available | next: Tail sweep step 4, then `phase-done --outcome converged` and the finalize session",
   "prd_budget_since": "2026-12-24T22:11:29Z",
   "design_mode": "skipped",
   "loop_entry": {
@@ -325,6 +327,101 @@
       "usage_at_done": 285113,
       "calls_at_done": 168,
       "done_at": 1798151480
+    },
+    {
+      "name": "[D1] Tail sweep: prose",
+      "description": "### Findings (verbatim)\n- \u26aa tests/README.md:123: The README lists the stub knobs without explaining their behavior and says cases 28-33 use GH_STUB_FIXTURES and GH_STUB_RUN_LOG. Case 33 uses neither. Document each override and its actual use in the table. (found by: ALICE, BOB)\n",
+      "model": "sonnet",
+      "id": "3",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: skills/catchup/scripts/github-state.sh",
+      "description": "### Findings (verbatim)\n- \u26aa skills/catchup/scripts/github-state.sh:205: A workflow name starts its line in \"Latest workflow runs\", so a PR-controlled name such as `=== Releases === x` or `<<<UNTRUSTED` can pose as a report header or fence opener. The PRD only asks for one-line cleaning here. A fixed leading indent or dash would close it (found by: ALICE, BLAKE)\n",
+      "model": "sonnet",
+      "id": "4",
+      "status": "pending"
+    }
+  ],
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "deferred_decisions": [
+    {
+      "cycle": 1,
+      "issue": "Outside this PRD's scope: Phase 2 still loads raw issue and PR bodies, reviews and comments through direct `gh issue view` and `gh pr view`, with no cleaning, fence or data-not-instructions rule. Record it as a follow-up",
+      "severity": "\ud83d\udfe1",
+      "file": "skills/catchup/SKILL.md:77",
+      "action": "deferred",
+      "reason": "deferred by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "Log excerpts still carry UTF-8 U+0080-U+009F, including U+009B (CSI), because `tr` removes single bytes only. PRD rule 1 words the log case this way, so this is a residual gap, not a breach. Passing the excerpt through clean_refs would close it",
+      "severity": "\u26aa",
+      "file": "skills/catchup/scripts/github-state.sh:139",
+      "action": "deferred",
+      "reason": "deferred by review-close"
+    }
+  ],
+  "rework_task_ids": [
+    "3",
+    "4"
+  ],
+  "autonomous_decisions": [
+    {
+      "cycle": 1,
+      "issue": "A workflow name starts its line in \"Latest workflow runs\", so a PR-controlled name such as `=== Releases === x` or `<<<UNTRUSTED` can pose as a report header or fence opener. The PRD only asks for one-line cleaning here. A fixed leading indent or dash would close it",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The README lists the stub knobs without explaining their behavior and says cases 28-33 use GH_STUB_FIXTURES and GH_STUB_RUN_LOG. Case 33 uses neither. Document each override and its actual use in the table.",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "issue": "Medium and Low findings R4 (workflow name can pose as a header) and R5 (README knob text)",
+      "severity": "low",
+      "cycle": 1,
+      "action": "tail sweep",
+      "reason": "two reviewers raised each; small fixes in files this PRD owns"
+    },
+    {
+      "issue": "Findings R2 and R6 to R14",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded, listed in the review ledger",
+      "reason": "R2 is already deferred (SC2337 predates this PRD); R6 to R14 are single-voice Medium findings, which the gate discards by rule"
     }
   ]
 }
