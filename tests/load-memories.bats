@@ -1,8 +1,9 @@
 #!/usr/bin/env bats
 # Characterizes skills/catchup/scripts/load-memories.sh — happy + empty paths.
 #
-# MEMORY_DIR = $HOME/.claude/projects/$(pwd | tr '/.' '-')/memory
-# (the script encodes pwd with `tr '/.' '-'`).
+# MEMORY_DIR = $HOME/.claude/projects/<encoded project path>/memory
+# (the script encodes its first argument, default the working directory,
+# turning `/` and `.` into `-`).
 
 load helpers/common
 
@@ -40,4 +41,19 @@ mem_dir() {
   [[ "$output" == *"--- foo.md ---"* ]]
   [[ "$output" == *"hello memory"* ]]
   [[ "$output" != *"--- MEMORY.md ---"* ]]
+}
+
+@test "load-memories: reads the memory dir of the path given as the first argument" {
+  other="$TEST_TEMP_DIR/home/.claude/projects/-some-other-project/memory"
+  mkdir -p "$other"
+  printf 'other project memory\n' > "$other/foo.md"
+  # Decoy in the working directory's memory dir: must not be read.
+  mem="$(mem_dir)"; mkdir -p "$mem"
+  printf 'cwd memory\n' > "$mem/cwd-only.md"
+
+  HOME="$TEST_TEMP_DIR/home" run bash "$SCRIPT" /some/other.project
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--- foo.md ---"* ]]
+  [[ "$output" == *"other project memory"* ]]
+  [[ "$output" != *"--- cwd-only.md ---"* ]]
 }
