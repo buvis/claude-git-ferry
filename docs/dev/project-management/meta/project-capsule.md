@@ -81,14 +81,14 @@ PRD 00011 (retire-dead-task-restore) is DONE (2/2 tasks, cycle 1, no deferred
 items). It removed catchup's task-restore phase, its two reader scripts, their
 suites and fixtures.
 
-PRD 00013 (skill-hygiene-leftovers) is in `prds/wip/`, at design. It edits
-`skills/watch-ci/SKILL.md` and assumes PRD 00005 rewrote it first; 00005 is
-held, so check each premise against the file as it is.
+PRD 00013 (skill-hygiene-leftovers) is DONE (9/9 tasks, cycle 1).
 
 Still in `prds/backlog/`: 00014-00019 and 00022-00024.
 
 Observations: `dev/bin/lint-plugin` can be blocked by warden on this host;
 codex is unavailable inside the nested sandbox (claude fallback used).
+`dev/bin/release-checks` is red on a pre-existing SC2337 in
+`dev/bin/lint-plugin` (lines 178, 181; deferred).
 
 ## Related context
 

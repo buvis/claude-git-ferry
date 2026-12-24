@@ -299,3 +299,5 @@
 {"id":"e6bfae8b","kind":"pat","task":"9","queued_at":1798125706,"prompt_bytes":4613}
 {"id":"e6bfae8b","ended_at":1798125716,"elapsed_s":10,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798125911,"phase":"done","prd":"00013-skill-hygiene-leftovers-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798125925,"phase":"done","prd":"00013-skill-hygiene-leftovers-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798125946,"phase":"build","prd":"00013-skill-hygiene-leftovers-v1.md"}
