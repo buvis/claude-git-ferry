@@ -62,7 +62,9 @@ assert_result() {
 
   # Malformed URLs must not leak either.
   for arg in "https:/someone:${CRED}${AT}github.com/acme/tool" \
-    "someone:pa/${CRED}${AT}github.com:acme/tool"; do
+    "someone:pa/${CRED}${AT}github.com:acme/tool" \
+    "//someone:${CRED}${AT}github.com/acme/tool" \
+    "~someone:${CRED}${AT}github.com/acme/tool"; do
     resolve "$arg"
     [ "$status" -eq 2 ]
     no_marker
@@ -133,6 +135,12 @@ assert_result() {
   resolve trap/tool
   [ "$status" -eq 1 ]
   [ "$err" = "ERROR: remote trap exists and points elsewhere" ]
+
+  # git reads this as host "other.host", not github.com.
+  git remote add colon "other.host:x${AT}github.com:colon/tool"
+  resolve colon/tool
+  [ "$status" -eq 1 ]
+  [ "$err" = "ERROR: remote colon exists and points elsewhere" ]
 }
 
 @test "resolve-upstream-remote: the userinfo part of a remote URL is never printed" {

@@ -38,7 +38,7 @@ remote_url() {
 remote_slug() {
   local url
   url="$(git remote get-url "$1")"
-  slug_of "$url" '((https|ssh)://([^/]*@)?github\.com/|([^/]*@)?github\.com:)'
+  slug_of "$url" '((https|ssh)://([^/]*@)?github\.com/|([^/:]*@)?github\.com:)'
 }
 
 report() {
@@ -48,7 +48,8 @@ report() {
 if [ $# -gt 0 ]; then
   wanted="$(slug_of "$1" '(https://github\.com/)?')"
   if [ -z "$wanted" ]; then
-    printf 'ERROR: not a GitHub owner/repo: %s\n' "$(redact "$1")" >&2
+    # No local-path exemption here: the argument is not a configured remote.
+    printf 'ERROR: not a GitHub owner/repo: %s\n' "${1##*@}" >&2
     exit 2
   fi
   owner="${wanted%/*}"
