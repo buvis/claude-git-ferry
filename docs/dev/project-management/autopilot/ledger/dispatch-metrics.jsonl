@@ -303,3 +303,5 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1798125946,"phase":"build","prd":"00013-skill-hygiene-leftovers-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798125951,"phase":"build","prd":"00014-hard-stop-upstream-sync-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798126415,"phase":"done","prd":"00014-hard-stop-upstream-sync-review-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798126426,"phase":"done","prd":"00014-hard-stop-upstream-sync-review-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798126448,"phase":"build","prd":""}

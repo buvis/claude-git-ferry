@@ -83,7 +83,10 @@ suites and fixtures.
 
 PRD 00013 (skill-hygiene-leftovers) is DONE (9/9 tasks, cycle 1).
 
-Still in `prds/backlog/`: 00014-00019 and 00022-00024.
+PRD 00014 (hard-stop-upstream-sync-review) is DONE (2/2 tasks, cycle 1, solo
+lane).
+
+Still in `prds/backlog/`: 00015-00019 and 00022-00024.
 
 Observations: `dev/bin/lint-plugin` can be blocked by warden on this host;
 codex is unavailable inside the nested sandbox (claude fallback used).
