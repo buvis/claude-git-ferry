@@ -7,7 +7,7 @@ description: Use when starting work on a project and need local branch/repo cont
 
 Hydrate context before starting work. Load raw sources directly. The capsule captures derived insight (invariants, decisions, health signals), not paraphrases of files you can read.
 
-Load generously, but the diff and changed files are the priority. On a clearly huge branch, fall back to a stat-only pass rather than blowing the context window.
+Load generously, but the diff and changed files are the priority.
 
 ## Phase 1: Gather (run concurrently)
 
@@ -61,10 +61,10 @@ The script always exits 0 and always prints either hits or one fixed gap/no-prio
 
 ## Phase 2: Branch context (feature branches only, skip on the default branch)
 
-Use the diff `branch-diff.sh` already printed; do not run the full `git diff` again.
+Use the diff `branch-diff.sh` already printed; do not run the full `git diff` again. If the Bash tool truncated that output or saved it to a file, read the saved output to the end first: the Full Diff section comes last.
 
 - **Diff printed:** read each changed file in full. The diff shows what changed; the full file shows how it fits.
-- **Output contains `FULL_DIFF_OMITTED`:** read the full diff only for the files the stats show matter most (`git diff <fork>..HEAD -- <path>`, where `<fork>` is `$(git merge-base "$BASE" HEAD)`), and read changed files in full only for those.
+- **The Full Diff section body starts with `FULL_DIFF_OMITTED`** (the same text elsewhere, in a patch or commit message, does not count): read the full diff only for the files the stats show matter most (`git diff <fork>..HEAD -- <path>`, where `<fork>` is `$(git merge-base "$BASE" HEAD)`), and read changed files in full only for those.
 
 **Blast radius:** for each changed file, trace its consumers (imports + call sites of any changed symbol) to surface ripple effects the diff alone won't show. Prefer `ast-grep`/`sg` over text grep — it won't false-positive on comments or strings. Read any consumer that looks impacted; always trace consumers of changed utilities, types, and interfaces.
 
