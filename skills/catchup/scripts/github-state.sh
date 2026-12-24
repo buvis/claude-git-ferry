@@ -28,9 +28,10 @@ JQ_DEFS+='def line: tostring | clean | gsub("[\n\t]"; " "); '
 # fence: at most max characters, every line prefixed; empty text gives no fence
 JQ_DEFS+='def fence(text; name; max): [(text // "" | clean)[:max], name] | if .[0] == "" then "" else "<<<UNTRUSTED \(.[1])\n" + (.[0] | split("\n") | map("| " + . + "\n") | join("")) + ">>>\n" end; '
 
-# Git refs cannot hold bytes below 0x20 or 0x7F, but can hold U+0080-U+009F
+# Git refs cannot hold bytes below 0x20 or 0x7F, but can hold U+0080-U+009F.
+# Loop: removing one pair can join the bytes around it into a new one.
 clean_refs() {
-    LC_ALL=C sed $'s/\xc2[\x80-\x9f]//g'
+    LC_ALL=C sed -e ':a' -e $'s/\xc2[\x80-\x9f]//' -e 'ta'
 }
 
 # Detect repo

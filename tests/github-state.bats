@@ -563,6 +563,17 @@ expect_run_fences() {
   expect_run_fences "${log_lines[@]}" "=== Releases ==="
 }
 
+@test "github-state: a control character rejoined by cleaning a branch name is removed" {
+  # Bytes C2 C2 9B 9B: removing the inner C2 9B (U+009B) joins the outer pair
+  # into a new one. Only HEAD names the branch, because macOS refuses a ref file
+  # with a name that is not UTF-8.
+  git -C "$TEST_TEMP_DIR" symbolic-ref HEAD "refs/heads/feature/x$(printf '\302\302\233\233')y"
+  PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  LC_ALL=C grep -qxF -- "Current branch: feature/xy" <<< "$output"
+  LC_ALL=C grep -qxF -- "--- feature/xy failures ---" <<< "$output"
+}
+
 @test "github-state: an option-shaped release tag creates no file" {
   copy_fixtures
   for n in 1 2 3; do
