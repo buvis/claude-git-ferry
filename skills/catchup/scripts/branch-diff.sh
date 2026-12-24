@@ -1,6 +1,6 @@
 #!/bin/bash
 # Branch diff: show changes since fork from base branch
-# Outputs metadata AND full diff — caller has context budget for it
+# Outputs metadata, plus the full diff up to BRANCH_DIFF_MAX_LINES changed lines (default 4000)
 
 set -e
 
@@ -63,4 +63,11 @@ git log "$FORK_POINT"..HEAD --oneline
 echo ""
 
 echo "=== Full Diff ==="
-git diff "$FORK_POINT"..HEAD
+MAX_LINES=${BRANCH_DIFF_MAX_LINES:-4000}
+# Additions plus deletions; numstat prints "-" for binary files, which awk adds as 0
+CHANGED=$(git diff "$FORK_POINT"..HEAD --numstat | awk '{ total += $1 + $2 } END { print total + 0 }')
+if [ "$CHANGED" -gt "$MAX_LINES" ]; then
+    echo "FULL_DIFF_OMITTED: $CHANGED changed lines exceed BRANCH_DIFF_MAX_LINES=$MAX_LINES; read the diffs of the files you need"
+else
+    git diff "$FORK_POINT"..HEAD
+fi

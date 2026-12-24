@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **catchup**: large branches no longer load the full diff; above 4000 changed lines (`BRANCH_DIFF_MAX_LINES`) the branch diff prints a `FULL_DIFF_OMITTED` marker instead
 - **catchup**: project memories are found for paths that contain `_` or other non-alphanumeric characters
 - **catchup**: the GitHub survey prints `detached` on a detached HEAD, keeps spaced workflow names whole, shows error lines per failed job (up to 3), drops the phantom `origin` branch, prints `none required` and `running` for empty values, and reads only the repo in its header
 - **catchup-upstream**: the skill stops after the review table and waits for the user's reply before it cherry-picks, merges or pushes
