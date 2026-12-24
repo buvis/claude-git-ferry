@@ -199,6 +199,16 @@ omitted_marker() {
   [ "$(section "Full Diff")" = "$(git diff master..HEAD)" ]
 }
 
+@test "branch-diff: a non-integer BRANCH_DIFF_MAX_LINES warns and keeps the default guard" {
+  git checkout -q -b feature
+  commit_lines big.txt 4001
+
+  run env BRANCH_DIFF_MAX_LINES=4k bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"WARN: BRANCH_DIFF_MAX_LINES=4k is not a whole number, using 4000"* ]]
+  [ "$(section "Full Diff" | tail -n 1)" = "$(omitted_marker 4001 4000)" ]
+}
+
 @test "branch-diff: changed lines are additions plus deletions since the fork point" {
   commit_lines old.txt 5
   fork="$(git rev-parse HEAD)"
