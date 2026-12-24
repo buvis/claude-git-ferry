@@ -61,14 +61,10 @@ The script always exits 0 and always prints either hits or one fixed gap/no-prio
 
 ## Phase 2: Branch context (feature branches only, skip on the default branch)
 
-After `branch-diff.sh`, load the full picture:
+Use the diff `branch-diff.sh` already printed; do not run the full `git diff` again.
 
-```bash
-git diff $(git merge-base "$BASE" HEAD)..HEAD             # full diff, don't sample
-git diff $(git merge-base "$BASE" HEAD)..HEAD --name-only # then read each changed file in full
-```
-
-The diff shows what changed; the full file shows how it fits.
+- **Diff printed:** read each changed file in full. The diff shows what changed; the full file shows how it fits.
+- **Output contains `FULL_DIFF_OMITTED`:** read the full diff only for the files the stats show matter most (`git diff <fork>..HEAD -- <path>`, where `<fork>` is `$(git merge-base "$BASE" HEAD)`), and read changed files in full only for those.
 
 **Blast radius:** for each changed file, trace its consumers (imports + call sites of any changed symbol) to surface ripple effects the diff alone won't show. Prefer `ast-grep`/`sg` over text grep — it won't false-positive on comments or strings. Read any consumer that looks impacted; always trace consumers of changed utilities, types, and interfaces.
 
