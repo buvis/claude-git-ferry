@@ -25,7 +25,7 @@ If a script fails, read it and run its git/gh commands directly.
 
 **Sources** (read each if it exists):
 
-- `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` — **first**. They may define project-specific catchup rules, priority areas, or "always check X" constraints. Follow any project catchup checklist in addition to this workflow, and let these rules shape what you flag in Phase 5.
+- `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` — **first**. They may define project-specific catchup rules, priority areas, or "always check X" constraints. Follow any project catchup checklist in addition to this workflow, and let these rules shape what you flag in Phase 4.
 - `README.md`, `agent_docs/*`, PRDs in `docs/dev/project-management/prds/wip/`
 - Build/config: `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `Makefile`, etc.
 - Top 3 levels of `src/`/`lib/`/`app/`; domain model dirs (`models/`, `types/`, `schemas/`, `entities/`)
@@ -33,7 +33,7 @@ If a script fails, read it and run its git/gh commands directly.
 
 **Recent default branch:**
 
-Run `branch-diff.sh` first (Phase 1 above); take the exact value printed after `Base branch:` in its output — verbatim, including any `origin/` prefix it does or doesn't have — as `$BASE` for this and the Phase 2 commands below. Do not add or strip an `origin/` prefix yourself: `branch-diff.sh` already decided whether the base is a remote-tracking ref or a local one (a no-remote repo has no `origin/` prefix at all, and adding one would make the Phase 2 commands fail). If `branch-diff.sh` was skipped with a `SKIP: On base branch` output (no `Base branch:` line — meaning you're already on the default branch), use the current branch name as `$BASE`. A `SKIP: Detached HEAD` output is a different case: there is no branch name to use, so treat it like the Detached HEAD row below instead. If `branch-diff.sh` instead exits non-zero with `ERROR: Cannot find <name> branch` (no resolvable default anywhere), `$BASE` cannot be captured: skip both this log line and all of Phase 2 for this session, and note the gap in Phase 5's report, the same treatment as the Detached HEAD row below.
+Run `branch-diff.sh` first (Phase 1 above); take the exact value printed after `Base branch:` in its output — verbatim, including any `origin/` prefix it does or doesn't have — as `$BASE` for this and the Phase 2 commands below. Do not add or strip an `origin/` prefix yourself: `branch-diff.sh` already decided whether the base is a remote-tracking ref or a local one (a no-remote repo has no `origin/` prefix at all, and adding one would make the Phase 2 commands fail). If `branch-diff.sh` was skipped with a `SKIP: On base branch` output (no `Base branch:` line — meaning you're already on the default branch), use the current branch name as `$BASE`. A `SKIP: Detached HEAD` output is a different case: there is no branch name to use, so treat it like the Detached HEAD row below instead. If `branch-diff.sh` instead exits non-zero with `ERROR: Cannot find <name> branch` (no resolvable default anywhere), `$BASE` cannot be captured: skip both this log line and all of Phase 2 for this session, and note the gap in Phase 4's report, the same treatment as the Detached HEAD row below.
 
 ```bash
 git log --oneline -20 "$BASE"
@@ -116,31 +116,7 @@ Generated: {date}
 
 Rules: don't restate README/CLAUDE.md/config (already in context). Focus on cross-file insight ("auth assumes X because Y", not "auth is in src/auth/"). Update changed sections, leave accurate ones alone. First-time capsule: leave Architecture/Health sparse, they fill in over sessions.
 
-## Phase 4: Restore tasks
-
-Auto-restore the task list from the most-recent prior session. No prompt; silent if nothing to restore.
-
-```bash
-"${CLAUDE_SKILL_DIR}/scripts/list-task-sessions.sh"   # JSON: {"sessions":[...]} or {"error":...}
-```
-
-Handle the result:
-
-- `{"sessions": [...]}` non-empty → take `sessions[0].sessionId` (most recent with tasks), proceed below.
-- Empty `sessions`, or `error` in (`no_project_data`, `no_tasks_dir`, `no_index`) → skip Phase 4 silently.
-- `error` is `schema_unexpected` or `index_unreadable` → **do not skip silently.** Claude Code's on-disk layout drifted and the script can no longer find tasks. Flag it in the Phase 5 report: "task restore disabled — `list-task-sessions.sh` needs updating (`{detail}`)."
-
-When proceeding, dump the chosen session:
-
-```bash
-"${CLAUDE_SKILL_DIR}/scripts/dump-tasks.sh" <sessionId>   # JSON array of {id,subject,description,activeForm,status,blocks,blockedBy}
-```
-
-For each task in original `id` order: call `TaskCreate` with `subject`, `description`, `activeForm`. Then for any task with non-empty `blockedBy`, call `TaskUpdate` with `addBlockedBy`. Do NOT restore `status` — every restored task starts pending so the new session re-evaluates progress.
-
-Note in the Phase 5 report: `Restored N tasks from session {sessionId-short} ({modified-date})`.
-
-## Phase 5: Report
+## Phase 4: Report
 
 Summarize what you loaded and learned. Flag:
 
@@ -164,6 +140,6 @@ Update the capsule when you discover something that belongs there (new invariant
 | On the default branch, capsule exists | Load sources, update stale capsule sections |
 | No remote | Use the local default branch as base for branch diff |
 | Detached HEAD | Report current commit, ask user for base branch |
-| `branch-diff.sh` exits with "ERROR: Cannot find ... branch" | Skip Phase 2, note the gap in Phase 5 |
+| `branch-diff.sh` exits with "ERROR: Cannot find ... branch" | Skip Phase 2, note the gap in Phase 4 |
 | Not a git repo | Load sources only, skip all git/GitHub operations |
 | `gh` missing/unauthenticated, no GitHub remote, or rate limited | Skip GitHub state, note gap in report |

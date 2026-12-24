@@ -2,8 +2,7 @@
 # Characterizes skills/catchup/scripts/load-memories.sh — happy + empty paths.
 #
 # MEMORY_DIR = $HOME/.claude/projects/$(pwd | tr '/.' '-')/memory
-# (note: the script does NOT apply the leading-slash sed that
-# list-task-sessions.sh does — it encodes pwd with `tr '/.' '-'` only).
+# (the script encodes pwd with `tr '/.' '-'`).
 
 load helpers/common
 

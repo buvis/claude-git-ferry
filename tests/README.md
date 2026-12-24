@@ -126,42 +126,6 @@ the script exits 0 silently. Correct behavior; not tested.
 
 ---
 
-## skills/catchup/scripts/list-task-sessions.sh
-
-Branches (8 total):
-
-| # | Branch | Test | Covered |
-|---|--------|------|---------|
-| 1 | `PROJECT_DIR` does not exist - `no_project_data` | `list-task-sessions: missing project dir returns no_project_data` | yes |
-| 2 | `TASKS_DIR` does not exist - `no_tasks_dir` | `list-task-sessions: missing tasks dir returns no_tasks_dir` | yes |
-| 3 | `INDEX_FILE` does not exist - `no_index` | `list-task-sessions: missing index returns no_index` | yes |
-| 4 | `INDEX_FILE` not valid JSON - `index_unreadable` | `list-task-sessions: invalid JSON index returns index_unreadable` | yes |
-| 5 | `.entries` not an array - `schema_unexpected` | `list-task-sessions: non-array entries returns schema_unexpected` | yes |
-| 6 | Entries present but none carry `sessionId`+`modified` - `schema_unexpected` | `list-task-sessions: entries with no sessionId/modified return schema_unexpected` | yes |
-| 7 | Session with zero task files (count = 0) - silently filtered out | `list-task-sessions: session with zero task files is excluded from output` | yes |
-| 8 | Session with task files (count > 0) - included, sorted newest first | `list-task-sessions: populated index returns sessions sorted newest first` | yes |
-
-**Coverage: 8/8 = 100%**
-
----
-
-## skills/catchup/scripts/dump-tasks.sh
-
-Branches (6 total):
-
-| # | Branch | Test | Covered |
-|---|--------|------|---------|
-| 1 | `SESSION_ID` empty - print usage, exit 1 | `dump-tasks: missing session id prints usage and exits 1` | yes |
-| 2 | `TASKS_DIR` does not exist - print error, exit 1 | `dump-tasks: unknown session exits 1 with no-tasks message` | yes |
-| 3 | `TASKS_DIR` exists, no `.json` files - glob literal, `[[ -f ]]` false, loop skips | `dump-tasks: empty session dir prints empty JSON array and exits 0` | yes |
-| 4 | First task file (`first=1`) - no preceding comma | `dump-tasks: populated session prints a JSON array of tasks` | yes |
-| 5 | Subsequent task file (`first=0`) - print comma | `dump-tasks: populated session prints a JSON array of tasks` | yes |
-| 6 | Task file is a real file - `[[ -f ]]` true, cat it | `dump-tasks: populated session prints a JSON array of tasks` | yes |
-
-**Coverage: 6/6 = 100%**
-
----
-
 ## skills/review-deps-prs/scripts/list-dep-prs.sh
 
 These tests pin the `gh search prs`-based contract (owner flags, scope
@@ -315,14 +279,12 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | branch-diff.sh | 8 | 7 | 88% | yes |
 | github-state.sh | 14 | 13 | 93% | yes |
 | load-memories.sh | 5 | 4 | 80% | yes |
-| list-task-sessions.sh | 8 | 8 | 100% | yes |
-| dump-tasks.sh | 6 | 6 | 100% | yes |
 | list-dep-prs.sh | 14 | 14 | 100% | yes |
 | watch-run.sh | 17 | 14 | 82% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |
 
-All ten scripts/files meet the 80% target. Uncovered branches are genuine
+All eight scripts/files meet the 80% target. Uncovered branches are genuine
 gaps rather than unreachable code: branch-diff.sh's silent-success fetch
 against a reachable `origin/<default>` ref, github-state.sh's default-branch
 CI failures non-empty path (branch 10), watch-run.sh's `gh`-not-installed

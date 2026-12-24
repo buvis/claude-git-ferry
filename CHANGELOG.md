@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **catchup**: the Related context section no longer returns only the PRD its topic was built from; the topic now comes from that PRD's Problem Statement instead of its title, the PRD is filtered from the results, and one widened query runs before reporting no prior art.
 - **catchup**: the Related context section now prints a line outside a git work tree instead of dying under `set -e`, keeps the staleness text an `engram status` failure still wrote to stdout instead of discarding it, and keeps all of a surviving hit's body lines alongside it instead of dropping them.
 
+### Removed
+
+- **catchup**: catchup no longer restores tasks from the previous session, because the task tools and task store it relied on no longer exist.
+
 ## [0.5.2] - 2026-12-10
 
 ### Fixed
