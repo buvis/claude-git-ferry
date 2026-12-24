@@ -1,6 +1,6 @@
 #!/bin/bash
 # Load project memories from Claude Code memory system
-# Outputs all memory files for the current project, or nothing if none exist
+# Outputs all memory files for the given project, or nothing if none exist
 # Usage: load-memories.sh [project-path] (default: the working directory)
 
 set -e
