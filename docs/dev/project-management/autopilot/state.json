@@ -97,7 +97,7 @@
   "lane": "fast-track",
   "lane_reason": "uncardable",
   "lane_effective": "full",
-  "tasks_total": 8,
+  "tasks_total": 11,
   "tasks_completed": 8,
   "cycle": 1,
   "applied_review_batches": [
@@ -111,7 +111,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::tail-sweep",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::decision-gate",
-    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::tail-sweep"
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::tail-sweep"
   ],
   "phases_completed": [],
   "replan_count": 0,
@@ -472,7 +474,92 @@
       "usage_at_done": 343776,
       "calls_at_done": 266,
       "done_at": 1798127760
+    },
+    {
+      "name": "[D1] Tail sweep: prose",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 CHANGELOG.md:22: CHANGELOG has six `**catchup**:` bullets under `### Fixed` for these fixes; the PRD must-have and the task 8 contract require one entry for all six (found by: ALICE, BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "9",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: skills/catchup/scripts/github-state.sh",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/catchup/scripts/github-state.sh:116: New log-helper behaviors have no test: the 3-job cap (a PRD requirement), both `(could not fetch logs)` paths (including surviving `set -e`) and the last-100-lines fallback. This puts github-state.sh at 78%, below the README's 80% target. The stub knobs `GH_STUB_JOBS_FAIL` and `GH_STUB_LOG_FAILED_FAIL` already cover the two failure paths (found by: ALICE, BLAKE)\n",
+      "model": "sonnet",
+      "id": "10",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: tests/github-state.bats",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 tests/github-state.bats:173: Current-branch block is untested for fixes 2 and 3: restoring the old jq field order and `read` order there, or the old `--log-failed` excerpt with `--repo` added, keeps the tests green (checked by reading, not by running). The PRD requires both blocks. Give the branch fixture a workflow name with spaces, then assert the whole `Run` line and a `--- job:` header under the branch failures (found by: ALICE, BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "11",
+      "status": "pending"
     }
   ],
-  "contract_card": "step: review cycle 1 of PRD 00015 (full lane) | invariants: all lenses; work_start_sha 80d234d..HEAD; no autopilot verify record (bats output has no summary line; 218 ok, 0 failed), README github-state branch coverage is 78% (below 80% target); shellcheck SC2337 in dev/bin/lint-plugin predates | next: /autopilot:review-work-completion"
+  "contract_card": "step: PRD 00015 cycle 1 converged, tail sweep queued (tasks 9, 10, 11); resume at Tail sweep step 3 | invariants: run /autopilot:work in rework mode on 9, 10, 11 only, do not hand off again; no cycle increment and no new review cycle; when tests cover new branches, update the github-state table and coverage in tests/README.md; bats output has no summary line, count \"ok\" lines; SC2337 in dev/bin/lint-plugin is pre-existing and deferred | next: Tail sweep step 4, then phase-done --outcome converged",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "9",
+    "10",
+    "11"
+  ],
+  "autonomous_decisions": [
+    {
+      "cycle": 1,
+      "issue": "Current-branch block is untested for fixes 2 and 3: restoring the old jq field order and `read` order there, or the old `--log-failed` excerpt with `--repo` added, keeps the tests green (checked by reading, not by running). The PRD requires both blocks. Give the branch fixture a workflow name with spaces, then assert the whole `Run` line and a `--- job:` header under the branch failures",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "CHANGELOG has six `**catchup**:` bullets under `### Fixed` for these fixes; the PRD must-have and the task 8 contract require one entry for all six",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "New log-helper behaviors have no test: the 3-job cap (a PRD requirement), both `(could not fetch logs)` paths (including surviving `set -e`) and the last-100-lines fallback. This puts github-state.sh at 78%, below the README's 80% target. The stub knobs `GH_STUB_JOBS_FAIL` and `GH_STUB_LOG_FAILED_FAIL` already cover the two failure paths",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "issue": "R4 to R18 of the cycle 1 review not swept",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded",
+      "reason": "R4 is a settled deferral (pre-existing SC2337), R10 duplicates R3, the rest are single-voice; each has a reason in the PRD review ledger"
+    }
+  ]
 }

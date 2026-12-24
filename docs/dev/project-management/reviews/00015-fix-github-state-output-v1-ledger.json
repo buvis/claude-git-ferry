@@ -1,0 +1,122 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "PRD success criterion \"shellcheck commands exit 0\" is not met with the local shellcheck: SC2337 at lines 178 and 181 of a file this diff does not change (pre-existing). The changed script, stub and bats file raise no warnings",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "settled deferral: pre-existing SC2337 in a file outside this PRD, already in the batch deferred JSON"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Simplification: `[ -n \"$job_id\" ] or continue` cannot fire, because an empty `$jobs` already returns above and each jq line starts with a `databaseId`. Delete it, along with branch 23 in the tests/README.md table",
+    "file": "skills/catchup/scripts/github-state.sh:117",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Simplification: the new empty-conclusion branch repeats the query-or-raw `if/else` used by `repo view`. Replace the six lines with `jq -c '.[0].conclusion = \"\"' \"$FIX/runs.json\"` piped to `jq -r \"${query:-.}\"`",
+    "file": "tests/helpers/stubs/gh:156",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Fix 6 passes `--repo OWNER/REPO` with no host (`nameWithOwner` omits it), so gh uses its default host instead of the git remote's. On GitHub Enterprise with more than one configured host, the data calls can hit github.com and print `?` or `(none)`, or read a same-named repo, under a correct-looking header. The PRD's own wording asks for this form. Inferred from `gh help environment`, not run against a GHE host.",
+    "file": "skills/catchup/scripts/github-state.sh:23",
+    "reason": "single-voice; the PRD prescribes this exact form"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A failed `git branch --show-current` now terminates the survey silently under `set -e`. Handle command failure explicitly and retain the fallback for successful empty output.",
+    "file": "skills/catchup/scripts/github-state.sh:28",
+    "reason": "single-voice; the PRD prescribes this exact text, and gh repo view exits first outside a git repo"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Both stub job logs contain only two lines. Printing the entire log or using `tail -100` passes the excerpt assertions. Add surrounding lines and assert the 25-before and 2-after boundaries.",
+    "file": "tests/helpers/stubs/gh:209",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "New log handling leaves both fetch failures, the three-job limit and the marker-free fallback untested. Add regression cases for branches 20, 22, 25 and 26, then update the documented 78% coverage.",
+    "file": "tests/README.md:106",
+    "reason": "same defect as R3, which is swept"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The master-failure stub also matches branches such as `master-backup`. Reuse the existing branch argument parser and compare the extracted value exactly.",
+    "file": "tests/helpers/stubs/gh:151",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The job fixture ignores the requested run ID. Both failure blocks can retrieve the same run's jobs without failing a test. Give runs 9101 and 9001 distinct jobs and assert each block's run ID and excerpts.",
+    "file": "tests/helpers/stubs/gh:222",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The default and current branch blocks duplicate the changed query, field parsing and log dispatch. Extract a shared `print_branch_failures` function and retain the existing current-branch guard.",
+    "file": "skills/catchup/scripts/github-state.sh:135",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Unspecified additions: a new output line `(no failed jobs listed)`, a fourth stub knob `GH_STUB_NO_FAILED_JOBS`, an extra bats test, and a new function `print_failed_job_logs` although the PRD says \"New symbols: none\". `GH_STUB_EMPTY_REVIEW` also changes `run list`, beyond its described `pr view` role.",
+    "file": "skills/catchup/scripts/github-state.sh:112",
+    "reason": "single-voice; the no-failed-jobs line came from the task 4 review"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The re-enumerated table marks branch 11 (default branch prints `(none)`) as covered, but neither cited test asserts `(none)`; both check only headers. This contradicts the file's own definition of \"Covered\".",
+    "file": "tests/README.md:94",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Fail-open error path, probably older than this PRD: if `gh run list` fails (network, expired token, rate limit), both failure blocks print `(none)`, which reads as green CI. The PRD assigns `(unavailable: ...)` markers to PRD 00003, which has not landed here.",
+    "file": "skills/catchup/scripts/github-state.sh:137",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify the ShellCheck success criterion. Run both commands from the CI `Lint shell scripts` step and confirm exit 0, including the reported pre-existing SC2337 warning.",
+    "file": ".github/workflows/ci.yml",
+    "reason": "single-voice; checked in this review: only the pre-existing SC2337 in dev/bin/lint-plugin is reported"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Existing `gh` failure fallbacks can still report unavailable data as empty results. PRD 00003 owns that behavior and remains on hold.",
+    "file": "skills/catchup/scripts/github-state.sh:135",
+    "reason": "single-voice"
+  }
+]
