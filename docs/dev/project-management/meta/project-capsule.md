@@ -24,6 +24,9 @@ Generated: 2026-12-24
 
 ## Active Work
 
+PRD 00023 (fence-remote-text-in-catchup) is in `prds/wip/`, building in the full
+lane (not cardable: bats tests). `prds/backlog/` also holds 00024.
+
 PRD 00022 (require-bot-author-batch-merge) is DONE (4/4 tasks, cycle 1):
 dependency PRs are classed `bot` or `manual` by an exact login list, and manual
 ones never join a batch merge. Still in `prds/backlog/`: 00023, 00024.

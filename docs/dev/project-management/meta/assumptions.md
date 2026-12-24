@@ -1,8 +1,14 @@
-## 1: Class listed dependency PRs as bot or manual by an exact bot login list
+## 1: Clean and fence GitHub text in github-state.sh, fix the release-tag range
 
-- The doubled form `app/renovate[bot]` (and the dependabot one), which the old regex accepted, is now `manual`.
-- A PR with a null author that matches by title is classed `manual`.
-- `class` is the last key of each PR object; other keys keep their order and values.
-- The fixture marks the two `renovate` PRs `is_bot: true`, so code that reads `is_bot` fails.
-- The `[security]`, `chore(deps)` and `fix(deps)` title patterns stay start-anchored.
-- A fourth test (non-bot login from an author query) was added beyond the three named ones.
+- The log fence label is `run ID log JOB`.
+- Log text has only the listed bytes removed, so UTF-8 encoded U+0080-U+009F can remain in log excerpts.
+- An empty job log prints only its job header, with no fence.
+- Review and comment authors print on their own line, with the fence below; an empty comment still prints its author.
+- Length cuts count characters of the value, without the `| ` prefix.
+- If cleaning changes a release tag, the unreleased count uses the cleaned tag and normally shows `?`.
+- `gh` error messages on stderr are not cleaned.
+- The `gh` stub now logs each call on one line.
+
+## 2: Document the UNTRUSTED fence
+
+- The six new cases count as six covered branches in tests/README.md.
