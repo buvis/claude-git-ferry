@@ -558,3 +558,15 @@
 {"id":"23948752","ended_at":1798155011,"elapsed_s":698,"outcome":"ok","detail":null}
 {"id":"07d4a1b1","ended_at":1798155011,"elapsed_s":75,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798155023,"phase":"review","prd":"00024-harden-upstream-remote-step-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798155044,"phase":"review","prd":"00024-harden-upstream-remote-step-v1.md"}
+{"id":"ee8b0698","kind":"tess","task":"5","queued_at":1798155065,"prompt_bytes":15262}
+{"id":"ee8b0698","ended_at":1798155130,"elapsed_s":65,"outcome":"ok","detail":null}
+{"id":"da150efd","kind":"ivan","task":"5","queued_at":1798155151,"prompt_bytes":15169}
+{"id":"da150efd","ended_at":1798155191,"elapsed_s":40,"outcome":"ok","detail":null}
+{"id":"1bf5d235","kind":"pat","task":"5","queued_at":1798155225,"prompt_bytes":12520}
+{"id":"1bf5d235","ended_at":1798155265,"elapsed_s":40,"outcome":"ok","detail":"sonnet-run.sh keychain auth failure; native Agent sonnet used"}
+{"id":"6d09251c","kind":"ivan","task":"4","queued_at":1798155290,"prompt_bytes":8459}
+{"id":"6d09251c","ended_at":1798155351,"elapsed_s":61,"outcome":"ok","detail":null}
+{"id":"95085e22","kind":"pat","task":"4","queued_at":1798155369,"prompt_bytes":17355}
+{"id":"95085e22","ended_at":1798155390,"elapsed_s":21,"outcome":"ok","detail":"native Agent sonnet; external runner unavailable"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798155664,"phase":"review","prd":"00024-harden-upstream-remote-step-v1.md"}

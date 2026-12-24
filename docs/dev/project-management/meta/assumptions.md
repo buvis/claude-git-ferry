@@ -16,3 +16,14 @@
 
 - The script's README section counts 16 branches, 13 covered.
 - `dev/bin/release-checks` also lints the new script.
+
+## 5: Harden the resolver (review rework)
+
+- A second argument exits 2 with `ERROR: expected at most one argument`.
+- An owner with a trailing hyphen stays valid; only a leading hyphen is refused.
+- One unreadable remote fails the run, even if a later remote matches.
+
+## 4: Close the remaining review findings
+
+- A leading-hyphen owner counts as part of the mismatch branch in the README table.
+- Each of the two `git remote get-url` failure sites counts as one branch.

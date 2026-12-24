@@ -182,8 +182,8 @@
   "lane_reason": "uncardable",
   "lane_effective": "full",
   "tasks_total": 5,
-  "tasks_completed": 3,
-  "cycle": 1,
+  "tasks_completed": 5,
+  "cycle": 2,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00004-harden-release-pipeline-v1-review-1.md::decision-gate",
@@ -230,7 +230,7 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00024 review cycle 1 of cap 2 done, not converged (R1 HIGH open); rework tasks 5 then 4 queued, no rework design (no CRITICAL) | invariants: resume at Phase 6 Dispatch rework, do not re-review; run task 5 (script) before task 4 (its README coverage table depends on the script); R4 (git remote show) stays deferred, R6 (redact at last @) stays as is; no push from the loop | next: /autopilot:work in rework mode, then phase-done --outcome rework, cycle 2",
+  "contract_card": "step: PRD 00024 rework of cycle 1 done (tasks 5, 4 committed; bats 277/277); cycle 2 review pending | invariants: full lens roster; R4 (git remote show) stays deferred, R6 (redact at last @) stays as is; external sonnet-run.sh fails on Keychain auth here (native Agent sonnet used for task reviews); no push from the loop | next: review cycle 2 (cap 2)",
   "prd_budget_since": "2026-12-24T22:59:09Z",
   "design_mode": "skipped",
   "loop_entry": {
@@ -375,14 +375,57 @@
       "description": "### Findings (verbatim)\n- \ud83d\udfe0 skills/catchup-upstream/SKILL.md:33: After exit 3 the skill reruns the script with the chosen remote's `OWNER/REPO` instead of using the chosen remote. For a non-GitHub remote such as `https://gitlab.com/x/y.git`, the rerun with `x/y` finds no match and adds a new remote `x` pointing at unrelated `https://github.com/x/y.git`, which later steps then fetch. A deeper path or local path cannot be passed at all. Fix: use the chosen remote's NAME as `<remote>`, and take `OWNER/REPO` from its listed URL only when the host is github.com (otherwise treat it as empty) (found by: ALICE, BLAKE, BOB)\n- \ud83d\udfe1 tests/README.md:193: The documented uncovered branches include local-path preservation, an empty repo after suffix removal, and creation in a repository without remotes. Exercise all three within the six existing tests and update the coverage table (found by: ALICE, BOB)\n- \u26aa CHANGELOG.md:23: The changelog promises token suppression across the skill despite the documented default-branch fallback limitation. Scope the statement to upstream remote selection (found by: BLAKE, BOB)\n",
       "model": "sonnet",
       "id": "4",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 218676,
+      "calls_at_start": 58,
+      "started_at": 1798155277,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": 1,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 246365,
+      "calls_at_done": 81,
+      "done_at": 1798155392
     },
     {
       "name": "[D1] skills/catchup-upstream/scripts/resolve-upstream-remote.sh",
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/catchup-upstream/scripts/resolve-upstream-remote.sh:22: The owner pattern accepts a leading hyphen. `--all/x` passes, and `git remote add --` creates a remote named `--all` (git accepts it, checked in a temp repo). Later `git fetch <remote>` becomes `git fetch --all`, and the script's own `git remote get-url \"$1\"` treats the name as an option (exit 129). GitHub owners cannot start with a hyphen, so require `[A-Za-z0-9][A-Za-z0-9-]*`; this is stricter than the PRD's stated regex. Call `git remote get-url -- \"$1\"` as well (found by: ALICE, BLAKE, BOB)\n- \ud83d\udfe1 skills/catchup-upstream/scripts/resolve-upstream-remote.sh:33: A failing `git remote get-url` is ignored because errexit is not inherited inside `$(remote_url ...)` and `$(remote_slug ...)`, so the script carries on with an empty URL and slug, and the no-argument path can report success with an empty `URL=`. Read the URL in the main shell and propagate the failure before reporting success (found by: ALICE, BLAKE, BOB)\n- \ud83d\udfe1 skills/catchup-upstream/scripts/resolve-upstream-remote.sh:31: Simplification: `remote_url` and `remote_slug` each call `git remote get-url` for the same remote, and the no-argument path fetches the picked remote again after the loop. Read it once per iteration (`raw=\"$(git remote get-url -- \"$name\")\"`, then `redact \"$raw\"` and `slug_of \"$raw\" ...`), keep the picked URL and slug from the loop, and drop both wrappers (found by: ALICE, BOB)\n- \ud83d\udfe1 skills/catchup-upstream/scripts/resolve-upstream-remote.sh:48: The resolver silently ignores additional arguments and can add a remote despite invalid invocation. Reject more than one argument with exit 2 before calling Git. Add a regression test (found by: BLAKE, BOB)\n",
       "model": "sonnet",
       "id": "5",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 155101,
+      "calls_at_start": 12,
+      "started_at": 1798155055,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": 1,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 218676,
+      "calls_at_done": 57,
+      "done_at": 1798155277
     }
   ],
   "work_start_sha": "ef29c6055e23b116cb12a17bc6d811e69183cb7a",
@@ -394,10 +437,7 @@
     "ui": "failed",
     "fable": "lost"
   },
-  "rework_task_ids": [
-    "5",
-    "4"
-  ],
+  "rework_task_ids": [],
   "deferred_decisions": [
     {
       "cycle": 1,
