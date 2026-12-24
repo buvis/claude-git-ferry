@@ -11,17 +11,21 @@ shopt -s nocasematch
 redact() {
   case "$1" in
     *://*@*) printf '%s\n' "${1%%://*}://${1##*@}" ;;
+    # An "@" in a local path is not userinfo; anything else is cut, even if malformed.
+    /* | ./* | ../* | "~"*) printf '%s\n' "$1" ;;
     *) printf '%s\n' "${1##*@}" ;;
   esac
 }
 
 # Print OWNER/REPO when $1 is the prefix pattern $2 followed by a valid slug.
 slug_of() {
-  local pattern="^$2([A-Za-z0-9-]+)/([A-Za-z0-9._-]+)/?\$" repo
+  local pattern="^$2([A-Za-z0-9-]+)/([A-Za-z0-9._-]+)/?\$" repo last
   [[ $1 =~ $pattern ]] || return 0
-  repo="${BASH_REMATCH[3]}"
+  # OWNER and REPO are the last two groups, however many the prefix has.
+  last=$((${#BASH_REMATCH[@]} - 1))
+  repo="${BASH_REMATCH[last]}"
   repo="${repo%.[Gg][Ii][Tt]}"
-  [ -z "$repo" ] || printf '%s\n' "${BASH_REMATCH[2]}/$repo"
+  [ -z "$repo" ] || printf '%s\n' "${BASH_REMATCH[last - 1]}/$repo"
 }
 
 remote_url() {
@@ -30,8 +34,11 @@ remote_url() {
   redact "$url"
 }
 
+# Matches the raw URL of remote $1; its result holds no userinfo.
 remote_slug() {
-  slug_of "$1" '(https://github\.com/|github\.com:)'
+  local url
+  url="$(git remote get-url "$1")"
+  slug_of "$url" '((https|ssh)://([^/]*@)?github\.com/|([^/]*@)?github\.com:)'
 }
 
 report() {
@@ -50,7 +57,7 @@ if [ $# -gt 0 ]; then
   while IFS= read -r name; do
     [ -n "$name" ] || continue
     url="$(remote_url "$name")"
-    slug="$(remote_slug "$url")"
+    slug="$(remote_slug "$name")"
     if [[ $slug == "$wanted" ]]; then
       report "$name" "$url" "$slug"
       exit 0
@@ -86,4 +93,4 @@ if [ "$others" -ne 1 ]; then
   exit 3
 fi
 url="$(remote_url "$picked")"
-report "$picked" "$url" "$(remote_slug "$url")"
+report "$picked" "$url" "$(remote_slug "$picked")"

@@ -60,6 +60,14 @@ assert_result() {
   printf '%s\n' "$err" | grep -qF 'ERROR: not a GitHub owner/repo: '
   no_marker
 
+  # Malformed URLs must not leak either.
+  for arg in "https:/someone:${CRED}${AT}github.com/acme/tool" \
+    "someone:pa/${CRED}${AT}github.com:acme/tool"; do
+    resolve "$arg"
+    [ "$status" -eq 2 ]
+    no_marker
+  done
+
   [ ! -e git-calls ]
   [ -z "$(ls -A canary)" ]
   [ -z "$("$real_git" remote)" ]
@@ -115,6 +123,16 @@ assert_result() {
   has_line "URL=https://github.com/Zed/Lib"
   printf '%s\n' "$output" | grep -qixF 'REPO=zed/lib'
   [ "$(git remote -v)" = "$before" ]
+
+  git remote add secure "ssh://git${AT}github.com/sec/tool.git"
+  resolve sec/tool
+  assert_result secure ssh://github.com/sec/tool.git sec/tool
+
+  # An "@" in the path does not turn another host into github.com.
+  git remote add trap "https://other.host/x${AT}github.com/trap/tool"
+  resolve trap/tool
+  [ "$status" -eq 1 ]
+  [ "$err" = "ERROR: remote trap exists and points elsewhere" ]
 }
 
 @test "resolve-upstream-remote: the userinfo part of a remote URL is never printed" {
