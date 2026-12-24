@@ -17,7 +17,7 @@
 - [x] Run the agoge security lane on Opus 5.5 and write its report
   Result: 8 findings (1 verified, 6 mocked, 1 unverified), all accepted by the operator.
   Report: `docs/dev/project-management/audit-results/agoge-2026-12-13.md`. Commit `dced43a`.
->>> - [ ] Resume PRD 00010 related-context-relevance
+- [x] Resume PRD 00010 related-context-relevance
   Parked 2026-12-23 at the review cycle cap (2 of 2). The PRD is in `prds/hold/`.
   The two HIGH findings are fixed after the cap (221 of 221 bats ok). No review covers that fix.
   To close: review the fix in a fresh session, move the PRD to `prds/done/`, and close
@@ -25,7 +25,7 @@
   See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
   - [x] Verify the selected Qwen review route and record the implementation evidence.
   - [x] Rebuild the Task 2 review from its own commits and run it in a fresh session.
-- [ ] Run the headless "sync upstream" journey twice (waiting for PRD 00014 to land)
+>>> - [ ] Run the headless "sync upstream" journey twice (waiting for PRD 00014 to land)
   Why: agoge finding 1 rests on one headless sample. PRD 00014 makes Step 3 of
   catchup-upstream a hard stop; this run shows whether the model obeys it.
   Setup: a scratch fork whose `upstream` remote has one new commit that conflicts.

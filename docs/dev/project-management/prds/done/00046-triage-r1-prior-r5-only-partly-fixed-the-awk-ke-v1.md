@@ -40,7 +40,9 @@ Attended triage. A human promotes this finding into a backlog PRD through normal
 ## Tasks
 
 ### Phase 0: Foundation
-- [ ] triage: promote to backlog or close - Acceptance: this file is no longer under docs/dev/project-management/prds/hold/
+- [x] triage: promote to backlog or close - Acceptance: this file is no longer under docs/dev/project-management/prds/hold/
+
+Closed 2026-12-24: fixed in 502f0ee, reviewed in `reviews/00010-related-context-relevance-v1-review-3.md`.
 
 ### Phase 1: Core
 No implementation tasks until attended triage.
