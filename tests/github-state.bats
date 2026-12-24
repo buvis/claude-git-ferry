@@ -142,10 +142,13 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   [ "$status" -eq 0 ]
   # Section header for the current branch (L125)
   [[ "$output" == *"--- feature/add-tests failures ---"* ]]
-  # Run list line from the fixture (L130-131): databaseId=9001, workflowName=CI
-  [[ "$output" == *"Run 9001: CI"* ]]
-  # Error-log header for the most recent failure (L137)
-  [[ "$output" == *"--- Error log for most recent feature/add-tests failure (run 9001) ---"* ]]
+  # A block runs from the branch header to the latest-runs section.
+  branch_block=$(awk '$0 == "--- feature/add-tests failures ---" {f=1} $0 == "--- Latest workflow runs ---" {f=0} f' <<< "$output")
+  # Whole-line match: a name with spaces must not shift the date and commit.
+  grep -qxF -- "Run 9001: Lint and Test — 2026-06-08 commit:abc12345" <<< "$branch_block"
+  grep -qxF -- "--- Error log for most recent feature/add-tests failure (run 9001) ---" <<< "$branch_block"
+  # The per-job loop runs for the branch failure too.
+  grep -qxF -- "--- job: test ---" <<< "$branch_block"
 }
 
 @test "github-state: detached HEAD prints detached and skips the branch failures block" {
@@ -170,8 +173,8 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
 }
 
 @test "github-state: workflow name with spaces renders whole" {
-  # The current-branch block is not covered: its stub fixture (run 9001) has
-  # workflowName "CI", which contains no spaces.
+  # The current-branch block has its own whole-line check in "non-master branch
+  # failure block".
   GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
   [ "$status" -eq 0 ]
   grep -qx -- "--- master failures ---" <<< "$output"
