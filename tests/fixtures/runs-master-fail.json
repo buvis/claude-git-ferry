@@ -1,0 +1,11 @@
+[
+  {
+    "databaseId": 9101,
+    "workflowName": "Build and Test",
+    "createdAt": "2026-12-09T10:00:00Z",
+    "headSha": "abc1234567890def",
+    "status": "completed",
+    "conclusion": "failure",
+    "headBranch": "master"
+  }
+]

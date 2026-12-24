@@ -1,0 +1,7 @@
+{
+  "jobs": [
+    { "databaseId": 5001, "name": "lint", "conclusion": "failure" },
+    { "databaseId": 5002, "name": "test (ubuntu-latest)", "conclusion": "failure" },
+    { "databaseId": 5003, "name": "build", "conclusion": "success" }
+  ]
+}

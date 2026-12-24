@@ -20,7 +20,17 @@
 #   GH_STUB_DEFAULT_BRANCH  if non-empty, `repo view` returns the repo.json
 #                           fixture with `.defaultBranchRef.name` overridden
 #                           to this value via jq.
+#   GH_STUB_LOG          if non-empty, append the args of every call to this file.
+#   GH_STUB_MASTER_FAIL  if non-empty, `run list --branch master` returns a failed
+#                        run and `run view --json jobs` returns jobs-failed.json.
+#   GH_STUB_EMPTY_REVIEW  if non-empty, `pr view` returns PRs with an empty
+#                         reviewDecision and `run list` without `--branch` returns
+#                         a run with an empty conclusion.
 set -euo pipefail
+
+if [[ -n "${GH_STUB_LOG:-}" ]]; then
+    printf '%s\n' "$*" >>"$GH_STUB_LOG"
+fi
 
 # Global failure override (covers unauthenticated `auth status` and the
 # "an env var makes it exit non-zero" acceptance).
@@ -97,7 +107,9 @@ case "$cmd $sub" in
             echo "gh stub: pr view requires an integer PR number, got: '$num'" >&2
             exit 1
         fi
-        obj="$(jq -c --argjson num "$num" '.[] | select(.number == $num)' "$FIX/prs.json")"
+        prs_file=prs.json
+        [[ -n "${GH_STUB_EMPTY_REVIEW:-}" ]] && prs_file=prs-empty-review.json
+        obj="$(jq -c --argjson num "$num" '.[] | select(.number == $num)' "$FIX/$prs_file")"
         if [[ -n "$query" ]]; then
             printf '%s' "$obj" | jq -r "$query"
         else
@@ -133,6 +145,19 @@ case "$cmd $sub" in
                 printf '[]'
                 exit 0
             fi
+        fi
+        if [[ -n "${GH_STUB_MASTER_FAIL:-}" && "$*" == *"--branch master"* ]]; then
+            emit runs-master-fail.json
+            exit 0
+        fi
+        if [[ -n "${GH_STUB_EMPTY_REVIEW:-}" ]] && ! has_flag "--branch" "$@"; then
+            payload="$(jq -c '.[0].conclusion = ""' "$FIX/runs.json")"
+            if [[ -n "$query" ]]; then
+                printf '%s' "$payload" | jq -r "$query"
+            else
+                printf '%s\n' "$payload"
+            fi
+            exit 0
         fi
         # When GH_STUB_BRANCH_FAIL is set, emit failure runs for non-master branches.
         if [[ -n "${GH_STUB_BRANCH_FAIL:-}" ]]; then
@@ -172,7 +197,16 @@ case "$cmd $sub" in
             if [[ -n "${GH_STUB_LOG_FAILED_FAIL:-}" ]]; then
                 exit 1
             fi
-            if [[ -n "${GH_STUB_RUN_SEQUENCE:-}" || -n "${GH_STUB_LOG_FAILED_FAIL:-}" ]]; then
+            if has_flag "--job" "$@"; then
+                for ((i = 1; i <= $#; i++)); do
+                    if [[ "${!i}" == "--job" ]]; then
+                        j=$((i + 1))
+                        job_id="${!j:-}"
+                    fi
+                done
+                echo "job $job_id: running step"
+                echo "##[error] job $job_id failed: exit code 1"
+            elif [[ -n "${GH_STUB_RUN_SEQUENCE:-}" || -n "${GH_STUB_LOG_FAILED_FAIL:-}" ]]; then
                 echo "##[error] test failed: assertion mismatch"
             else
                 exit 0
@@ -181,7 +215,11 @@ case "$cmd $sub" in
             if [[ -n "${GH_STUB_JOBS_FAIL:-}" ]]; then
                 exit 1
             fi
-            emit runs-jobs-failed.json
+            if [[ -n "${GH_STUB_MASTER_FAIL:-}" ]]; then
+                emit jobs-failed.json
+            else
+                emit runs-jobs-failed.json
+            fi
         elif has_flag "--json" "$@" && [[ "$*" == *"status,conclusion"* ]]; then
             pos_file="${GH_STUB_RUN_SEQUENCE_STATE:-$TEST_TEMP_DIR/.run-seq-pos}"
             pos="$( [[ -f "$pos_file" ]] && cat "$pos_file" || echo 0 )"
