@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -100,17 +100,17 @@
     "catchup_completed_at": "2026-12-24T14:53:00Z",
     "catchup_head_sha": "31bd30d8f697083b98e249642e80597403d4914f"
   },
-  "prd": "00015-fix-github-state-output-v1.md",
-  "catchup_mode": "force",
+  "prd": "00016-fail-on-wrong-gh-queries-v1.md",
+  "catchup_mode": "run",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
   "session_model": "sonnet",
   "rework_cap": 2,
-  "lane": "fast-track",
-  "lane_reason": "uncardable",
-  "lane_effective": "full",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "lane": "solo",
+  "lane_reason": "no_production_code",
+  "lane_effective": "solo",
+  "tasks_total": 5,
+  "tasks_completed": 5,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -127,7 +127,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00015-fix-github-state-output-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -148,5 +150,143 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00015 done, batch continues | invariants: per-PRD state reset; dev/bin/release-checks exits 1 only on the deferred SC2337 in dev/bin/lint-plugin | next: phase build, references/phase-build.md, next PRD 00016 from backlog"
+  "contract_card": "step: PRD 00016 solo review closed | invariants: 3 MEDIUM README gaps deferred, not reworked; dev/bin/release-checks exits 1 only on the deferred SC2337 in dev/bin/lint-plugin | next: phase done, references/phase-done.md",
+  "prd_budget_since": "2026-12-24T16:22:58Z",
+  "design_mode": "skip",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00016-fail-on-wrong-gh-queries-v1.md",
+    "result": {
+      "stop": "lane",
+      "detail": "lane: solo (no_production_code)",
+      "prd": "00016-fail-on-wrong-gh-queries-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "solo",
+      "catchup": null,
+      "design": null,
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "work_start_sha": "fec19250ea0a080c4be4ac7d878037587940972e",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "tasks": [
+    {
+      "name": "Add GH_STUB_LOG (if absent) and, while premise A holds, GH_STUB_PR_LIST_FAIL to the gh stub",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 167225,
+      "calls_at_start": 29,
+      "started_at": 1798129417,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "solo"
+        }
+      ],
+      "usage_at_done": 167225,
+      "calls_at_done": 30,
+      "done_at": 1798129419
+    },
+    {
+      "name": "Add the two github-state flag-set tests and watch each mutant fail",
+      "id": "2",
+      "status": "completed",
+      "usage_at_start": 167225,
+      "calls_at_start": 31,
+      "started_at": 1798129419,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "solo"
+        }
+      ],
+      "usage_at_done": 190062,
+      "calls_at_done": 40,
+      "done_at": 1798129445
+    },
+    {
+      "name": "Check premise A; add the two list-dep-prs tests",
+      "id": "3",
+      "status": "completed",
+      "usage_at_start": 190062,
+      "calls_at_start": 41,
+      "started_at": 1798129446,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "solo"
+        }
+      ],
+      "usage_at_done": 190062,
+      "calls_at_done": 42,
+      "done_at": 1798129447
+    },
+    {
+      "name": "Check premise B; add the branch-diff no-origin test",
+      "id": "4",
+      "status": "completed",
+      "usage_at_start": 190062,
+      "calls_at_start": 43,
+      "started_at": 1798129447,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "solo"
+        }
+      ],
+      "usage_at_done": 190062,
+      "calls_at_done": 44,
+      "done_at": 1798129448
+    },
+    {
+      "name": "Re-enumerate the branch tables in tests/README.md and fix the summary",
+      "id": "5",
+      "status": "completed",
+      "usage_at_start": 190062,
+      "calls_at_start": 45,
+      "started_at": 1798129448,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "solo"
+        }
+      ],
+      "usage_at_done": 190062,
+      "calls_at_done": 46,
+      "done_at": 1798129459
+    }
+  ]
 }
