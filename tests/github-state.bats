@@ -279,3 +279,60 @@ EOF
     [ -z "$offenders" ]
   done
 }
+
+# Wraps the gh stub so a test picks the failed-job list (STUB_JOBS) and the log
+# every job returns (STUB_JOB_LOG). Every other call reaches the real stub.
+wrap_run_view() {
+  make_stub_path
+  printf '%s\n' \
+    '#!/usr/bin/env bash' \
+    'case "$1 $2 $3" in' \
+    '  "run view --job") printf "%s\n" "$STUB_JOB_LOG" ;;' \
+    '  "run view "*) printf "%s\n" "$STUB_JOBS" ;;' \
+    '  *) exec "$STUB_REAL_GH" "$@" ;;' \
+    'esac' > "$STUB_BIN/gh"
+  chmod +x "$STUB_BIN/gh"
+  export STUB_REAL_GH="$STUBS/gh"
+}
+
+@test "github-state: at most 3 failed jobs get logs" {
+  wrap_run_view
+  export STUB_JOBS=$'1 one\n2 two\n3 three\n4 four\n5 five'
+  export STUB_JOB_LOG="##[error] boom"
+  GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(grep -c -- "^--- job: " <<< "$output")" -eq 3 ]
+  grep -qxF -- "--- job: one ---" <<< "$output"
+  grep -qxF -- "--- job: two ---" <<< "$output"
+  grep -qxF -- "--- job: three ---" <<< "$output"
+}
+
+@test "github-state: failed job-list fetch says so and the report continues" {
+  GH_STUB_JOBS_FAIL=1 GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(grep -cxF -- "(could not fetch logs)" <<< "$output")" -eq 1 ]
+  grep -qxF -- "--- Latest workflow runs ---" <<< "$output"
+}
+
+@test "github-state: failed job-log fetch says so under each job and the report continues" {
+  GH_STUB_LOG_FAILED_FAIL=1 GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  # A block runs from its header to the next section header.
+  lint_block=$(awk '$0 == "--- job: lint ---" {f=1; next} /^(---|===) / {f=0} f' <<< "$output")
+  test_block=$(awk '$0 == "--- job: test (ubuntu-latest) ---" {f=1; next} /^(---|===) / {f=0} f' <<< "$output")
+  grep -qxF -- "(could not fetch logs)" <<< "$lint_block"
+  grep -qxF -- "(could not fetch logs)" <<< "$test_block"
+  grep -qxF -- "--- Latest workflow runs ---" <<< "$output"
+}
+
+@test "github-state: job log without an error marker prints only its last 100 lines" {
+  wrap_run_view
+  export STUB_JOBS="1 one"
+  STUB_JOB_LOG=$(awk 'BEGIN { for (i = 1; i <= 150; i++) print "log line " i }')
+  export STUB_JOB_LOG
+  GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(grep -c -- "^log line " <<< "$output")" -eq 100 ]
+  grep -qxF -- "log line 51" <<< "$output"
+  grep -qxF -- "log line 150" <<< "$output"
+}
