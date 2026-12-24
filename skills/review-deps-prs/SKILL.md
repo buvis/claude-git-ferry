@@ -21,9 +21,11 @@ This runs 3 owner-scoped `gh search prs` queries against every repo the token ca
 - **Author**: the renovate or dependabot bot, in any login form `gh` reports (`app/renovate`, `renovate[bot]`, `app/dependabot`, `dependabot[bot]`)
 - **Title pattern**: starts with "chore(deps):", "fix(deps):", "bump", "update", "[security]"
 
+The script marks each PR with `class`: `bot` when the author login is `app/renovate`, `renovate[bot]`, `app/dependabot` or `dependabot[bot]`, else `manual`.
+
 ### 2. Classify into tiers
 
-Group each PR into one of three tiers:
+Group each `bot` PR into one of three tiers. The tiers hold `bot` PRs only. Every `manual` PR goes to a fourth group, "Manual, author is not a bot", whatever its title says.
 
 | Tier | Criteria | Priority |
 |------|----------|----------|
@@ -39,13 +41,16 @@ Present grouped results to the user:
 
 ```
 ## Security (N PRs)
-- [repo] #123: title (age)
+- [repo] #123: title (author, age)
 
 ## Major (N PRs)
-- [repo] #456: title (age)
+- [repo] #456: title (author, age)
 
 ## Minor/Patch (N PRs)
-- [repo] #789: title (age)
+- [repo] #789: title (author, age)
+
+## Manual, author is not a bot (N PRs)
+- [repo] #321: title (author, age)
 ```
 
 Include PR age (days since created) to highlight stale PRs.
@@ -60,6 +65,8 @@ After presenting the summary, offer:
 2. **Batch merge by tier** — "merge all minor/patch" or "merge all security"
 3. **Approve individual** — "approve [repo]#123"
 4. **Skip** — move on without action
+
+A batch never includes a manual PR. Merge a manual PR only one at a time, after the user names it.
 
 ### 5. Execute actions
 
@@ -77,7 +84,7 @@ Classify the result with the verdict table below. Then:
   ```
 - **red**, **pending**, or **conflicting**: skip — do not merge. Record the reason for the results report.
 
-Batch merge ("merge all minor/patch", "merge all security"): verify each candidate PR in the tier the same way, merge only green/no-checks verdicts, and accumulate skips with their reasons. One red or pending PR never aborts the batch — continue with the rest.
+Batch merge ("merge all minor/patch", "merge all security"): verify each candidate `bot` PR in the tier the same way (never a `manual` PR), merge only green/no-checks verdicts, and accumulate skips with their reasons. One red or pending PR never aborts the batch — continue with the rest.
 
 Where a repo has auto-merge enabled, `gh pr merge --auto` may be offered as an alternative that delegates the gate to GitHub. The explicit verify-then-merge gate above stays the default, because auto-merge is unavailable exactly on the unprotected repos this gate exists for.
 
