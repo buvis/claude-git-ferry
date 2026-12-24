@@ -1,0 +1,66 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "The default-branch fallback still prints a token. When `REPO=` is empty (non-GitHub host) or `gh` fails, the skill runs `git remote show <remote>`, which prints `Fetch URL:` and `Push  URL:` with the userinfo part (reproduced with a fake token and `git remote show -n`). It is outside the PRD's remote-selection block and already recorded as deferred",
+    "file": "skills/catchup-upstream/SKILL.md:44",
+    "reason": "outside the PRD's Find-or-create block; already in the batch deferred file from the build"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`redact` cuts to the last `@` even when the `@` is in the path. `https://other.host/x@github.com/trap/tool` is shown as `https://github.com/trap/tool`, a false host. The `trap` test checks only the exit code, not the printed URL",
+    "file": "skills/catchup-upstream/scripts/resolve-upstream-remote.sh:13",
+    "reason": "deliberate: rule 5 wins over an exact display, and cutting at the last @ also removes a password that holds @ or /"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The SCP URL assertion accepts both retained and removed userinfo despite the documented decision to remove it. Replace the optional `git@` expression with an exact sanitized URL assertion",
+    "file": "tests/resolve-upstream-remote.bats:119",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The test helper invokes Bash explicitly, so removing the executable bit would leave the suite green while breaking the skill call. Execute the script directly inside the existing stderr capture",
+    "file": "tests/resolve-upstream-remote.bats:19",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The local-path exemption prints remote URLs starting with `/` or `~` unchanged, so `//user:TOKEN@host/repo` or `~user:TOKEN@host:repo` would print the token, against rule 5. The tests try these shapes only as arguments, never as remote URLs. Found by reading the code",
+    "file": "skills/catchup-upstream/scripts/resolve-upstream-remote.sh:15",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Remote matching also accepts `ssh://` URLs and scp forms with no user or any user. Rule 2 names only the `https://github.com/` and `git@github.com:` forms",
+    "file": "skills/catchup-upstream/scripts/resolve-upstream-remote.sh:41",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Check the task 1 pre-implementation Bats log for six failures caused by the absent resolver. The supplied 271 passing results establish the final state only",
+    "file": "tests/resolve-upstream-remote.bats:1",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Existing SC2337 warnings at lines 178 and 181 prevent the complete lint gate from passing. The affected file is unchanged and the issue predates this PRD",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "pre-existing SC2337 in a file outside this PRD, already open in the batch deferred file"
+  }
+]
