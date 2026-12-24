@@ -7,6 +7,7 @@ Generated: 2026-12-24
 - **Runtime must not hardcode `master`.** git-ferry is published MIT on the buvis marketplace and runs on other people's repos, where `main` is the GitHub default. Detect the default branch dynamically (`git symbolic-ref refs/remotes/origin/HEAD` → `gh repo view` → ref existence → `master` fallback) via the shared `lib/resolve-base.sh` five-tier resolver PRD 00002 added. This overrides the global "master everywhere" rule. Exception: `dev/bin/release` is maintainer-only and may keep `git push origin master`.
 - **Fail-loud over silent "(none)".** `github-state.sh` must distinguish "query failed" from "genuinely empty" — a blanket `2>/dev/null || true` collapses both into the same output, which PRD 00003 is removing section by section in favor of explicit status capture and `(unavailable: ...)` markers.
 - **Helper scripts are pure shell, offline-testable.** The six helpers under `skills/**/scripts/` produce deterministic stdout from git/gh/filesystem state. `gh`-coupled scripts must be testable via a PATH-shadowing stub — never call real GitHub in tests.
+
 ## Architecture Decisions
 
 - **Plugin = skills only.** No application code. Each skill is a `SKILL.md` plus optional `scripts/` and `references/`. Six skills: catchup, catchup-upstream, resolve-git-conflicts, review-deps-prs, sync-plan-issue, watch-ci.
