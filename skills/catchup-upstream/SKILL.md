@@ -30,7 +30,7 @@ It prints three lines:
 - `URL=` its URL, with userinfo removed
 - `REPO=OWNER/REPO` its GitHub repo, empty when not on github.com
 
-Exit 1: a remote named after the owner points elsewhere; tell the user. Exit 2: tell the user the argument is not a GitHub repo. Exit 3: show the printed list of remotes and ask, then run the script again with the chosen remote's `OWNER/REPO` from its listed URL.
+Exit 1: a remote named after the owner points elsewhere; tell the user. Exit 2: tell the user the argument is not a GitHub repo. Exit 3: show the printed list of remotes and ask. Use the chosen remote's name as `<remote>`. Take `OWNER/REPO` from its listed URL only when the host is github.com; otherwise treat it as empty. Do not run the script again.
 
 ### Determine the default branch
 
@@ -38,7 +38,7 @@ Exit 1: a remote named after the owner points elsewhere; tell the user. Exit 2: 
 gh repo view <owner>/<repo> --json defaultBranchRef -q .defaultBranchRef.name
 ```
 
-`<owner>/<repo>` is the upstream from Step 1; when the remote was inferred, read it from the `REPO=` line printed in Step 1. If `REPO=` is empty (not on github.com), or the command exits non-zero or prints nothing (gh missing or unauthenticated, upstream not on GitHub), run, with no pipe:
+`<owner>/<repo>` is the upstream from Step 1; when the remote was inferred, read it from the `REPO=` line printed in Step 1; after exit 3, use the `OWNER/REPO` taken from the chosen remote's URL. If it is empty (not on github.com), or the command exits non-zero or prints nothing (gh missing or unauthenticated, upstream not on GitHub), run, with no pipe:
 
 ```bash
 git remote show <remote>

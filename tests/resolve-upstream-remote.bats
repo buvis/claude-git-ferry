@@ -48,7 +48,8 @@ assert_result() {
 
   for arg in 'x;touch canary/y' '$(touch canary/y)/tool' \
     'acme/tool;touch canary/y' 'ac_me/tool' 'acme' 'acme/tool/extra' '' \
-    'https://gitlab.com/acme/tool' 'https://github.com.example.org/acme/tool'; do
+    'https://gitlab.com/acme/tool' 'https://github.com.example.org/acme/tool' \
+    'acme/.git'; do
     resolve "$arg"
     [ "$status" -eq 2 ]
     [ -z "$output" ]
@@ -212,6 +213,15 @@ assert_result() {
   has_line "up https://github.com/acme/tool.git"
   has_line "other https://gitlab.com/x/y.git"
   has_line "third https://github.com/third/tool.git"
+
+  # An "@" in a local path is not userinfo, so the path is listed unchanged.
+  for path in /srv/a@b/tool ./a@b/tool ../a@b/tool '~a@b/tool'; do
+    git remote add local "$path"
+    resolve
+    [ "$status" -eq 3 ]
+    has_line "local $path"
+    git remote remove local
+  done
 }
 
 # Put a git on PATH that records each call in git-calls, then runs the real git.
@@ -270,6 +280,8 @@ assert_refused() {
 }
 
 @test "resolve-upstream-remote: an owner with a hyphen after its first character is accepted" {
+  # The first call runs in a repository without remotes.
+  [ -z "$(git remote)" ]
   resolve my-org/tool
   assert_result my-org https://github.com/my-org/tool.git my-org/tool
 

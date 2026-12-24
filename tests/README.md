@@ -168,32 +168,31 @@ the script exits 0 silently. Correct behavior; not tested.
 
 ## skills/catchup-upstream/scripts/resolve-upstream-remote.sh
 
-Branches (16 total):
+Branches (19 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
 | 1 | `redact`: a `://` URL with an `@` - the userinfo part is removed | `resolve-upstream-remote: the userinfo part of a remote URL is never printed` | yes |
-| 2 | `redact`: a local path (`/`, `./`, `../`, `~`) - printed unchanged | (none) | no |
+| 2 | `redact`: a local path (`/`, `./`, `../`, `~`) - printed unchanged | `resolve-upstream-remote: with no argument and two non-origin remotes, exit 3 lists both` | yes |
 | 3 | `redact`: any other value - cut up to the last `@`, if there is one | `resolve-upstream-remote: a remote that already points at the repo is reused`, `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
-| 4 | `slug_of`: the value does not match the pattern - prints nothing | `resolve-upstream-remote: an owner with shell syntax is refused and no remote is added`, `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` (empty `REPO=`) | yes |
-| 5 | `slug_of`: the value matches - prints `OWNER/REPO` without a final `.git` | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner` | yes |
-| 6 | `slug_of`: the value matches but the repo name is empty without `.git` - prints nothing | (none) | no |
-| 7 | Argument is not a GitHub owner/repo or URL - exit 2 | `resolve-upstream-remote: an owner with shell syntax is refused and no remote is added` | yes |
-| 8 | With an argument, the repo has no remote - the empty line is skipped | (none) | no |
-| 9 | With an argument, a remote already points at the repo - it is reported, exit 0 | `resolve-upstream-remote: a remote that already points at the repo is reused` | yes |
-| 10 | With an argument, no remote matches and a remote named after the owner exists - exit 1 | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner` | yes |
-| 11 | With an argument, no remote matches and the owner's name is free - the remote is added, exit 0 | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner` | yes |
-| 12 | With no argument, the repo has no remote - the empty line is skipped | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
-| 13 | With no argument, `origin` is listed but is not a candidate | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
-| 14 | With no argument, a remote other than `origin` is a candidate | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
-| 15 | With no argument, the candidate count is not 1 - remotes are listed, exit 3 | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used`, `resolve-upstream-remote: with no argument and two non-origin remotes, exit 3 lists both` | yes |
-| 16 | With no argument, exactly one candidate - it is reported, exit 0 | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
+| 4 | `slug_of`: the value does not match the pattern (including an owner that starts with a hyphen) - prints nothing | `resolve-upstream-remote: an owner with shell syntax is refused and no remote is added`, `resolve-upstream-remote: an owner that starts with a hyphen is refused before git runs`, `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` (empty `REPO=`) | yes |
+| 5 | `slug_of`: the value matches - prints `OWNER/REPO` without a final `.git` | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner`, `resolve-upstream-remote: an owner with a hyphen after its first character is accepted` | yes |
+| 6 | `slug_of`: the value matches but the repo name is empty without `.git` - prints nothing | `resolve-upstream-remote: an owner with shell syntax is refused and no remote is added` | yes |
+| 7 | More than one argument - exit 2 | `resolve-upstream-remote: more than one argument is refused before git runs` | yes |
+| 8 | Argument is not a GitHub owner/repo or URL - exit 2 | `resolve-upstream-remote: an owner with shell syntax is refused and no remote is added`, `resolve-upstream-remote: an owner that starts with a hyphen is refused before git runs` | yes |
+| 9 | With an argument, the repo has no remote - the empty line is skipped | `resolve-upstream-remote: an owner with a hyphen after its first character is accepted` | yes |
+| 10 | With an argument, `git remote get-url` fails - the script fails with no result | `resolve-upstream-remote: a failing get-url with an argument fails and prints no result`, `resolve-upstream-remote: one unreadable remote fails the run even if a later one matches` | yes |
+| 11 | With an argument, a remote already points at the repo - it is reported, exit 0 | `resolve-upstream-remote: a remote that already points at the repo is reused` | yes |
+| 12 | With an argument, no remote matches and a remote named after the owner exists - exit 1 | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner` | yes |
+| 13 | With an argument, no remote matches and the owner's name is free - the remote is added, exit 0 | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner` | yes |
+| 14 | With no argument, the repo has no remote - the empty line is skipped | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
+| 15 | With no argument, `git remote get-url` fails - the script fails with no result | `resolve-upstream-remote: a failing get-url with no argument fails and prints no result` | yes |
+| 16 | With no argument, `origin` is listed but is not a candidate | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
+| 17 | With no argument, a remote other than `origin` is a candidate | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
+| 18 | With no argument, the candidate count is not 1 - remotes are listed, exit 3 | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used`, `resolve-upstream-remote: with no argument and two non-origin remotes, exit 3 lists both` | yes |
+| 19 | With no argument, exactly one candidate - it is reported, exit 0 | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
 
-**Coverage: 13/16 = 81%**
-
-Uncovered branches: a remote whose URL is a local path (2), an argument or URL
-whose repo name is only `.git` (6), and an argument given in a repo with no
-remote (8).
+**Coverage: 19/19 = 100%**
 
 ---
 
@@ -397,7 +396,7 @@ targets branch 8 or checks its exit code, so it is listed as uncovered.
 | branch-diff.sh | 11 | 11 | 100% | yes |
 | github-state.sh | 33 | 31 | 94% | yes |
 | load-memories.sh | 6 | 5 | 83% | yes |
-| resolve-upstream-remote.sh | 16 | 13 | 81% | yes |
+| resolve-upstream-remote.sh | 19 | 19 | 100% | yes |
 | list-dep-prs.sh | 19 | 18 | 95% | yes |
 | watch-run.sh | 20 | 19 | 95% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
@@ -410,8 +409,6 @@ does not: only its removed-skill gate is tested. The uncovered branches are:
 - github-state.sh 19 and 23: the literal `origin/HEAD` name and the empty
   `job_id` guard, both defensive.
 - load-memories.sh 2: a memory dir with no `.md` files.
-- resolve-upstream-remote.sh 2, 6 and 8: a local-path remote URL, a repo name
-  that is only `.git`, and an argument given in a repo with no remote.
 - list-dep-prs.sh 15: unparseable `gh api user/repos` output.
 - watch-run.sh 18: a failing ntfy `curl`.
 - dev/bin/lint-plugin 13: the `script-ref` reverse scan of a skill with no
