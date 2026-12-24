@@ -578,3 +578,4 @@
 {"id":"8a5e643b","kind":"carl","task":"review-00024c2","queued_at":1798156588,"detail":"retry of 98733ae3"}
 {"id":"8a5e643b","ended_at":1798156602,"elapsed_s":14,"outcome":"error","detail":"retry: exit 1"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798156689,"phase":"build","prd":"00024-harden-upstream-remote-step-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798156728,"phase":"done","prd":"00024-harden-upstream-remote-step-v1.md"}

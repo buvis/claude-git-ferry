@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "done",
+  "next_phase": "",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
