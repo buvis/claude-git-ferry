@@ -1,0 +1,50 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "FIX: The change deletes the assumption ledger for PRDs 00006, 00007, 00008 and 00010. Restore those entries and append the new assumptions under a PRD 00013 heading.",
+    "file": "docs/dev/project-management/meta/assumptions.md:1",
+    "reason": "single-voice; also by design: the assumption ledger is per-plan and the first completed task of a plan replaces it (work/references/attempt-logging.md)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "FIX: The GitHub lookup precedes the remote-host check. Move the host check before the command so non-GitHub remotes go directly to the Git fallback without sending their repository names to GitHub.",
+    "file": "skills/catchup-upstream/SKILL.md:31",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "FIX: The new temporary file persists after every issue update or creation. Instruct the agent to remove its own file after use, including on failure.",
+    "file": "skills/sync-plan-issue/SKILL.md:76",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "KNOWN: Release checks fail on pre-existing ShellCheck SC2337 warnings at lines 178 and 181. The file is outside this PRD and the warning is already recorded in the deferred ledger.",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "single-voice; already in the batch deferred JSON as pre-existing-warning"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A PR with no checks makes `gh pr checks` fail (\"no checks reported on the '<branch>' branch\", string present in the gh 2.108.0 binary), so the step prints `(unavailable: gh pr checks failed)` instead of `PR checks: none failing or pending`. This follows the PRD's exit-code rule, so it is a PRD gap.",
+    "file": "skills/watch-ci/SKILL.md:39",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The default-branch block adds a condition the PRD does not have: a remote URL whose host is not github.com skips `gh repo view` and goes to `git remote show`. It looks like a sound guard (it avoids reading a same-named github.com repo), but it goes beyond the specified text.",
+    "file": "skills/catchup-upstream/SKILL.md:34",
+    "reason": "single-voice"
+  }
+]

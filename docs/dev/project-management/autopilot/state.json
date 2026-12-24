@@ -73,7 +73,7 @@
   "lane": "full",
   "lane_reason": "design",
   "lane_effective": "full",
-  "tasks_total": 6,
+  "tasks_total": 9,
   "tasks_completed": 6,
   "cycle": 1,
   "applied_review_batches": [
@@ -85,7 +85,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00008-search-dep-prs-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00010-related-context-relevance-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::decision-gate",
-    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::tail-sweep"
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::tail-sweep"
   ],
   "phases_completed": [],
   "replan_count": 0,
@@ -108,7 +110,7 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00013 build done (6/6), handed to review cycle 1 | invariants: batch 202512131200 preserved; work_start_sha 31bd30d; release-checks red on pre-existing SC2337 only (deferred) | next: review gate (references/phase-review.md)",
+  "contract_card": "step: PRD 00013 cycle 1 review CONVERGED, tail sweep queued as tasks 7, 8, 9; resume at Tail sweep step 3 (references/phase-review.md) | invariants: do not re-review, do not increment cycle, do not run phase-done --outcome rework; batch 202512131200 preserved; release-checks red on pre-existing SC2337 only (deferred) | next: /autopilot:work in rework mode on 7, 8, 9, then Tail sweep step 4 and phase-done --outcome converged",
   "prd_budget_since": "2026-12-24T14:50:55Z",
   "design_mode": "run",
   "loop_entry": {
@@ -136,6 +138,41 @@
       "reason": "smallest-diff inline edits for all five items; PR checks as skill prose, not in watch-run.sh; non-blockers are in the design Review log",
       "cycle": 1,
       "severity": "low"
+    },
+    {
+      "cycle": 1,
+      "issue": "The PRD critical scenario \"an argument path with no memory dir gives no output, exit 0\" has no test; the only no-dir case (tests/load-memories.bats:19) passes no argument. Add a case that passes an unseeded path while the working directory has a memory file, and assert status 0 and empty output",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The header comment still says the script outputs the memory files \"for the current project\", which is wrong when a path argument is given. Say \"for the given project\"",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "Step 6 does not say to stop when `gh issue view` fails. The redirect leaves the body file empty, and following the next steps would replace the whole issue body with only the plan summary. The risk does not come from the temp-file change, and the PRD does not ask for this guard (found by reading, not run).",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "issue": "Cycle 1 review: single-voice findings R4-R9",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discard",
+      "reason": "one reviewer of three each; R4 is the by-design per-plan assumption ledger; reasons per row in the PRD ledger JSON"
+    },
+    {
+      "issue": "Cycle 1 review: R1, R2, R3 raised by two or more reviewers",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "tail sweep (tasks 7, 8, 9)",
+      "reason": "converged with no critical or high; fixes are small and additive"
     }
   ],
   "tasks": [
@@ -363,8 +400,63 @@
       "usage_at_done": 306297,
       "calls_at_done": 194,
       "done_at": 1798124468
+    },
+    {
+      "name": "[D1] Tail sweep: prose",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/sync-plan-issue/SKILL.md:83: Step 6 does not say to stop when `gh issue view` fails. The redirect leaves the body file empty, and following the next steps would replace the whole issue body with only the plan summary. The risk does not come from the temp-file change, and the PRD does not ask for this guard (found by reading, not run). (found by: BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "7",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: tests/load-memories.bats",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 tests/load-memories.bats:46: The PRD critical scenario \"an argument path with no memory dir gives no output, exit 0\" has no test; the only no-dir case (tests/load-memories.bats:19) passes no argument. Add a case that passes an unseeded path while the working directory has a memory file, and assert status 0 and empty output (found by: ALICE, BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "8",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: skills/catchup/scripts/load-memories.sh",
+      "description": "### Findings (verbatim)\n- \u26aa skills/catchup/scripts/load-memories.sh:3: The header comment still says the script outputs the memory files \"for the current project\", which is wrong when a path argument is given. Say \"for the given project\" (found by: ALICE, BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "9",
+      "status": "pending"
     }
   ],
   "work_start_sha": "31bd30d8f697083b98e249642e80597403d4914f",
-  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry"
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "7",
+    "8",
+    "9"
+  ]
 }
