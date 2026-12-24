@@ -570,3 +570,11 @@
 {"id":"95085e22","kind":"pat","task":"4","queued_at":1798155369,"prompt_bytes":17355}
 {"id":"95085e22","ended_at":1798155390,"elapsed_s":21,"outcome":"ok","detail":"native Agent sonnet; external runner unavailable"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798155664,"phase":"review","prd":"00024-harden-upstream-remote-step-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798155679,"phase":"review","prd":"00024-harden-upstream-remote-step-v1.md"}
+{"id":"9eaa32c0","kind":"bob","task":"review-00024c2","queued_at":1798155962,"prompt_bytes":25572}
+{"id":"98733ae3","kind":"carl","task":"review-00024c2","queued_at":1798155962,"prompt_bytes":18703}
+{"id":"98733ae3","ended_at":1798156587,"elapsed_s":625,"outcome":"error","detail":"exit 1"}
+{"id":"9eaa32c0","ended_at":1798156588,"elapsed_s":626,"outcome":"ok","detail":null}
+{"id":"8a5e643b","kind":"carl","task":"review-00024c2","queued_at":1798156588,"detail":"retry of 98733ae3"}
+{"id":"8a5e643b","ended_at":1798156602,"elapsed_s":14,"outcome":"error","detail":"retry: exit 1"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798156689,"phase":"build","prd":"00024-harden-upstream-remote-step-v1.md"}
