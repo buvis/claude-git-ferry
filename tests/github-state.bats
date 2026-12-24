@@ -168,3 +168,14 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   [ "$(grep -c -- "failures ---" <<< "$output")" -eq 1 ]
   [ "$(grep -c -- "---  failures ---" <<< "$output")" -eq 0 ]
 }
+
+@test "github-state: workflow name with spaces renders whole" {
+  # The current-branch block is not covered: its stub fixture (run 9001) has
+  # workflowName "CI", which contains no spaces.
+  GH_STUB_MASTER_FAIL=1 GH_STUB_DEFAULT_BRANCH=master PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  grep -qx -- "--- master failures ---" <<< "$output"
+  # Whole-line match: a name cut at its first space, or shifted date and commit
+  # fields, must not pass.
+  [ "$(grep -cxF -- "Run 9101: Build and Test — 2026-12-09 commit:abc12345" <<< "$output")" -eq 1 ]
+}
