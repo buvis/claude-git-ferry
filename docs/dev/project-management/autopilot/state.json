@@ -1,6 +1,6 @@
 {
-  "phase": "review",
-  "next_phase": "review",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -62,7 +62,7 @@
   "lane_reason": "security_path",
   "lane_effective": "full",
   "tasks_total": 2,
-  "tasks_completed": 1,
+  "tasks_completed": 2,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -75,7 +75,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00011-retire-dead-task-restore-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -89,7 +91,7 @@
     "engram": "ok",
     "checked_at": "2026-12-17T15:55:07Z"
   },
-  "contract_card": "step: PRD 00011 review cycle 1 CONVERGED (3 findings, no critical/high; gate exit 0); tail sweep queued: task 2 (capsule still names deleted task readers) - resume at Tail sweep step 3 | invariants: never increment cycle or run phase-done rework after the sweep; dev/bin/lint-plugin is queued in checks-1.json but warden blocks it: do not work around, record a verify-escape via `autopilot defer` if it does not exit 0; suite = tests/lib/bats-core/bin/bats tests/ (209 ok), its counts must be read from the log | next: /autopilot:work rework mode on task 2, then Tail sweep step 4 -> `phase-done --outcome converged`",
+  "contract_card": "step: PRD 00011 converged and tail sweep done (209/209, lint-plugin LINT: ok) | invariants: do not re-enter Phases 4-6; never increment cycle | next: done gate (references/phase-done.md), Phase 9 finalize",
   "prd_budget_since": "2026-12-24T14:20:43Z",
   "design_mode": "run",
   "loop_entry": {
@@ -200,7 +202,29 @@
       "description": "### Findings (verbatim)\n- \ud83d\udfe1 docs/dev/project-management/meta/project-capsule.md:10: Capsule committed in this range still describes the deleted task readers as live (lines 10, 15, 20). Line 84 (\"do not follow catchup Phase 4\") now points at the renamed Report phase. Refresh it at closeout, as the design review log already notes (found by: ALICE, BOB)\n",
       "model": "sonnet",
       "id": "2",
-      "status": "pending"
+      "status": "completed",
+      "usage_at_start": 148757,
+      "calls_at_start": 8,
+      "started_at": 1798123487,
+      "attempts": [
+        {
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": null,
+          "model": "sonnet",
+          "pipeline": "lean",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": 1,
+          "red_check": "n/a:micro-lane",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 166247,
+      "calls_at_done": 23,
+      "done_at": 1798123529
     }
   ],
   "work_start_sha": "52cadcc52626e04ce943d3ca57038490f7e49a47",

@@ -4,6 +4,7 @@
     "finding": "Plugin lint remains unconfirmed. Run `dev/bin/lint-plugin` in an authorized environment and require `LINT: ok`.",
     "file": null,
     "command": "dev/bin/lint-plugin",
-    "source": "bob"
+    "source": "bob",
+    "result": {"exit": 0}
   }
 ]

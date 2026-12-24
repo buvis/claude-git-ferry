@@ -259,3 +259,7 @@
 {"id":"4cd5c98f","ended_at":1798123450,"elapsed_s":406,"outcome":"ok","detail":null}
 {"id":"afbe9f91","ended_at":1798123450,"elapsed_s":262,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798123466,"phase":"review","prd":"00011-retire-dead-task-restore-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798123481,"phase":"review","prd":"00011-retire-dead-task-restore-v1.md"}
+{"id":"c95d1bdd","kind":"pat","task":"2","queued_at":1798123512,"prompt_bytes":8425}
+{"id":"c95d1bdd","ended_at":1798123527,"elapsed_s":15,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798123817,"phase":"done","prd":"00011-retire-dead-task-restore-v1.md"}
