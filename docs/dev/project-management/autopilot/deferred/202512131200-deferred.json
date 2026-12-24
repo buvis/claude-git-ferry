@@ -434,6 +434,13 @@
       "reason": "rework cap reached with this finding unresolved",
       "prd": "00010-related-context-relevance-v1.md",
       "op_id": "cd4337bfe392-dd2"
+    },
+    {
+      "type": "pre-existing-warning",
+      "issue": "dev/bin/release-checks is red on shellcheck SC2337 at dev/bin/lint-plugin lines 178 and 181 (grep -q behind a pipe under pipefail); file untouched by PRD 00013, bats 210/210 pass",
+      "severity": "medium",
+      "cycle": 1,
+      "prd": "00013-skill-hygiene-leftovers-v1.md"
     }
   ]
 }

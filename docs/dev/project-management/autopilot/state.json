@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "review",
+  "next_phase": "review",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -61,20 +61,20 @@
       "00046-triage-r1-prior-r5-only-partly-fixed-the-awk-ke-v1.md",
       "00047-triage-r3-prior-r1-remains-partially-unresolved-v1.md"
     ],
-    "catchup_completed_at": "2026-12-24T14:25:00Z",
-    "catchup_head_sha": "a9028d5705c40f76c51511c1dac42edcff8d419d"
+    "catchup_completed_at": "2026-12-24T14:53:00Z",
+    "catchup_head_sha": "31bd30d8f697083b98e249642e80597403d4914f"
   },
-  "prd": "00011-retire-dead-task-restore-v1.md",
+  "prd": "00013-skill-hygiene-leftovers-v1.md",
   "catchup_mode": "run",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
   "session_model": "sonnet",
   "rework_cap": 2,
   "lane": "full",
-  "lane_reason": "security_path",
+  "lane_reason": "design",
   "lane_effective": "full",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "tasks_total": 6,
+  "tasks_completed": 6,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -108,5 +108,263 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00011 done, handed off | invariants: batch 202512131200 is preserved; select the next PRD fresh | next: build gate (references/phase-build.md), Phase 0"
+  "contract_card": "step: PRD 00013 build done (6/6), handed to review cycle 1 | invariants: batch 202512131200 preserved; work_start_sha 31bd30d; release-checks red on pre-existing SC2337 only (deferred) | next: review gate (references/phase-review.md)",
+  "prd_budget_since": "2026-12-24T14:50:55Z",
+  "design_mode": "run",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00013-skill-hygiene-leftovers-v1.md",
+    "result": {
+      "stop": null,
+      "detail": "",
+      "prd": "00013-skill-hygiene-leftovers-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "full",
+      "catchup": "full",
+      "design": "run",
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "design_doc": "docs/dev/project-management/designs/00013-skill-hygiene-leftovers-v1-design.md",
+  "autonomous_decisions": [
+    {
+      "issue": "PRD 00013 design approach",
+      "action": "design",
+      "reason": "smallest-diff inline edits for all five items; PR checks as skill prose, not in watch-run.sh; non-blockers are in the design Review log",
+      "cycle": 1,
+      "severity": "low"
+    }
+  ],
+  "tasks": [
+    {
+      "name": "load-memories.sh takes an optional project path",
+      "description": "Make load-memories.sh read the memories of the project path given as its first argument.\n\nLocation: skills/catchup/scripts/load-memories.sh, tests/load-memories.bats, tests/README.md\n\nReuse: tests/helpers/common (TEST_TEMP_DIR), already loaded by tests/load-memories.bats\n\nContract (verbatim from the design doc):\n- `load-memories.sh [project-path]`. Replace line 7 with exactly:\n  MEMORY_DIR=\"$HOME/.claude/projects/$(printf '%s\\n' \"${1:-$(pwd)}\" | tr '/.' '-')/memory\"\n- Output format and exit codes are unchanged. The header comment says the argument is an optional project path, default the working directory. The path is encoded as given: no resolving, no trailing-slash trimming.\n- bats case name, verbatim: `load-memories: reads the memory dir of the path given as the first argument`. It passes a path other than `$(pwd)` (`/some/other.project`), seeds `$TEST_TEMP_DIR/home/.claude/projects/-some-other-project/memory/foo.md`, and asserts status 0 and the `--- foo.md ---` header.\n- tests/README.md, load-memories.sh section: `Branches (6 total):`; new row (plain backticks) | 6 | First argument given - its path is encoded instead of the working directory | `load-memories: reads the memory dir of the path given as the first argument` | yes | ; `**Coverage: 5/6 = 83%**`; Summary row `| load-memories.sh | 6 | 5 | 83% | yes |`.\n\nDetails:\n- Update the tests/load-memories.bats header comment: the script encodes its first argument, default pwd. Do not repeat the tr expression in new comments.\n\nAcceptance criteria:\n- `tests/lib/bats-core/bin/bats tests/load-memories.bats` green; `shellcheck -S warning skills/catchup/scripts/load-memories.sh` exits 0.\n\nVerify: run both acceptance commands; the new case fails against the old script.",
+      "files": [
+        "skills/catchup/scripts/load-memories.sh",
+        "tests/load-memories.bats",
+        "tests/README.md"
+      ],
+      "estimated_tokens": 62000,
+      "est_context_peak": 82000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 204304,
+      "calls_at_start": 103,
+      "started_at": 1798124223,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "qwen_excluded_reason": "files",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 272211,
+      "calls_at_done": 138,
+      "done_at": 1798124339
+    },
+    {
+      "name": "README states supported platforms",
+      "description": "Add a platform statement to the README.\n\nLocation: README.md\n\nContract (verbatim from the design doc):\n- Directly before `## Why \"git-ferry\"`:\n\n## Platforms\n\nmacOS and Linux only. Windows is not supported: the skills' helper scripts are bash, and CI tests them on macOS and Linux.\n\nDetails:\n- No Windows support is added. Prose only, no test; the rg lines are the check.\n\nAcceptance criteria:\n- `rg -n 'Windows is not supported' README.md` returns one hit; `rg -n '^## Platforms' README.md` returns one hit.\n\nVerify: run both rg commands.",
+      "files": [
+        "README.md"
+      ],
+      "estimated_tokens": 58000,
+      "est_context_peak": 78000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "id": "2",
+      "status": "completed",
+      "usage_at_start": 283847,
+      "calls_at_start": 140,
+      "started_at": 1798124345,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 286858,
+      "calls_at_done": 150,
+      "done_at": 1798124365
+    },
+    {
+      "name": "catchup-upstream reads the upstream default branch without a pipe",
+      "description": "Replace the piped default-branch lookup in Step 1.\n\nLocation: skills/catchup-upstream/SKILL.md, section \"Determine the default branch\"\n\nPremise: `rg -n '\\| *grep' skills/catchup-upstream/SKILL.md` returns the `git remote show` line; if not, skip and report.\n\nContract (verbatim from the design doc):\n- Command: gh repo view <owner>/<repo> --json defaultBranchRef -q .defaultBranchRef.name\n- `<owner>/<repo>` is the upstream from Step 1; when the remote was inferred, read it from the remote URL already seen in Step 1. If that URL's host is not github.com, or the command exits non-zero or prints nothing (gh missing or unauthenticated, upstream not on GitHub), run, with no pipe: git remote show <remote>\n- and read the branch from its `HEAD branch:` line. Keep the sentence \"Use whatever branch upstream considers default (usually `main` or `master`).\" The name printed is `<branch>` in the later steps.\n\nDetails:\n- Do not add the text `git remote -v` anywhere. Prose only, no test.\n\nAcceptance criteria:\n- `rg -n '\\| *grep' skills` returns nothing; `rg -n 'defaultBranchRef' skills/catchup-upstream/SKILL.md` returns one hit.\n\nVerify: run both rg commands.",
+      "files": [
+        "skills/catchup-upstream/SKILL.md"
+      ],
+      "estimated_tokens": 58000,
+      "est_context_peak": 78000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "id": "3",
+      "status": "completed",
+      "usage_at_start": 286858,
+      "calls_at_start": 151,
+      "started_at": 1798124366,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 292882,
+      "calls_at_done": 164,
+      "done_at": 1798124395
+    },
+    {
+      "name": "sync-plan-issue keeps the issue body in its own temp file",
+      "description": "Replace the fixed /tmp path in Step 6 with a mktemp path.\n\nLocation: skills/sync-plan-issue/SKILL.md, step \"6. Update or create issue\"\n\nPremise: `rg -n '/tmp/plan-issue-body' skills/sync-plan-issue/SKILL.md` returns hits; if not, skip and report.\n\nContract (verbatim from the design doc):\n- The step starts with: run `mktemp` (no arguments) and use the path it prints, written out in full, in every later command of this step. `<body-file>` below is that path. On the update path, Read `<body-file>` after the dump, then edit it. On the create path, Read the empty `<body-file>` and write the formatted plan to it with the Write tool.\n- The four `/tmp/plan-issue-body.md` mentions become `<body-file>`:\n  - `gh issue view <issue-number> --json body -q .body > <body-file>`\n  - \"Edit `<body-file>` with the Edit/Write tool: ...\"\n  - `gh issue edit <issue-number> --body-file <body-file>`\n  - `gh issue create --title \"<title>\" --body-file <body-file>`\n- The sentence about shell variables not surviving between tool calls stays. The literal `--body-file <body-file>` appears exactly twice in the file.\n\nDetails:\n- Prose only, no test.\n\nAcceptance criteria:\n- `rg -n '/tmp/plan-issue-body' skills/sync-plan-issue/SKILL.md` returns nothing; `rg -n 'mktemp' skills/sync-plan-issue/SKILL.md` returns a hit; `rg -n -F -- '--body-file <body-file>' skills/sync-plan-issue/SKILL.md` returns two hits.\n\nVerify: run the three rg commands.",
+      "files": [
+        "skills/sync-plan-issue/SKILL.md"
+      ],
+      "estimated_tokens": 58000,
+      "est_context_peak": 78000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "id": "4",
+      "status": "completed",
+      "usage_at_start": 292882,
+      "calls_at_start": 165,
+      "started_at": 1798124396,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 298490,
+      "calls_at_done": 176,
+      "done_at": 1798124426
+    },
+    {
+      "name": "watch-ci: generic debugging offer and one-shot PR checks section",
+      "description": "In watch-ci, replace the foreign-skill offer and add a PR checks step after the result step.\n\nLocation: skills/watch-ci/SKILL.md\n\nPremise: `rg -n 'superpowers' skills/watch-ci/SKILL.md` returns a hit; if not, skip and report.\n\nContract (verbatim from the design doc):\n- Table row `failure`, Action cell: The script already printed failed-job names and `--log-failed` output above the RESULT line. Summarize them. Offer to debug the failure from the collected logs.\n- Table rows `cancelled` and `timeout` drop \"stop\" (`Report it.` / `Report the last-seen status line printed just above RESULT.`), and one sentence under the table says: after every `RESULT:` line, continue with \"PR checks\".\n- New section `## PR checks`, between the Workflow table and `## Error Handling`:\n  1. Run `gh pr view --json number,state -q 'select(.state == \"OPEN\") | .number'`. A non-zero exit or empty output means the branch has no open PR: skip this section and print nothing.\n  2. Run `gh pr checks <number> --json name,bucket,link` once. No polling; polling is the watcher's job.\n  3. Exit 0 or exit 8 (checks pending, per `gh pr checks --help`) is a result. Any other non-zero exit: print `(unavailable: gh pr checks failed)`.\n  4. On a result, print one line per check whose `bucket` is `fail`, `cancel` or `pending`: name, bucket, link. When there are none, print `PR checks: none failing or pending`.\n- The frontmatter `description` is unchanged.\n\nDetails:\n- The sentence under the table also says: continue with PR checks before ending the turn; on `failure`, make the debugging offer after the PR checks lines.\n- Prose only, no test.\n\nAcceptance criteria:\n- `rg -n 'superpowers' skills` returns nothing; `rg -n 'Offer to debug the failure from the collected logs' skills/watch-ci/SKILL.md` returns one hit.\n- `rg -n 'gh pr view --json number,state' skills/watch-ci/SKILL.md` and `rg -n 'gh pr checks' skills/watch-ci/SKILL.md` each return a hit; `rg -n 'unavailable: gh pr checks failed' skills/watch-ci/SKILL.md` returns one hit.\n\nVerify: run the rg commands.",
+      "files": [
+        "skills/watch-ci/SKILL.md"
+      ],
+      "estimated_tokens": 58000,
+      "est_context_peak": 78000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "id": "5",
+      "status": "completed",
+      "usage_at_start": 298490,
+      "calls_at_start": 178,
+      "started_at": 1798124427,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 304609,
+      "calls_at_done": 189,
+      "done_at": 1798124460
+    },
+    {
+      "name": "CHANGELOG entries for the skill hygiene fixes",
+      "description": "Record the user-visible changes.\n\nLocation: CHANGELOG.md, `## [Unreleased]` (merge into the existing `### Fixed` / `### Added` headings)\n\nContract (verbatim from the design doc):\nFixed:\n- **catchup-upstream**: the upstream default branch is read without a pipe, so hook profiles that block pipes no longer stop the sync\n- **watch-ci**: a failed run offers debugging from the collected logs instead of naming a skill this plugin does not ship\n- **sync-plan-issue**: the issue body goes to a temp file of its own, not to a fixed path in /tmp, so two sessions cannot post each other's text\nAdded:\n- **watch-ci**: PR checks summary lists the open PR's failing and pending checks from every provider\n- **catchup**: load-memories.sh accepts a project path as its first argument\n\nDetails:\n- Each entry is one `- ` bullet line. No readme line.\n\nAcceptance criteria:\n- `rg -n '^- \\*\\*catchup-upstream\\*\\*:' CHANGELOG.md`, `rg -n '^- \\*\\*watch-ci\\*\\*:.*PR checks' CHANGELOG.md` and `rg -n '^- \\*\\*sync-plan-issue\\*\\*:' CHANGELOG.md` each return a hit inside the `[Unreleased]` section.\n- Exit: `rg -n 'superpowers' skills` returns nothing; `tests/lib/bats-core/bin/bats tests/` green.\n\nVerify: run the rg commands and the whole bats suite.",
+      "files": [
+        "CHANGELOG.md"
+      ],
+      "blocked_by": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "estimated_tokens": 60000,
+      "est_context_peak": 80000,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "id": "6",
+      "status": "completed",
+      "usage_at_start": 304609,
+      "calls_at_start": 191,
+      "started_at": 1798124462,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 306297,
+      "calls_at_done": 194,
+      "done_at": 1798124468
+    }
+  ],
+  "work_start_sha": "31bd30d8f697083b98e249642e80597403d4914f",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry"
 }

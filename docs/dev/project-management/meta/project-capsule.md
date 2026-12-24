@@ -81,18 +81,23 @@ PRD 00011 (retire-dead-task-restore) is DONE (2/2 tasks, cycle 1, no deferred
 items). It removed catchup's task-restore phase, its two reader scripts, their
 suites and fixtures.
 
-Still in `prds/backlog/`: 00013-00019 and 00022-00024.
+PRD 00013 (skill-hygiene-leftovers) is in `prds/wip/`, at design. It edits
+`skills/watch-ci/SKILL.md` and assumes PRD 00005 rewrote it first; 00005 is
+held, so check each premise against the file as it is.
+
+Still in `prds/backlog/`: 00014-00019 and 00022-00024.
 
 Observations: `dev/bin/lint-plugin` can be blocked by warden on this host;
 codex is unavailable inside the nested sandbox (claude fallback used).
 
 ## Related context
 
-- No related prior work: hits were the wip PRD itself, two bare transcript turns and one unrelated `claude-autopilot` function.
+- `docs/dev/project-management/prds/hold/00008-search-dep-prs-v1.md:66-84` — 0.0159 (repo and portfolio); structure section only, weakly related.
+- Other hits were the wip PRD itself and one unrelated transcript turn.
 
-Topic queried: "Retire catchup task-restore phase built on tools that no longer
-exist" (repo and portfolio). Staleness: memory stale=23 dead=1, prd stale=66
-dead=481, code stale=269 dead=690.
+Topic queried: "Skill hygiene leftovers upstream lookup memory path PR checks
+platform note". Staleness: memory stale=24 dead=1, prd stale=66 dead=621, code
+stale=268 dead=690.
 
 ## GitHub State
 
