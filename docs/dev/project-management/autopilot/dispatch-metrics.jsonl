@@ -263,3 +263,5 @@
 {"id":"c95d1bdd","kind":"pat","task":"2","queued_at":1798123512,"prompt_bytes":8425}
 {"id":"c95d1bdd","ended_at":1798123527,"elapsed_s":15,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798123817,"phase":"done","prd":"00011-retire-dead-task-restore-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798123829,"phase":"done","prd":"00011-retire-dead-task-restore-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798123851,"phase":"build","prd":"00011-retire-dead-task-restore-v1.md"}

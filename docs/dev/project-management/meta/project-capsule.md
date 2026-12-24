@@ -77,9 +77,14 @@ stalled (not done) means 00015 stays blocked too.
 PRD 00010 (related-context-relevance) STALLED at the cycle-2 review cap
 (`cap_regression`) and sits in `prds/hold/`; stubs 00045-00047 minted.
 
-PRD 00011 (retire-dead-task-restore) is implemented and reviewed (cycle 1
-converged). It removed catchup's task-restore phase, its two reader scripts,
-their suites and fixtures.
+PRD 00011 (retire-dead-task-restore) is DONE (2/2 tasks, cycle 1, no deferred
+items). It removed catchup's task-restore phase, its two reader scripts, their
+suites and fixtures.
+
+Still in `prds/backlog/`: 00013-00019 and 00022-00024.
+
+Observations: `dev/bin/lint-plugin` can be blocked by warden on this host;
+codex is unavailable inside the nested sandbox (claude fallback used).
 
 ## Related context
 
