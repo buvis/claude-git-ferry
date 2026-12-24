@@ -21,11 +21,11 @@ This runs 3 owner-scoped `gh search prs` queries against every repo the token ca
 - **Author**: the renovate or dependabot bot, in any login form `gh` reports (`app/renovate`, `renovate[bot]`, `app/dependabot`, `dependabot[bot]`)
 - **Title pattern**: starts with "chore(deps):", "fix(deps):", "bump", "update", "[security]"
 
-The script marks each PR with `class`: `bot` when the author login is `app/renovate`, `renovate[bot]`, `app/dependabot` or `dependabot[bot]`, else `manual`.
+The script marks each PR with `class`: `bot` when the author is one of those four logins, else `manual`.
 
 ### 2. Classify into tiers
 
-Group each `bot` PR into one of three tiers. The tiers hold `bot` PRs only. Every `manual` PR goes to a fourth group, "Manual, author is not a bot", whatever its title says.
+Group each `bot` PR into one of three tiers. Every `manual` PR goes to a fourth group, "Manual, author is not a bot", whatever its title says.
 
 | Tier | Criteria | Priority |
 |------|----------|----------|
