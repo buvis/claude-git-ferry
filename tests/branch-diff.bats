@@ -206,7 +206,7 @@ omitted_marker() {
   run env BRANCH_DIFF_MAX_LINES=4k bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [[ "$output" == *"WARN: BRANCH_DIFF_MAX_LINES=4k is not a whole number, using 4000"* ]]
-  [ "$(section "Full Diff" | tail -n 1)" = "$(omitted_marker 4001 4000)" ]
+  [ "$(section "Full Diff")" = "$(omitted_marker 4001 4000)" ]
 }
 
 @test "branch-diff: changed lines are additions plus deletions since the fork point" {

@@ -40,6 +40,12 @@ if [ "$BASE" = "origin/$BASE_BRANCH" ]; then
     fi
 fi
 
+MAX_LINES=${BRANCH_DIFF_MAX_LINES:-4000}
+if [[ "$MAX_LINES" == *[!0-9]* ]]; then
+    echo "WARN: BRANCH_DIFF_MAX_LINES=$MAX_LINES is not a whole number, using 4000"
+    MAX_LINES=4000
+fi
+
 # Find fork point
 FORK_POINT=$(git merge-base "$BASE" HEAD) || { echo "ERROR: no merge base with $BASE" >&2; exit 1; }
 
@@ -63,11 +69,6 @@ git log "$FORK_POINT"..HEAD --oneline
 echo ""
 
 echo "=== Full Diff ==="
-MAX_LINES=${BRANCH_DIFF_MAX_LINES:-4000}
-if [[ "$MAX_LINES" == *[!0-9]* ]]; then
-    echo "WARN: BRANCH_DIFF_MAX_LINES=$MAX_LINES is not a whole number, using 4000"
-    MAX_LINES=4000
-fi
 # Additions plus deletions; numstat prints "-" for binary files, which awk adds as 0
 CHANGED=$(git diff "$FORK_POINT"..HEAD --numstat | awk '{ total += $1 + $2 } END { print total + 0 }')
 if [ "$CHANGED" -gt "$MAX_LINES" ]; then
