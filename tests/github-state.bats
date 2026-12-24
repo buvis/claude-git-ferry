@@ -212,3 +212,18 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   [ "$status" -eq 0 ]
   grep -qxF -- "(no failed jobs listed)" <<< "$output"
 }
+
+@test "github-state: origin/HEAD is not listed as an active branch" {
+  head_sha=$(git -C "$TEST_TEMP_DIR" rev-parse HEAD)
+  git -C "$TEST_TEMP_DIR" update-ref refs/remotes/origin/active-branch "$head_sha"
+  git -C "$TEST_TEMP_DIR" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/active-branch
+  # A real branch whose name merely starts with HEAD must stay listed.
+  git -C "$TEST_TEMP_DIR" update-ref refs/remotes/origin/HEAD-notes "$head_sha"
+
+  PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  grep -q -- "^  origin/active-branch (" <<< "$output"
+  grep -q -- "^  origin/HEAD-notes (" <<< "$output"
+  # git shortens refs/remotes/origin/HEAD to plain "origin".
+  [ "$(grep -c -- "^  origin (" <<< "$output")" -eq 0 ]
+}
