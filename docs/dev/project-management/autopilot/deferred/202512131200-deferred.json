@@ -472,11 +472,28 @@
       "type": "assumed-ambiguity",
       "question": "Should renaming a skill directory count as a deletion? git diff reports it as R, which the PRD awk filter on D misses",
       "assumption": "Yes: the gate passes --no-renames to git diff",
+      "issue": "Assumed: renaming a skill directory counts as a deletion, so the gate passes --no-renames to git diff",
       "prd": "00019-gate-release-on-removed-skill-v1.md"
     },
     {
       "type": "preexisting-lint",
       "issue": "PRD success criterion not met locally: the CI shellcheck command exits 1 on SC2337 in dev/bin/lint-plugin lines 178 and 181 (file untouched by this PRD), which also keeps dev/bin/release-checks red",
+      "prd": "00019-gate-release-on-removed-skill-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\ud83d\udfe1",
+      "file": "dev/bin/lint-plugin:178",
+      "issue": "PRD success criterion \"the two shellcheck commands exit 0\" is still unmet: SC2337 at dev/bin/lint-plugin:178 and :181 makes the CI command exit 1. This predates the diff and is already recorded in the deferred file; dev/bin/release-checks and tests/release-checks.bats are clean",
+      "prd": "00019-gate-release-on-removed-skill-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\ud83d\udfe1",
+      "file": "dev/bin/release-checks:13",
+      "issue": "The gate passes any skill deletion when [Unreleased] already has an unrelated `### Removed` heading. CHANGELOG.md:43 has one now, so an accidental delete would ship in the next release. The code matches the spec text, so this is a PRD gap (requiring the removed skill's name under the heading would close it).",
       "prd": "00019-gate-release-on-removed-skill-v1.md"
     }
   ]
