@@ -73,26 +73,28 @@ Optional sections (include when relevant):
 
 ### 6. Update or create issue
 
+Run `mktemp` (no arguments) and use the path it prints, written out in full, in every later command of this step. `<body-file>` below is that path.
+
 **Update existing** (file-based; shell variables do not survive between tool calls, and a variable assignment before `gh` breaks permission-prefix matching):
 
 1. Dump the current body to a temp file (substitute the real issue number):
 
 ```bash
-gh issue view <issue-number> --json body -q .body > /tmp/plan-issue-body.md
+gh issue view <issue-number> --json body -q .body > <body-file>
 ```
 
-2. Edit `/tmp/plan-issue-body.md` with the Edit/Write tool: if it contains "## Plan Summary", replace that section; otherwise append the new summary after a `---` separator.
+2. Read `<body-file>`, then edit it with the Edit/Write tool: if it contains "## Plan Summary", replace that section; otherwise append the new summary after a `---` separator.
 
 3. Push the edited file back:
 
 ```bash
-gh issue edit <issue-number> --body-file /tmp/plan-issue-body.md
+gh issue edit <issue-number> --body-file <body-file>
 ```
 
-**Create new** (write the formatted plan to a file first, then):
+**Create new** (Read the empty `<body-file>` and write the formatted plan to it with the Write tool, then):
 
 ```bash
-gh issue create --title "<title>" --body-file /tmp/plan-issue-body.md
+gh issue create --title "<title>" --body-file <body-file>
 ```
 
 ### 7. Confirm
