@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "done",
+  "next_phase": "done",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -76,17 +76,17 @@
     "catchup_completed_at": "2026-12-24T14:53:00Z",
     "catchup_head_sha": "31bd30d8f697083b98e249642e80597403d4914f"
   },
-  "prd": "00013-skill-hygiene-leftovers-v1.md",
+  "prd": "00014-hard-stop-upstream-sync-review-v1.md",
   "catchup_mode": "run",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
   "session_model": "sonnet",
   "rework_cap": 2,
-  "lane": "full",
-  "lane_reason": "design",
-  "lane_effective": "full",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "lane": "solo",
+  "lane_reason": "no_production_code",
+  "lane_effective": "solo",
+  "tasks_total": 2,
+  "tasks_completed": 2,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -101,7 +101,9 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00013-skill-hygiene-leftovers-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [],
+  "phases_completed": [
+    "review"
+  ],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -122,5 +124,74 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: 00013 done, next PRD selection (00014) | invariants: batch 202512131200 preserved; verified moves | next: build gate (references/phase-build.md)"
+  "contract_card": "step: 00014 solo lane reviewed, handing to done gate | invariants: batch 202512131200 preserved; verified moves | next: done gate (references/phase-done.md)",
+  "prd_budget_since": "2026-12-24T15:25:51Z",
+  "design_mode": "skip",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00014-hard-stop-upstream-sync-review-v1.md",
+    "result": {
+      "stop": "lane",
+      "detail": "lane: solo (no_production_code)",
+      "prd": "00014-hard-stop-upstream-sync-review-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "solo",
+      "catchup": null,
+      "design": null,
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "work_start_sha": "2528b94688406a4ed5803a48ed83c4295035c08d",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
+  "tasks": [
+    {
+      "name": "Replace the Step 3 wait line with the hard-stop paragraph, change the Step 5 heading, add the Step 5 first line - Acceptance: `rg -c \"STOP HERE\" skills/catchup-upstream/SKILL.md` prints 1; `rg -c \"only after the user's reply to Step 3\" skills/catchup-upstream/SKILL.md` prints 1; `rg -n \"^Wait for user confirmation before applying anything\\.$\" skills/catchup-upstream/SKILL.md` returns nothing.",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 127716,
+      "calls_at_start": 15,
+      "started_at": 1798125971,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "solo"
+        }
+      ],
+      "usage_at_done": 130517,
+      "calls_at_done": 20,
+      "done_at": 1798125984
+    },
+    {
+      "name": "Add the `### Fixed` entry under `## [Unreleased]` in `CHANGELOG.md` (depends on: previous task) - Acceptance: `rg -n \"^- \\*\\*catchup-upstream\\*\\*: .*(waits|stops)\" CHANGELOG.md` returns a hit inside the `[Unreleased]` section.",
+      "id": "2",
+      "status": "completed",
+      "usage_at_start": 130517,
+      "calls_at_start": 21,
+      "started_at": 1798125984,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "orchestrator",
+          "preflight_outcome": null,
+          "pipeline": "solo"
+        }
+      ],
+      "usage_at_done": 130517,
+      "calls_at_done": 22,
+      "done_at": 1798125985
+    }
+  ]
 }
