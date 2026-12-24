@@ -532,3 +532,19 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1798153092,"phase":"build","prd":"00023-fence-remote-text-in-catchup-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798153107,"phase":"done","prd":"00023-fence-remote-text-in-catchup-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798153143,"phase":"build","prd":"00023-fence-remote-text-in-catchup-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798153149,"phase":"build","prd":"00024-harden-upstream-remote-step-v1.md"}
+{"id":"c41001c5","kind":"tess","task":"1","queued_at":1798153294,"prompt_bytes":13669}
+{"id":"c41001c5","ended_at":1798153376,"elapsed_s":82,"outcome":"ok","detail":null}
+{"id":"dd1cc4f8","kind":"ivan","task":"1","queued_at":1798153396,"prompt_bytes":11135}
+{"id":"dd1cc4f8","ended_at":1798153471,"elapsed_s":75,"outcome":"ok","detail":null}
+{"id":"f4cf39c7","kind":"pat","task":"1","queued_at":1798153489,"prompt_bytes":16778}
+{"id":"f4cf39c7","ended_at":1798153501,"elapsed_s":12,"outcome":"error","detail":"sonnet-run.sh OAuth refresh failed; native agent used"}
+{"id":"412c89a7","kind":"ivan","task":"1","queued_at":1798153564,"prompt_bytes":12123}
+{"id":"412c89a7","ended_at":1798153625,"elapsed_s":61,"outcome":"ok","detail":null}
+{"id":"d1bda92f","kind":"pat","task":"1","queued_at":1798153628,"prompt_bytes":5164}
+{"id":"e75d655d","kind":"ivan","task":"2","queued_at":1798153719,"prompt_bytes":7924}
+{"id":"e75d655d","ended_at":1798153753,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"688336c2","kind":"ivan","task":"3","queued_at":1798153764,"prompt_bytes":7034}
+{"id":"688336c2","ended_at":1798153814,"elapsed_s":50,"outcome":"ok","detail":null}
+{"id":"d1bda92f","ended_at":1798154059,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798154059,"phase":"review","prd":"00024-harden-upstream-remote-step-v1.md"}

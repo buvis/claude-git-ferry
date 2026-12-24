@@ -1,14 +1,18 @@
-## 1: Clean and fence GitHub text in github-state.sh, fix the release-tag range
+## 1: Add resolve-upstream-remote.sh with its six bats tests
 
-- The log fence label is `run ID log JOB`.
-- Log text has only the listed bytes removed, so UTF-8 encoded U+0080-U+009F can remain in log excerpts.
-- An empty job log prints only its job header, with no fence.
-- Review and comment authors print on their own line, with the fence below; an empty comment still prints its author.
-- Length cuts count characters of the value, without the `| ` prefix.
-- If cleaning changes a release tag, the unreleased count uses the cleaned tag and normally shows `?`.
-- `gh` error messages on stderr are not cleaned.
-- The `gh` stub now logs each call on one line.
+- `URL=` and the exit 3 listing drop `git@` from scp-form remotes.
+- Remote URL redaction cuts up to the last `@`, except for local paths.
+- `ssh://` github.com URLs count as github.com (added after review).
+- The exit 3 listing includes `origin`; with no remotes it prints nothing.
+- The check for a remote named OWNER is case-sensitive; the first matching remote wins.
+- `OWNER/REPO` also accepts a final `/`.
 
-## 2: Document the UNTRUSTED fence
+## 2: Call resolve-upstream-remote.sh from the catchup-upstream skill
 
-- The six new cases count as six covered branches in tests/README.md.
+- The argument is passed quoted; the `REMOTE=` line supplies `<remote>` for later steps.
+- After exit 3, the skill runs the script again with the chosen remote's `OWNER/REPO`.
+
+## 3: Wire the new script into CI lint, tests README and CHANGELOG
+
+- The script's README section counts 16 branches, 13 covered.
+- `dev/bin/release-checks` also lints the new script.

@@ -1,6 +1,6 @@
 # Project Capsule: git-ferry
 
-Generated: 2026-12-24
+Generated: 2026-12-25
 
 ## Key Invariants
 
@@ -27,7 +27,7 @@ Generated: 2026-12-24
 ### Batch 202512131200
 
 - [x] 00023-fence-remote-text-in-catchup (1 cycle)
-- [ ] 00024-harden-upstream-remote-step (in `prds/backlog/`)
+- [ ] 00024-harden-upstream-remote-step (in `prds/wip/`, full lane: bats tests are not cardable)
 
 Observations: PRD 00023 is DONE (4/4 tasks, 265/265 bats). Two items deferred:
 Phase 2 of catchup still loads raw issue and PR text, and log excerpts keep
@@ -125,12 +125,10 @@ codex is unavailable inside the nested sandbox (claude fallback used).
 
 ## Related context
 
-- `docs/dev/project-management/prds/hold/00008-search-dep-prs-v1.md:66-84` — 0.0159 (repo and portfolio); structure section only, weakly related.
-- Other hits were the wip PRD itself and one unrelated transcript turn.
+- No related prior work: repo and portfolio hits were all the wip PRD itself.
 
-Topic queried: "Skill hygiene leftovers upstream lookup memory path PR checks
-platform note". Staleness: memory stale=24 dead=1, prd stale=66 dead=621, code
-stale=268 dead=690.
+Topic queried: the PRD 00024 title. Staleness: memory stale=24 dead=1, prd
+stale=66 dead=540, code stale=267 dead=690.
 
 ## GitHub State
 

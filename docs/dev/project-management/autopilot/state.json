@@ -1,6 +1,6 @@
 {
-  "phase": "build",
-  "next_phase": "build",
+  "phase": "review",
+  "next_phase": "review",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -169,11 +169,11 @@
       "00046-triage-r1-prior-r5-only-partly-fixed-the-awk-ke-v1.md",
       "00047-triage-r3-prior-r1-remains-partially-unresolved-v1.md"
     ],
-    "catchup_completed_at": "2026-12-24T14:53:00Z",
-    "catchup_head_sha": "31bd30d8f697083b98e249642e80597403d4914f"
+    "catchup_completed_at": "2026-12-24T23:02:00Z",
+    "catchup_head_sha": "ef29c6055e23b116cb12a17bc6d811e69183cb7a"
   },
-  "prd": "00023-fence-remote-text-in-catchup-v1.md",
-  "catchup_mode": "force",
+  "prd": "00024-harden-upstream-remote-step-v1.md",
+  "catchup_mode": "run",
   "doubt_reviewer": "codex",
   "consensus_engine": "legacy",
   "session_model": "sonnet",
@@ -181,8 +181,8 @@
   "lane": "fast-track",
   "lane_reason": "uncardable",
   "lane_effective": "full",
-  "tasks_total": 0,
-  "tasks_completed": 0,
+  "tasks_total": 3,
+  "tasks_completed": 3,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -229,5 +229,147 @@
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
   },
-  "contract_card": "step: PRD 00023 done, next PRD 00024 in backlog | invariants: no push from the loop | next: build gate, Phase 0 selection (references/phase-build.md)"
+  "contract_card": "step: PRD 00024 build done (3/3 tasks, full lane) | invariants: no push from the loop; review all lenses; nested claude -p fails in sandbox (OAuth), use native agents for Claude reviewers | next: review gate, cycle 1 (references/phase-review.md)",
+  "prd_budget_since": "2026-12-24T22:59:09Z",
+  "design_mode": "skipped",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00024-harden-upstream-remote-step-v1.md",
+    "result": {
+      "stop": "lane",
+      "detail": "lane: fast-track (card_sized)",
+      "prd": "00024-harden-upstream-remote-step-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "fast-track",
+      "catchup": null,
+      "design": null,
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "tasks": [
+    {
+      "name": "Add resolve-upstream-remote.sh with its six bats tests",
+      "files": [
+        "skills/catchup-upstream/scripts/resolve-upstream-remote.sh"
+      ],
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "estimated_tokens": 62000,
+      "est_context_peak": 82000,
+      "blocked_by": [],
+      "description": "Write tests first (tests/resolve-upstream-remote.bats, watch them fail), then the script.\n\nLocation: skills/catchup-upstream/scripts/resolve-upstream-remote.sh (new, executable, `set -euo pipefail`), tests/resolve-upstream-remote.bats (new)\n\nReuse: helpers of tests/helpers/common.bash, as the other suites do.\n\nContract (verbatim from the PRD):\n- `resolve-upstream-remote.sh [OWNER/REPO | GitHub URL]`, stdout `REMOTE=`, `URL=`, `REPO=`, exit codes 0, 1, 2, 3. The script takes zero or one argument and runs inside the fork.\n- 1. Argument forms: `OWNER/REPO`, or `https://github.com/OWNER/REPO` with an optional `.git` and an optional final `/`. OWNER must match `^[A-Za-z0-9-]+$` and REPO (without `.git`) must match `^[A-Za-z0-9._-]+$`. Any other argument: print `ERROR: not a GitHub owner/repo: ARGUMENT` on stderr and exit 2. No git command runs before this check.\n- 2. With a valid argument: look for a remote whose URL names the same owner and repo on github.com. Compare without the userinfo part, without a final `.git`, without case, and accept the `https://github.com/OWNER/REPO` form and the `git@github.com:OWNER/REPO` form. If one matches, use it. If none matches and a remote named OWNER exists, print `ERROR: remote OWNER exists and points elsewhere` on stderr and exit 1. Otherwise run `git remote add \"$owner\" \"https://github.com/$owner/$repo.git\"` and use it.\n- 3. With no argument: if exactly one remote other than `origin` exists, use it. Otherwise print one line per remote, `NAME URL`, with the userinfo part removed, and exit 3.\n- 4. On success print exactly three lines on stdout and exit 0: `REMOTE=NAME`, `URL=` followed by the URL with the userinfo part removed, and `REPO=OWNER/REPO` (empty after `=` when the remote is not on github.com).\n- 5. The script never prints the userinfo part of a URL, on stdout or stderr.\n\nDetails:\n- Rule 5 overrides the echo in rule 1: an argument that carries a userinfo part must not be echoed with it.\n- Six bats cases, names exactly: `resolve-upstream-remote: an owner with shell syntax is refused and no remote is added`, `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner`, `resolve-upstream-remote: a remote that already points at the repo is reused`, `resolve-upstream-remote: the userinfo part of a remote URL is never printed`, `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used`, `resolve-upstream-remote: with no argument and two non-origin remotes, exit 3 lists both`.\n- Each case makes a temp repo with `git init`, adds remotes with `git remote add` (no network: the script never fetches), and runs the script there.\n- The repo's secret scanner refuses a literal URL with a userinfo part in a tracked file: build that URL from shell variables. Marker: `FAKE-CRED-MARKER`.\n- Requirements to cover: argument `x;touch canary/y` gives exit 2, adds no remote and creates no file. `acme/tool` with no matching remote adds remote `acme` and prints `REMOTE=acme`, `URL=https://github.com/acme/tool.git`, `REPO=acme/tool`. With remote `up` in `git@github.com:acme/tool.git` form, argument `https://github.com/acme/tool` prints `REMOTE=up` and adds no remote. With a remote URL holding the marker, no run (matching argument, another valid argument, no argument) prints it. No argument with `origin` and `up` prints `REMOTE=up`; with `origin`, `up`, `other` exits 3 and prints the two non-origin remotes.\n\nAcceptance criteria:\n- `tests/lib/bats-core/bin/bats tests/resolve-upstream-remote.bats` fails because the script does not exist.\n- `tests/lib/bats-core/bin/bats tests/resolve-upstream-remote.bats` passes; `shellcheck -S warning skills/catchup-upstream/scripts/resolve-upstream-remote.sh` exits 0.\n\nVerify: run the two acceptance commands.",
+      "id": "1",
+      "status": "completed",
+      "usage_at_start": 168310,
+      "calls_at_start": 38,
+      "started_at": 1798153279,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "pipeline": "lean",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests",
+          "review": "medium-retry:fixed"
+        }
+      ],
+      "usage_at_done": 274168,
+      "calls_at_done": 99,
+      "done_at": 1798153703
+    },
+    {
+      "name": "Call resolve-upstream-remote.sh from the catchup-upstream skill",
+      "files": [
+        "skills/catchup-upstream/SKILL.md"
+      ],
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": true,
+      "estimated_tokens": 59000,
+      "est_context_peak": 79000,
+      "blocked_by": [
+        1
+      ],
+      "description": "Edit the `### Find or create git remote` block of the catchup-upstream skill. Find it by its heading; earlier PRDs edited neighbouring blocks.\n\nLocation: skills/catchup-upstream/SKILL.md\n\nContract (verbatim from the PRD):\n- under `### Find or create git remote`, replace the `git remote -v` sentence and the `git remote add` block with a call of `\"${CLAUDE_SKILL_DIR}/scripts/resolve-upstream-remote.sh\"` and the meaning of the three output lines and of the exit codes 2 (tell the user the argument is not a GitHub repo) and 3 (show the list and ask). Add this exact sentence before the call: `If the argument holds a character outside letters, digits, \".\", \"_\", \"-\", \"/\" and \":\", run no command with it and tell the user.` The script cannot see what the agent pastes into the shell, so this sentence is the first guard and the script is the second.\n- Output lines: `REMOTE=NAME`, `URL=` (userinfo removed), `REPO=OWNER/REPO` (empty after `=` when the remote is not on github.com). Exit 1: `ERROR: remote OWNER exists and points elsewhere`.\n\nAcceptance criteria:\n- `rg -n \"git remote -v|git remote add\" skills/catchup-upstream/SKILL.md` returns nothing; `rg -n \"resolve-upstream-remote.sh\" skills/catchup-upstream/SKILL.md` returns one hit; `rg -n \"run no command with it and tell the user\" skills/catchup-upstream/SKILL.md` returns one hit.\n\nVerify: run the three rg commands.",
+      "id": "2",
+      "status": "completed",
+      "usage_at_start": 274168,
+      "calls_at_start": 100,
+      "started_at": 1798153704,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": null,
+          "implementor": "claude",
+          "preflight_outcome": "endpoint_unreachable",
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 281498,
+      "calls_at_done": 117,
+      "done_at": 1798153754
+    },
+    {
+      "name": "Wire the new script into CI lint, tests README and CHANGELOG",
+      "files": [
+        ".github/workflows/ci.yml",
+        "tests/README.md",
+        "CHANGELOG.md"
+      ],
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "estimated_tokens": 66000,
+      "est_context_peak": 86000,
+      "blocked_by": [
+        1
+      ],
+      "description": "Add the script to CI lint, document its tests, and add the changelog entry.\n\nLocation: .github/workflows/ci.yml, tests/README.md, CHANGELOG.md\n\nContract (verbatim from the PRD):\n- Add `skills/catchup-upstream/scripts/*.sh` to the first `shellcheck` command of the \"Lint shell scripts\" step in `.github/workflows/ci.yml`.\n- `CHANGELOG.md` `[Unreleased]` `### Fixed` has an entry prefixed `**catchup-upstream**:` saying that a token in a remote URL is no longer printed and that an argument that is not a GitHub owner/repo is refused.\n- tests/README.md gets a section for the script (enumerate the script's branches as the other sections do).\n\nAcceptance criteria:\n- `rg -n \"skills/catchup-upstream/scripts\" .github/workflows/ci.yml` returns a hit; `rg -n \"resolve-upstream-remote\" tests/README.md` returns a hit; `rg -n \"^- \\*\\*catchup-upstream\\*\\*: .*token\" CHANGELOG.md` returns a hit in `[Unreleased]`.\n- The named tests pass; `tests/lib/bats-core/bin/bats tests/` passes; the two `shellcheck` commands of the \"Lint shell scripts\" step in `.github/workflows/ci.yml` exit 0.\n\nVerify: run the rg commands, the full bats suite and both shellcheck commands.",
+      "id": "3",
+      "status": "completed",
+      "usage_at_start": 281498,
+      "calls_at_start": 119,
+      "started_at": 1798153755,
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "cause": null,
+          "review_cycle": null,
+          "implementor": "claude",
+          "preflight_outcome": null,
+          "qwen_excluded_reason": "files",
+          "pipeline": "lean",
+          "red_check": "n/a:config-only-task",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ],
+      "usage_at_done": 291864,
+      "calls_at_done": 133,
+      "done_at": 1798153816
+    }
+  ],
+  "work_start_sha": "ef29c6055e23b116cb12a17bc6d811e69183cb7a",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry"
 }

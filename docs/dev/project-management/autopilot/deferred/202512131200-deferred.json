@@ -511,6 +511,12 @@
       "file": "skills/catchup/scripts/github-state.sh:139",
       "issue": "Log excerpts still carry UTF-8 U+0080-U+009F, including U+009B (CSI), because `tr` removes single bytes only. PRD rule 1 words the log case this way, so this is a residual gap, not a breach. Passing the excerpt through clean_refs would close it",
       "prd": "00023-fence-remote-text-in-catchup-v1.md"
+    },
+    {
+      "type": "out-of-scope",
+      "severity": "medium",
+      "description": "skills/catchup-upstream/SKILL.md Determine-the-default-branch fallback runs git remote show <remote>, which can print a token held in the remote URL; PRD 00024 covers only the Find-or-create block",
+      "prd": "00024-harden-upstream-remote-step-v1.md"
     }
   ]
 }
