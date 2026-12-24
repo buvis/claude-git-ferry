@@ -28,10 +28,18 @@ git remote add <owner> https://github.com/<owner>/<repo>.git
 ### Determine the default branch
 
 ```bash
-git remote show <remote> | grep 'HEAD branch'
+gh repo view <owner>/<repo> --json defaultBranchRef -q .defaultBranchRef.name
 ```
 
-Use whatever branch upstream considers default (usually `main` or `master`).
+`<owner>/<repo>` is the upstream from Step 1; when the remote was inferred, read it from the remote URL already seen in Step 1. If that URL's host is not github.com, or the command exits non-zero or prints nothing (gh missing or unauthenticated, upstream not on GitHub), run, with no pipe:
+
+```bash
+git remote show <remote>
+```
+
+and read the branch from its `HEAD branch:` line.
+
+Use whatever branch upstream considers default (usually `main` or `master`). The name printed is `<branch>` in the later steps.
 
 ## Step 2 — Fetch and find new commits
 

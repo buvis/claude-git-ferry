@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **catchup-upstream**: the upstream default branch is read without a pipe, so hook profiles that block pipes no longer stop the sync
 - **catchup**: branch-diff.sh, github-state.sh, and the catchup prose detect the repo's real default branch (via `origin/HEAD`, `gh`, remote or local refs) instead of assuming `master`, so catchup works correctly on `main`-default repos.
 - **watch-ci**: resolves the CI run by commit instead of branch name, so it works on a detached HEAD.
 - **watch-ci**: falls back to the ntfy notification when the `notify.py` hook fails, instead of dropping the notification silently.
