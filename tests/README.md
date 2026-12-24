@@ -78,7 +78,7 @@ counted, which base and fork point are used, and that the output goes to stdout.
 
 ## skills/catchup/scripts/github-state.sh
 
-Branches (27 total; `resolve_base_branch()`'s own tiers are covered
+Branches (33 total; `resolve_base_branch()`'s own tiers are covered
 separately above — this script uses `GH_STUB_DEFAULT_BRANCH` to drive it to
 `main` for the main-default cases below):
 
@@ -111,8 +111,17 @@ separately above — this script uses `GH_STUB_DEFAULT_BRANCH` to drive it to
 | 25 | Job log holds no `##[error]` - prints the last 100 lines | `github-state: job log without an error marker prints only its last 100 lines` | yes |
 | 26 | Job log fetch fails - prints "(could not fetch logs)" | `github-state: failed job-log fetch says so under each job and the report continues` | yes |
 | 27 | Workflow run `conclusion` empty - prints "running" | `github-state: empty review decision and conclusion print fallback words` | yes |
+| 28 | Issue body holds control bytes - they are removed | `github-state: control bytes in an issue body are removed` | yes |
+| 29 | PR body holds a fake section header - it stays behind the fence prefix | `github-state: a fake section header in a PR body stays behind the fence prefix` | yes |
+| 30 | Review body holds an instruction - it is printed inside a fence | `github-state: an instruction in a review body is printed inside a fence` | yes |
+| 31 | Failed-run log holds control bytes - they are removed | `github-state: control bytes in a failed-run log are removed` | yes |
+| 32 | Release tag is shaped like a git option - no file is created | `github-state: an option-shaped release tag creates no file` | yes |
+| 33 | Cleaning a branch name rejoins a control character - it is removed | `github-state: a control character rejoined by cleaning a branch name is removed` | yes |
 
-**Coverage: 25/27 = 93%**
+**Coverage: 31/33 = 94%**
+
+The remote-text cases (28-33) use these `gh` stub knobs: `GH_STUB_FIXTURES`
+and `GH_STUB_RUN_LOG`.
 
 Uncovered branches: a literal `origin/HEAD` name (19 - git shortens that ref
 to `origin`, so branch 18 is the one that fires) and the empty-`job_id` guard
@@ -351,7 +360,7 @@ targets branch 8 or checks its exit code, so it is listed as uncovered.
 |--------|----------|---------|---|-----------|
 | lib/resolve-base.sh | 8 | 8 | 100% | yes |
 | branch-diff.sh | 11 | 11 | 100% | yes |
-| github-state.sh | 27 | 25 | 93% | yes |
+| github-state.sh | 33 | 31 | 94% | yes |
 | load-memories.sh | 6 | 5 | 83% | yes |
 | list-dep-prs.sh | 19 | 18 | 95% | yes |
 | watch-run.sh | 20 | 19 | 95% | yes |
