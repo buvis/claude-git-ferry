@@ -24,9 +24,9 @@ Generated: 2026-12-24
 
 ## Active Work
 
-Current wip: PRD 00018 (cap-branch-diff-size): size guard in `branch-diff.sh`
-(`BRANCH_DIFF_MAX_LINES`, `FULL_DIFF_OMITTED`), catchup Phase 2 rewrite, bats
-tests and changelog. Full lane (uncardable), design skipped.
+PRD 00018 (cap-branch-diff-size) is DONE (5/5 tasks, cycle 1, full lane): size
+guard in `branch-diff.sh` (`BRANCH_DIFF_MAX_LINES`, `FULL_DIFF_OMITTED`). One
+low item deferred: the guard counts lines, not bytes. Next: 00019.
 
 Autopilot batch 202512131200. PRD 00002 (dynamic-default-branch) is DONE
 (merged to master, commit range ending e1d4b3c..2e5e460); its review cycle 2
@@ -98,7 +98,7 @@ one MEDIUM deferred: `tests/README.md` branch tables still omit some branches).
 
 PRD 00017 (fix-project-path-encoding) is DONE (1/1 task, cycle 1, full lane;
 one item deferred: the same encoder defect in buvis/agent-skills
-`check_links.py`). Still in `prds/backlog/`: 00018, 00019 and 00022-00024.
+`check_links.py`). Still in `prds/backlog/`: 00019 and 00022-00024.
 
 Observations: `dev/bin/lint-plugin` can be blocked by warden on this host;
 codex is unavailable inside the nested sandbox (claude fallback used).

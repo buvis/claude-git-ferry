@@ -458,6 +458,15 @@
       "issue": "Outside this repo and PRD scope: `project_memory_dir` in buvis/agent-skills (skills/review-prd-backlog/scripts/check_links.py, line 36) has the same defect, since it encodes only `/` and `.`. Record it as a follow-up there.",
       "reason": "deferred by review-close",
       "prd": "00017-fix-project-path-encoding-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "low",
+      "file": "skills/catchup/scripts/branch-diff.sh:72",
+      "issue": "The guard counts changed lines, not bytes, so a few very long lines (minified or generated files) still print in full. This matches the PRD contract; record it as a follow-up, with no change required here",
+      "reason": "deferred by review-close",
+      "prd": "00018-cap-branch-diff-size-v1.md"
     }
   ]
 }

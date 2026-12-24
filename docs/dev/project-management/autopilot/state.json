@@ -1,6 +1,6 @@
 {
-  "phase": "done",
-  "next_phase": "done",
+  "phase": "build",
+  "next_phase": "build",
   "schema_version": 1,
   "batch": {
     "id": "202512131200",
@@ -89,6 +89,18 @@
         "lane_reason": "security_path",
         "lane_effective": "full",
         "lane_escalated": null
+      },
+      {
+        "filename": "00018-cap-branch-diff-size-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 3,
+        "escalated_decisions": 0,
+        "tasks_completed": 5,
+        "tasks_total": 5,
+        "lane": "fast-track",
+        "lane_reason": "uncardable",
+        "lane_effective": "full",
+        "lane_escalated": null
       }
     ],
     "plugin_versions": {
@@ -133,8 +145,8 @@
   "lane": "fast-track",
   "lane_reason": "uncardable",
   "lane_effective": "full",
-  "tasks_total": 5,
-  "tasks_completed": 5,
+  "tasks_total": 0,
+  "tasks_completed": 0,
   "cycle": 1,
   "applied_review_batches": [
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00002-dynamic-default-branch-v1-review-1.md::decision-gate",
@@ -154,9 +166,7 @@
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00018-cap-branch-diff-size-v1-review-1.md::decision-gate",
     "/Users/bob/git/src/github.com/buvis/claude-git-ferry/docs/dev/project-management/reviews/00018-cap-branch-diff-size-v1-review-1.md::tail-sweep"
   ],
-  "phases_completed": [
-    "review"
-  ],
+  "phases_completed": [],
   "replan_count": 0,
   "qwen_preflight": {
     "batch_id": "202512131200",
@@ -176,281 +186,5 @@
     "backend": "codex",
     "detail": "nested sandbox denies every codex command (sandbox_apply: Operation not permitted), seen in PRD 00011 design review; no separate probe run",
     "checked_at": "2026-12-24T14:40:00Z"
-  },
-  "contract_card": "step: PRD 00018 converged, tail sweep done (tasks 4, 5); suite 241/241 ok | invariants: do not re-run review, runtime must support main-default repos | next: done gate (phase-done.md, Phase 9)",
-  "prd_budget_since": "2026-12-24T16:53:42Z",
-  "design_mode": "skipped",
-  "loop_entry": {
-    "entered_by": "loop",
-    "prd": "00018-cap-branch-diff-size-v1.md",
-    "result": {
-      "stop": "lane",
-      "detail": "lane: fast-track (card_sized)",
-      "prd": "00018-cap-branch-diff-size-v1.md",
-      "source": "backlog",
-      "parked": null,
-      "custody_pending": 0,
-      "lane_effective": "fast-track",
-      "catchup": null,
-      "design": null,
-      "resume_target": "build: catchup then planning",
-      "batch": "open"
-    }
-  },
-  "tasks": [
-    {
-      "name": "Add size guard and FULL_DIFF_OMITTED marker to branch-diff.sh",
-      "files": [
-        "skills/catchup/scripts/branch-diff.sh",
-        "tests/branch-diff.bats"
-      ],
-      "estimated_tokens": 60000,
-      "est_context_peak": 80000,
-      "model": "opus",
-      "tier_reason": "floor",
-      "qwen_eligible": false,
-      "qwen_excluded_reason": "tier",
-      "description": "Add a size guard to the branch-diff script, test first.\n\nLocation: skills/catchup/scripts/branch-diff.sh, tests/branch-diff.bats (helpers in tests/helpers/common; bats binary tests/lib/bats-core/bin/bats)\n\nContract (verbatim from the PRD):\n- In `branch-diff.sh`, after `FORK_POINT` is set, compute `CHANGED=$(git diff --numstat \"$FORK_POINT\"..HEAD | awk '{a+=$1; d+=$2} END {print a+d+0}')` (binary files show `-` and count as 0).\n- Read the limit from `BRANCH_DIFF_MAX_LINES`, default `4000` (a guess; tune after use).\n- If `CHANGED` is greater than the limit, print `=== Full Diff ===`, then one line `FULL_DIFF_OMITTED: <CHANGED> changed lines exceed BRANCH_DIFF_MAX_LINES=<limit>; read the diffs of the files you need`, and nothing else for that section. Otherwise print the diff as today. Keep the Changed Files, Diff Stats and Commit History sections in both cases.\n- Test names: `branch-diff: branch over the line limit omits the full diff and prints the marker`, `branch-diff: branch under the line limit still prints the full diff`, `branch-diff: BRANCH_DIFF_MAX_LINES lowers the limit`\n\nDetails:\n- The script header comment says it outputs the full diff; make it match the new behaviour.\n\nAcceptance criteria:\n- For a branch with 5,000 added lines, the output has `FULL_DIFF_OMITTED: 5000 changed lines exceed BRANCH_DIFF_MAX_LINES=4000` and its byte size is under 100,000.\n- For a branch under the limit the output is unchanged: it still has `=== Full Diff ===` followed by the diff.\n- With `BRANCH_DIFF_MAX_LINES=10`, a 20-line branch prints the marker.\n- `tests/lib/bats-core/bin/bats tests/branch-diff.bats -f \"line limit\"` fails on the unmodified script.\n- `tests/lib/bats-core/bin/bats tests/branch-diff.bats -f \"line limit\"` passes; `rg -n \"FULL_DIFF_OMITTED\" skills/catchup/scripts/branch-diff.sh` returns a hit.\n\nVerify: tests/lib/bats-core/bin/bats tests/branch-diff.bats; the shellcheck commands of the \"Lint shell scripts\" step in .github/workflows/ci.yml exit 0. Note the `-f \"line limit\"` filter must also select the third test or be run without filter for it.",
-      "id": "1",
-      "status": "completed",
-      "usage_at_start": 162827,
-      "calls_at_start": 28,
-      "started_at": 1798131279,
-      "attempts": [
-        {
-          "attempt": 1,
-          "model": "opus",
-          "outcome": "completed",
-          "pipeline": "full",
-          "cause": null,
-          "review_cycle": null,
-          "implementor": "claude",
-          "preflight_outcome": null,
-          "devon": "exploit_fixed",
-          "devon_exploit": "fixture-only counting, limit allowlist, stderr output, working-tree diff and hardcoded header all passed",
-          "devon_weak_points": 8,
-          "devon_in_contract": [],
-          "self_deslop": "skipped:trivial",
-          "style_gate": "clean",
-          "split_hygiene": "skipped:no-tests",
-          "review": "medium-retry:fixed"
-        }
-      ],
-      "usage_at_done": 278599,
-      "calls_at_done": 126,
-      "done_at": 1798132046
-    },
-    {
-      "name": "Rewrite catchup Phase 2 to reuse the printed diff",
-      "files": [
-        "skills/catchup/SKILL.md"
-      ],
-      "blocked_by": [
-        1
-      ],
-      "estimated_tokens": 60000,
-      "est_context_peak": 80000,
-      "model": "opus",
-      "tier_reason": "floor",
-      "qwen_eligible": false,
-      "qwen_excluded_reason": "tier",
-      "description": "Stop catchup Phase 2 from loading the full diff a second time.\n\nLocation: skills/catchup/SKILL.md, the block under the `## Phase 2` heading (match by heading, not by old text)\n\nContract (verbatim from the PRD):\n- Replace the two-command block with: use the diff `branch-diff.sh` already printed; do not run the full `git diff` again. If the output contains `FULL_DIFF_OMITTED`, read the full diff only for the files the stats show matter most (`git diff <fork>..HEAD -- <path>`), and read changed files in full only for those. Keep the blast-radius paragraph.\n\nDetails:\n- Keep the rest of Phase 2 (blast radius, the \"why\" block) unchanged.\n\nAcceptance criteria:\n- `rg -n \"FULL_DIFF_OMITTED\" skills/catchup/SKILL.md` returns a hit; `rg -n \"full diff, don't sample\" skills/catchup/SKILL.md` returns nothing.\n\nVerify: the two rg commands above.",
-      "id": "2",
-      "status": "completed",
-      "usage_at_start": 279212,
-      "calls_at_start": 130,
-      "started_at": 1798132053,
-      "attempts": [
-        {
-          "attempt": 1,
-          "model": "opus",
-          "outcome": "completed",
-          "pipeline": "full",
-          "cause": null,
-          "review_cycle": null,
-          "implementor": "claude",
-          "preflight_outcome": null,
-          "red_check": "n/a:docs-only-task",
-          "self_deslop": "skipped:trivial",
-          "style_gate": "clean",
-          "split_hygiene": "skipped:no-tests"
-        }
-      ],
-      "usage_at_done": 288523,
-      "calls_at_done": 143,
-      "done_at": 1798132082
-    },
-    {
-      "name": "Add changelog entry and re-enumerate the branch-diff test table",
-      "files": [
-        "CHANGELOG.md",
-        "tests/README.md"
-      ],
-      "blocked_by": [
-        1,
-        2
-      ],
-      "estimated_tokens": 62000,
-      "est_context_peak": 82000,
-      "model": "opus",
-      "tier_reason": "floor",
-      "qwen_eligible": false,
-      "qwen_excluded_reason": "tier",
-      "description": "Record the user-visible fix and update test coverage docs.\n\nLocation: CHANGELOG.md ([Unreleased] section), tests/README.md (the `## skills/catchup/scripts/branch-diff.sh` table and the summary table near the end)\n\nContract (verbatim from the PRD):\n- `CHANGELOG.md` `[Unreleased]` `### Fixed` has an entry prefixed `**catchup**:` saying large branches no longer load the full diff.\n\nDetails:\n- Re-enumerate the branch table for the script's new branches (over limit, under limit, env override) and update the counts and percentages, including the summary table and the uncovered-branches list.\n\nAcceptance criteria:\n- `rg -n \"^- \\*\\*catchup\\*\\*: .*diff\" CHANGELOG.md` returns a hit in `[Unreleased]`.\n\nVerify: the rg command above; tests/lib/bats-core/bin/bats tests/ passes.",
-      "id": "3",
-      "status": "completed",
-      "usage_at_start": 288523,
-      "calls_at_start": 145,
-      "started_at": 1798132083,
-      "attempts": [
-        {
-          "attempt": 1,
-          "model": "opus",
-          "outcome": "completed",
-          "pipeline": "full",
-          "cause": null,
-          "review_cycle": null,
-          "implementor": "claude",
-          "preflight_outcome": null,
-          "red_check": "n/a:docs-only-task",
-          "self_deslop": "skipped:trivial",
-          "style_gate": "clean",
-          "split_hygiene": "skipped:no-tests"
-        }
-      ],
-      "usage_at_done": 300291,
-      "calls_at_done": 165,
-      "done_at": 1798132165
-    },
-    {
-      "name": "[D1] Tail sweep: prose",
-      "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/catchup/SKILL.md:64: Phase 2 does not say how to find the marker reliably. (a) It searches the entire output for `FULL_DIFF_OMITTED`, but a small branch can contain that text in its patch or commit history, including this change itself: require the marker to start the Full Diff section body. (b) It does not cover output that the Bash tool truncates or saves to a file. On very large branches, Changed Files and Diff Stats come before the marker (about 198 KB at 2000 files, per the PRD's figures), so the model may not see it: tell it to read the saved output to the end. Harness truncation behaviour was not measured (found by: ALICE, BLAKE, BOB)\n- \ud83d\udfe1 skills/catchup/SKILL.md:10: Line 10 still says \"On a clearly huge branch, fall back to a stat-only pass\", but the new Phase 2 marker branch says to read the diffs and full files of the files that matter most. A model can follow line 10 and read no diffs. Delete that sentence and let Phase 2 own the huge-branch case (found by: ALICE, BLAKE)\n",
-      "model": "sonnet",
-      "id": "4",
-      "status": "completed",
-      "usage_at_start": 151569,
-      "calls_at_start": 7,
-      "started_at": 1798132842,
-      "attempts": [
-        {
-          "attempt": 1,
-          "model": "sonnet",
-          "outcome": "completed",
-          "pipeline": "lean",
-          "cause": null,
-          "review_cycle": 1,
-          "implementor": "orchestrator",
-          "preflight_outcome": null,
-          "qwen_excluded_reason": null,
-          "micro_lane": "applied",
-          "red_check": "n/a:micro-lane",
-          "self_deslop": "skipped:trivial",
-          "style_gate": "clean",
-          "split_hygiene": "skipped:no-tests"
-        }
-      ],
-      "usage_at_done": 170697,
-      "calls_at_done": 18,
-      "done_at": 1798132859
-    },
-    {
-      "name": "[D1] Tail sweep: skills/catchup/scripts/branch-diff.sh",
-      "description": "### Findings (verbatim)\n- \ud83d\udfe1 skills/catchup/scripts/branch-diff.sh:68: With a non-integer limit, the WARN prints inside the Full Diff section. Over the limit, that section then has two lines, although the PRD says the marker and nothing else. Move the validation up next to the fetch WARN, before \"=== Branch Info ===\", and drop the `tail -n 1` workaround at tests/branch-diff.bats:209 (found by: ALICE, BLAKE, BOB)\n",
-      "model": "sonnet",
-      "id": "5",
-      "status": "completed",
-      "usage_at_start": 171310,
-      "calls_at_start": 20,
-      "started_at": 1798132863,
-      "attempts": [
-        {
-          "attempt": 1,
-          "model": "sonnet",
-          "outcome": "completed",
-          "pipeline": "lean",
-          "cause": null,
-          "review_cycle": 1,
-          "implementor": "orchestrator",
-          "preflight_outcome": null,
-          "qwen_excluded_reason": null,
-          "micro_lane": "applied",
-          "red_check": "n/a:micro-lane",
-          "self_deslop": "skipped:trivial",
-          "style_gate": "clean",
-          "split_hygiene": "skipped:no-tests"
-        }
-      ],
-      "usage_at_done": 183111,
-      "calls_at_done": 34,
-      "done_at": 1798132909
-    }
-  ],
-  "work_start_sha": "dba10274af875b91acde807fe1460326677365de",
-  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-git-ferry",
-  "review_lenses": {
-    "consensus": "done",
-    "blind": "done",
-    "doubt": "done",
-    "ui": "failed",
-    "fable": "lost"
-  },
-  "deferred_decisions": [
-    {
-      "cycle": 1,
-      "issue": "The guard counts changed lines, not bytes, so a few very long lines (minified or generated files) still print in full. This matches the PRD contract; record it as a follow-up, with no change required here",
-      "severity": "\u26aa",
-      "file": "skills/catchup/scripts/branch-diff.sh:72",
-      "action": "deferred",
-      "reason": "deferred by review-close"
-    }
-  ],
-  "doubts_rubric_verdicts": [
-    {
-      "rule_id": "D1",
-      "verdict": "pass"
-    },
-    {
-      "rule_id": "D2",
-      "verdict": "pass"
-    },
-    {
-      "rule_id": "D3",
-      "verdict": "pass"
-    },
-    {
-      "rule_id": "D4",
-      "verdict": "pass"
-    },
-    {
-      "rule_id": "D5",
-      "verdict": "pass"
-    }
-  ],
-  "rework_task_ids": [
-    "4",
-    "5"
-  ],
-  "autonomous_decisions": [
-    {
-      "cycle": 1,
-      "issue": "With a non-integer limit, the WARN prints inside the Full Diff section. Over the limit, that section then has two lines, although the PRD says the marker and nothing else. Move the validation up next to the fetch WARN, before \"=== Branch Info ===\", and drop the `tail -n 1` workaround at tests/branch-diff.bats:209",
-      "severity": "medium",
-      "action": "auto-fixed",
-      "reason": "fixed by review-close"
-    },
-    {
-      "cycle": 1,
-      "issue": "Phase 2 does not say how to find the marker reliably. (a) It searches the entire output for `FULL_DIFF_OMITTED`, but a small branch can contain that text in its patch or commit history, including this change itself: require the marker to start the Full Diff section body. (b) It does not cover output that the Bash tool truncates or saves to a file. On very large branches, Changed Files and Diff Stats come before the marker (about 198 KB at 2000 files, per the PRD's figures), so the model may not see it: tell it to read the saved output to the end. Harness truncation behaviour was not measured",
-      "severity": "medium",
-      "action": "auto-fixed",
-      "reason": "fixed by review-close"
-    },
-    {
-      "cycle": 1,
-      "issue": "Line 10 still says \"On a clearly huge branch, fall back to a stat-only pass\", but the new Phase 2 marker branch says to read the diffs and full files of the files that matter most. A model can follow line 10 and read no diffs. Delete that sentence and let Phase 2 own the huge-branch case",
-      "severity": "medium",
-      "action": "auto-fixed",
-      "reason": "fixed by review-close"
-    }
-  ]
+  }
 }
