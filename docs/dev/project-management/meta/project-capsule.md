@@ -86,9 +86,8 @@ PRD 00013 (skill-hygiene-leftovers) is DONE (9/9 tasks, cycle 1).
 PRD 00014 (hard-stop-upstream-sync-review) is DONE (2/2 tasks, cycle 1, solo
 lane).
 
-Current: PRD 00015 (fix-github-state-output) is in `prds/wip/`, full lane
-(fast-track uncardable). The paragraph above calling it blocked is superseded:
-the PRD applies whether or not 00003 landed.
+PRD 00015 (fix-github-state-output) is DONE (11/11 tasks, cycle 1, full lane,
+no deferred items). The paragraph above calling it blocked is superseded.
 
 Still in `prds/backlog/`: 00016-00019 and 00022-00024.
 
