@@ -105,10 +105,10 @@ echo "=== Failed Workflow Runs ==="
 # Get recent failure run IDs on the default branch
 echo "--- $BASE_BRANCH failures ---"
 DEFAULT_FAIL_IDS=$(gh run list --branch "$BASE_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
-    -q '.[] | "\(.databaseId) \(.workflowName) \(.createdAt[:10]) \(.headSha[:8])"' 2>/dev/null || echo "")
+    -q '.[] | "\(.databaseId) \(.createdAt[:10]) \(.headSha[:8]) \(.workflowName)"' 2>/dev/null || echo "")
 
 if [ -n "$DEFAULT_FAIL_IDS" ]; then
-    echo "$DEFAULT_FAIL_IDS" | while read -r run_id workflow date sha; do
+    echo "$DEFAULT_FAIL_IDS" | while read -r run_id date sha workflow; do
         echo "Run $run_id: $workflow — $date commit:$sha"
     done
     echo ""
@@ -129,10 +129,10 @@ echo ""
 if [ "$CURRENT_BRANCH" != "$BASE_BRANCH" ] && [ "$CURRENT_BRANCH" != "detached" ]; then
     echo "--- $CURRENT_BRANCH failures ---"
     BRANCH_FAIL_IDS=$(gh run list --branch "$CURRENT_BRANCH" --status failure --limit 5 --json databaseId,workflowName,createdAt,headSha \
-        -q '.[] | "\(.databaseId) \(.workflowName) \(.createdAt[:10]) \(.headSha[:8])"' 2>/dev/null || echo "")
+        -q '.[] | "\(.databaseId) \(.createdAt[:10]) \(.headSha[:8]) \(.workflowName)"' 2>/dev/null || echo "")
 
     if [ -n "$BRANCH_FAIL_IDS" ]; then
-        echo "$BRANCH_FAIL_IDS" | while read -r run_id workflow date sha; do
+        echo "$BRANCH_FAIL_IDS" | while read -r run_id date sha workflow; do
             echo "Run $run_id: $workflow — $date commit:$sha"
         done
         echo ""
