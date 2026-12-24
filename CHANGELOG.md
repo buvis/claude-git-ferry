@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **git-ferry**: new `prune-worktrees` skill classifies every git worktree into a lifecycle state (main, detached, dirty, merged, conflict, stale, merge-ready, prunable) and removes only provably-merged worktrees and orphan branches after confirmation, never a dirty, conflicting, or unmerged one.
 - **catchup**: load-memories.sh accepts a project path as its first argument
+- **watch-ci**: PR checks summary lists the open PR's failing and pending checks from every provider
 
 ### Changed
 
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **watch-ci**: a failed run offers debugging from the collected logs instead of naming a skill this plugin does not ship
 - **sync-plan-issue**: the issue body goes to a temp file of its own, not to a fixed path in /tmp, so two sessions cannot post each other's text
 - **catchup-upstream**: the upstream default branch is read without a pipe, so hook profiles that block pipes no longer stop the sync
 - **catchup**: branch-diff.sh, github-state.sh, and the catchup prose detect the repo's real default branch (via `origin/HEAD`, `gh`, remote or local refs) instead of assuming `master`, so catchup works correctly on `main`-default repos.
