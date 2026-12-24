@@ -24,8 +24,14 @@ Generated: 2026-12-24
 
 ## Active Work
 
-PRD 00023 (fence-remote-text-in-catchup) is in `prds/wip/`, building in the full
-lane (not cardable: bats tests). `prds/backlog/` also holds 00024.
+### Batch 202512131200
+
+- [x] 00023-fence-remote-text-in-catchup (1 cycle)
+- [ ] 00024-harden-upstream-remote-step (in `prds/backlog/`)
+
+Observations: PRD 00023 is DONE (4/4 tasks, 265/265 bats). Two items deferred:
+Phase 2 of catchup still loads raw issue and PR text, and log excerpts keep
+U+0080-U+009F.
 
 PRD 00022 (require-bot-author-batch-merge) is DONE (4/4 tasks, cycle 1):
 dependency PRs are classed `bot` or `manual` by an exact login list, and manual
