@@ -19,7 +19,7 @@ redact() {
 
 # Print OWNER/REPO when $1 is the prefix pattern $2 followed by a valid slug.
 slug_of() {
-  local pattern="^$2([A-Za-z0-9-]+)/([A-Za-z0-9._-]+)/?\$" repo last
+  local pattern="^$2([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+)/?\$" repo last
   [[ $1 =~ $pattern ]] || return 0
   # OWNER and REPO are the last two groups, however many the prefix has.
   last=$((${#BASH_REMATCH[@]} - 1))
@@ -28,22 +28,18 @@ slug_of() {
   [ -z "$repo" ] || printf '%s\n' "${BASH_REMATCH[last - 1]}/$repo"
 }
 
-remote_url() {
-  local url
-  url="$(git remote get-url "$1")"
-  redact "$url"
-}
-
-# Matches the raw URL of remote $1; its result holds no userinfo.
-remote_slug() {
-  local url
-  url="$(git remote get-url "$1")"
-  slug_of "$url" '((https|ssh)://([^/]*@)?github\.com/|([^/:]*@)?github\.com:)'
-}
+# Prefixes of a github.com remote URL.
+github='((https|ssh)://([^/]*@)?github\.com/|([^/:]*@)?github\.com:)'
 
 report() {
   printf 'REMOTE=%s\nURL=%s\nREPO=%s\n' "$1" "$2" "$3"
 }
+
+if [ $# -gt 1 ]; then
+  # The arguments are not echoed: any of them may hold userinfo.
+  echo "ERROR: expected at most one argument" >&2
+  exit 2
+fi
 
 if [ $# -gt 0 ]; then
   wanted="$(slug_of "$1" '(https://github\.com/)?')"
@@ -57,10 +53,11 @@ if [ $# -gt 0 ]; then
   remotes="$(git remote)"
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    url="$(remote_url "$name")"
-    slug="$(remote_slug "$name")"
+    # Read in the main shell, so that a failing get-url ends the script.
+    raw="$(git remote get-url -- "$name")"
+    slug="$(slug_of "$raw" "$github")"
     if [[ $slug == "$wanted" ]]; then
-      report "$name" "$url" "$slug"
+      report "$name" "$(redact "$raw")" "$slug"
       exit 0
     fi
     # "[" stays case-sensitive despite nocasematch, as remote names are.
@@ -82,10 +79,13 @@ others=0
 remotes="$(git remote)"
 while IFS= read -r name; do
   [ -n "$name" ] || continue
-  url="$(remote_url "$name")"
+  raw="$(git remote get-url -- "$name")"
+  url="$(redact "$raw")"
   listing+="$name $url"$'\n'
   if [ "$name" != origin ]; then
     picked="$name"
+    picked_url="$url"
+    picked_slug="$(slug_of "$raw" "$github")"
     others=$((others + 1))
   fi
 done <<<"$remotes"
@@ -93,5 +93,4 @@ if [ "$others" -ne 1 ]; then
   printf '%s' "$listing"
   exit 3
 fi
-url="$(remote_url "$picked")"
-report "$picked" "$url" "$(remote_slug "$picked")"
+report "$picked" "$picked_url" "$picked_slug"

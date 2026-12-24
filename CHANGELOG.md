@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **catchup-upstream**: a token in a remote URL is no longer printed, and an argument that is not a GitHub owner/repo is refused
+- **catchup-upstream**: a token in a remote URL is no longer printed, and an argument that is not a GitHub owner/repo (including a leading-hyphen owner or a second argument) is refused
 - **catchup**: a release tag that looks like an option no longer reaches git as one
 - **review-deps-prs**: a PR from a non-bot author is listed as manual with its author and is never part of a batch merge
 - **catchup**: large branches no longer load the full diff; above 4000 changed lines (`BRANCH_DIFF_MAX_LINES`) the branch diff prints a `FULL_DIFF_OMITTED` marker instead; a limit that is not a whole number warns and uses 4000

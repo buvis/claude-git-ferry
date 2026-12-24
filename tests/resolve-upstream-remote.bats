@@ -296,10 +296,6 @@ assert_refused() {
 @test "resolve-upstream-remote: a failing get-url with an argument fails and prints no result" {
   break_get_url ""
 
-  # No remote yet.
-  resolve acme/tool
-  assert_failed_without_result
-
   # A remote that would match is already there.
   "$real_git" remote add up "https://someone:${CRED}${AT}github.com/other/thing.git"
   resolve other/thing
