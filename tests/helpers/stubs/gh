@@ -30,6 +30,10 @@
 #                         a run with an empty conclusion.
 #   GH_STUB_MANUAL_PRS   if non-empty, the `search prs` query that carries
 #                        `--match title` returns prs-manual-authors.json.
+#   GH_STUB_FIXTURES     if non-empty, read every fixture from this directory
+#                        instead of tests/fixtures/.
+#   GH_STUB_RUN_LOG      if non-empty, `run view --log-failed` prints the content
+#                        of this file instead of a fixed log.
 set -euo pipefail
 
 if [[ -n "${GH_STUB_LOG:-}" ]]; then
@@ -43,7 +47,7 @@ if [[ -n "${GH_STUB_EXIT:-}" ]]; then
 fi
 
 STUB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FIX="$STUB_DIR/../../fixtures"
+FIX="${GH_STUB_FIXTURES:-$STUB_DIR/../../fixtures}"
 
 # Pull the jq query out of `-q <expr>` or `--jq <expr>`, if present.
 query=""
@@ -201,7 +205,9 @@ case "$cmd $sub" in
             if [[ -n "${GH_STUB_LOG_FAILED_FAIL:-}" ]]; then
                 exit 1
             fi
-            if has_flag "--job" "$@"; then
+            if [[ -n "${GH_STUB_RUN_LOG:-}" ]]; then
+                cat "$GH_STUB_RUN_LOG"
+            elif has_flag "--job" "$@"; then
                 for ((i = 1; i <= $#; i++)); do
                     if [[ "${!i}" == "--job" ]]; then
                         j=$((i + 1))
