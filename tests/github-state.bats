@@ -147,3 +147,24 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   # Error-log header for the most recent failure (L137)
   [[ "$output" == *"--- Error log for most recent feature/add-tests failure (run 9001) ---"* ]]
 }
+
+@test "github-state: detached HEAD prints detached and skips the branch failures block" {
+  # grep and [ ] rather than bare [[ ]]: bash 3.2 ignores a failing [[ ]] that
+  # is not the last command of a test.
+  # Control: an attached branch, even one with "detached" in its name, still
+  # reports its own name and gets its own failures block.
+  git -C "$TEST_TEMP_DIR" checkout -q -b feature/detached-head
+  PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  grep -qx -- "Current branch: feature/detached-head" <<< "$output"
+  grep -q -- "--- feature/detached-head failures ---" <<< "$output"
+
+  git -C "$TEST_TEMP_DIR" checkout -q --detach HEAD
+  PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  grep -qx -- "Current branch: detached" <<< "$output"
+  # The default-branch block is the only failures header left.
+  grep -q -- "--- master failures ---" <<< "$output"
+  [ "$(grep -c -- "failures ---" <<< "$output")" -eq 1 ]
+  [ "$(grep -c -- "---  failures ---" <<< "$output")" -eq 0 ]
+}
