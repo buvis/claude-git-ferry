@@ -19,12 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **catchup**: the GitHub survey prints `detached` on a detached HEAD instead of a blank branch name and every branch's failures
-- **catchup**: the GitHub survey prints a failed workflow's name whole when it contains spaces, with the date and commit in their own places
-- **catchup**: the GitHub survey shows the error lines of each failed job (up to 3) instead of only the tail of the combined log
-- **catchup**: the GitHub survey no longer lists a phantom `origin` active branch for `origin/HEAD`
-- **catchup**: the GitHub survey prints `review: none required` and `running` instead of blanks when gh reports an empty review decision or conclusion
-- **catchup**: the GitHub survey reads all its data from the repo named in its header, even when `GH_REPO` points elsewhere
+- **catchup**: the GitHub survey prints `detached` on a detached HEAD, keeps spaced workflow names whole, shows error lines per failed job (up to 3), drops the phantom `origin` branch, prints `none required` and `running` for empty values, and reads only the repo in its header
 - **catchup-upstream**: the skill stops after the review table and waits for the user's reply before it cherry-picks, merges or pushes
 - **watch-ci**: a failed run offers debugging from the collected logs instead of naming a skill this plugin does not ship
 - **sync-plan-issue**: the issue body goes to a temp file of its own, not to a fixed path in /tmp, so two sessions cannot post each other's text
