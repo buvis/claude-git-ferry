@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **review-deps-prs**: a PR from a non-bot author is listed as manual with its author and is never part of a batch merge
 - **catchup**: large branches no longer load the full diff; above 4000 changed lines (`BRANCH_DIFF_MAX_LINES`) the branch diff prints a `FULL_DIFF_OMITTED` marker instead; a limit that is not a whole number warns and uses 4000
 - **catchup**: project memories are found for paths that contain `_` or other non-alphanumeric characters
 - **catchup**: the GitHub survey prints `detached` on a detached HEAD, keeps spaced workflow names whole, shows error lines per failed job (up to 3), drops the phantom `origin` branch, prints `none required` and `running` for empty values, and reads only the repo in its header

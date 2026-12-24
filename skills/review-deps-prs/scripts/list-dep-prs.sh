@@ -1,6 +1,7 @@
 #!/bin/bash
 # List dependency update PRs across all repos the authenticated user has access to
 # Detects by author (app/renovate, renovate[bot], app/dependabot, dependabot[bot]) and title patterns
+# Each PR object gets "class": "bot" for those four logins, else "manual"
 # Search results can be a few seconds stale relative to GitHub's live state.
 
 set -euo pipefail
@@ -92,12 +93,16 @@ for ((i = 0; i < ${#OWNERS[@]}; i += TITLE_CHUNK_SIZE)); do
         -- 'chore(deps)' OR 'fix(deps)' OR 'bump' OR 'update' OR '[security]'
 done
 
-# Combine, scope-guard to the token's repos, filter, dedupe, group.
+# Combine, scope-guard to the token's repos, classify, filter, dedupe, group.
+# The class comes from the exact author login alone: a login without the
+# `app/` or `[bot]` marker can belong to a human, so it is "manual".
 jq -r -s --argjson ALLOWED "$ALLOWED_REPOS_JSON" '
   (add // [])
   | map(select(.repository.nameWithOwner as $r | any($ALLOWED[]; . == $r)))
+  | map(. + {class: (if .author.login | IN("app/renovate", "renovate[bot]", "app/dependabot", "dependabot[bot]")
+      then "bot" else "manual" end)})
   | map(select(
-      ((.author.login // "") | test("^(app/)?(renovate|dependabot)(\\[bot\\])?$")) or
+      .class == "bot" or
       (.title | test("^(chore\\(deps\\)|bump |update |\\[security\\])"; "i")) or
       (.title | test("^fix\\(deps\\)"; "i"))
     ))
