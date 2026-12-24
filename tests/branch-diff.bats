@@ -215,6 +215,8 @@ omitted_marker() {
   run env BRANCH_DIFF_MAX_LINES=11 bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [ "$(section "Full Diff")" = "$(omitted_marker 12 11)" ]
+  [ "$(section "Changed Files")" = "$(git diff "$fork"..HEAD --name-only)" ]
+  [ "$(section "Diff Stats")" = "$(git diff "$fork"..HEAD --stat)" ]
 
   run env BRANCH_DIFF_MAX_LINES=12 bash "$SCRIPT"
   [ "$status" -eq 0 ]
@@ -244,4 +246,143 @@ omitted_marker() {
   run env BRANCH_DIFF_MAX_LINES=0 bash "$SCRIPT"
   [ "$status" -eq 0 ]
   [ "${lines[${#lines[@]}-1]}" = "=== Full Diff ===" ]
+}
+
+@test "branch-diff: blank, dashed, plussed, and edited lines all count as changed" {
+  printf '%s\n' alpha '-- old comment' omega > edited.txt
+  git add edited.txt
+  git commit -q -m "add edited.txt"
+  fork="$(git rev-parse HEAD)"
+  git checkout -q -b feature
+
+  # In-place edit: 1 deleted + 1 added. The diff shows them as "--- old
+  # comment" and "+++ new comment", which look like file headers.
+  printf '%s\n' alpha '++ new comment' omega > edited.txt
+  # 7 added lines.
+  printf '%s\n' '' '-- a' '++ b' '--- a/x' '+++ b/x' '' '-' > odd.txt
+  git add edited.txt odd.txt
+  git commit -q -m "edit one file and add another"
+
+  run env BRANCH_DIFF_MAX_LINES=8 bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Full Diff")" = "$(omitted_marker 9 8)" ]
+
+  run env BRANCH_DIFF_MAX_LINES=9 bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Full Diff")" = "$(git diff "$fork"..HEAD)" ]
+}
+
+@test "branch-diff: BRANCH_DIFF_MAX_LINES accepts an arbitrary limit" {
+  limit=$((RANDOM % 50 + 5))
+  count=$((limit + 1))
+  echo "limit=$limit"
+  git checkout -q -b feature
+  commit_lines some.txt "$count"
+
+  run env BRANCH_DIFF_MAX_LINES="$limit" bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Full Diff")" = "$(omitted_marker "$count" "$limit")" ]
+
+  run env BRANCH_DIFF_MAX_LINES="$count" bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Full Diff")" = "$(git diff master..HEAD)" ]
+}
+
+@test "branch-diff: branch info names the current branch, base, and fork point" {
+  commit_lines before.txt 2
+  fork="$(git rev-parse HEAD)"
+  branch="topic/login-$RANDOM"
+  git checkout -q -b "$branch"
+  commit_lines topic.txt 2
+  git checkout -q master
+  commit_lines later.txt 2
+  git checkout -q "$branch"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Branch Info")" = "Current branch: $branch
+Base branch:    master
+Fork point:     ${fork:0:8}" ]
+}
+
+# Publish the current repo as a bare remote and fetch it as origin.
+add_origin() {
+  remote="$TEST_TEMP_DIR/remote"
+  git clone -q --bare . "$remote"
+  git remote add origin "$remote"
+  git fetch -q origin
+}
+
+@test "branch-diff: live origin remote is fetched without WARN" {
+  add_origin
+  stale="$(git rev-parse origin/master)"
+  git checkout -q -b feature
+  commit_lines feature.txt 2
+
+  # Someone else advances master in the remote.
+  other="$TEST_TEMP_DIR/other"
+  git clone -q "$remote" "$other"
+  git -C "$other" -c user.name=other -c user.email=other@example.com \
+    commit -q --allow-empty -m "advance master"
+  git -C "$other" push -q origin HEAD:master
+  latest="$(git --git-dir="$remote" rev-parse master)"
+  [ "$latest" != "$stale" ]
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "${output/WARN/}" = "$output" ]
+  [ "$(git rev-parse origin/master)" = "$latest" ]
+}
+
+@test "branch-diff: origin/master is the base when local master differs" {
+  unset BRANCH_DIFF_MAX_LINES
+  add_origin
+  fork="$(git rev-parse origin/master)"
+  # Unpushed on master: part of the diff only when the base is origin/master.
+  commit_lines unpushed.txt 2
+  git checkout -q -b feature
+  commit_lines feature.txt 3
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Branch Info")" = "Current branch: feature
+Base branch:    origin/master
+Fork point:     ${fork:0:8}" ]
+  [ "$(section "Changed Files")" = $'feature.txt\nunpushed.txt' ]
+  [ "$(section "Full Diff")" = "$(git diff "$fork"..HEAD)" ]
+}
+
+@test "branch-diff: full diff and marker go to stdout" {
+  git checkout -q -b feature
+  commit_lines small.txt 6
+
+  run env BRANCH_DIFF_MAX_LINES=6 bash -c 'bash "$1" 2>/dev/null' _ "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Changed Files")" = "small.txt" ]
+  [ "$(section "Full Diff")" = "$(git diff master..HEAD)" ]
+
+  run env BRANCH_DIFF_MAX_LINES=5 bash -c 'bash "$1" 2>/dev/null' _ "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Changed Files")" = "small.txt" ]
+  [ "$(section "Full Diff")" = "$(omitted_marker 6 5)" ]
+}
+
+@test "branch-diff: uncommitted changes are neither counted nor printed" {
+  git checkout -q -b feature
+  commit_lines first.txt 3
+  commit_lines second.txt 5
+  echo "unstaged" >> first.txt
+  echo "staged" >> second.txt
+  git add second.txt
+  echo "untracked" > third.txt
+
+  run env BRANCH_DIFF_MAX_LINES=8 bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Changed Files")" = $'first.txt\nsecond.txt' ]
+  [ "$(section "Diff Stats")" = "$(git diff master..HEAD --stat)" ]
+  [ "$(section "Full Diff")" = "$(git diff master..HEAD)" ]
+
+  run env BRANCH_DIFF_MAX_LINES=7 bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(section "Full Diff")" = "$(omitted_marker 8 7)" ]
 }
