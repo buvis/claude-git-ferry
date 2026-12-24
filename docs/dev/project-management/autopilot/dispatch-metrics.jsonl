@@ -449,3 +449,13 @@
 {"id":"894eb67a","kind":"ivan","task":"2","queued_at":1798133676,"prompt_bytes":6005}
 {"id":"894eb67a","ended_at":1798133715,"elapsed_s":39,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798133942,"phase":"review","prd":"00019-gate-release-on-removed-skill-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798133955,"phase":"review","prd":"00019-gate-release-on-removed-skill-v1.md"}
+{"id":"bd200bdb","kind":"bob","task":"review-00019c1","queued_at":1798134179,"prompt_bytes":13467}
+{"id":"00b3b18a","kind":"carl","task":"review-00019c1","queued_at":1798134179,"prompt_bytes":6609}
+{"id":"bd200bdb","ended_at":1798134795,"elapsed_s":616,"outcome":"ok","detail":null}
+{"id":"00b3b18a","ended_at":1798134796,"elapsed_s":617,"outcome":"error","detail":"exit 1"}
+{"id":"2f28ccd2","kind":"carl","task":"review-00019c1","queued_at":1798134797,"detail":"retry of 00b3b18a"}
+{"id":"2f28ccd2","ended_at":1798134816,"elapsed_s":19,"outcome":"error","detail":"retry: exit 1"}
+{"id":"bd200bdb","ended_at":1798134869,"elapsed_s":690,"outcome":"ok","detail":null}
+{"id":"2f28ccd2","ended_at":1798134869,"elapsed_s":72,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798134880,"phase":"review","prd":"00019-gate-release-on-removed-skill-v1.md"}

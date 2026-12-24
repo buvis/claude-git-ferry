@@ -1,0 +1,90 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "PRD success criterion \"the two shellcheck commands exit 0\" is still unmet: SC2337 at dev/bin/lint-plugin:178 and :181 makes the CI command exit 1. This predates the diff and is already recorded in the deferred file; dev/bin/release-checks and tests/release-checks.bats are clean",
+    "file": "dev/bin/lint-plugin:178",
+    "reason": "pre-existing SC2337 in a file outside this PRD; already in the batch deferred file from earlier PRDs"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`env -u TEST_TEMP_DIR` is dead setup repeated 13 times: nothing under dev/ reads the variable, and the temp repo has no nested bats suite. Simplify to `run \"$SCRIPT\"` / `run --separate-stderr \"$SCRIPT\"` (all 12 tests still pass without it in a /tmp copy; the pattern was carried over from tests/print-release-notes.bats)",
+    "file": "tests/release-checks.bats:49",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The gate passes any skill deletion when [Unreleased] already has an unrelated `### Removed` heading. CHANGELOG.md:43 has one now, so an accidental delete would ship in the next release. The code matches the spec text, so this is a PRD gap (requiring the removed skill's name under the heading would close it).",
+    "file": "dev/bin/release-checks:13",
+    "reason": "PRD gap: the PRD asks only for a Removed heading, so requiring the removed skill's name is a contract change"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Four pass-through tests also pass against the original script. Pair each with a control that requires the removal error while retaining the existing pass-through assertions.",
+    "file": "tests/release-checks.bats:39",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Git already supports filtering deletions. Replace the `--name-status` and awk pipeline with `--diff-filter=D --name-only`, retaining `--no-renames` and the pathspec.",
+    "file": "dev/bin/release-checks:12",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The one-line joining of multiple removed paths (`${removed//$'\\n'/ }`) is untested: replacing it with plain `$removed` in a /tmp copy leaves all 12 tests green. Assert the exact stderr string in the two-removals test",
+    "file": "tests/release-checks.bats:180",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Branch 8 (`tests/` missing) is listed as uncovered, but `assert_passed_removal_gate` drives it and asserts its message, which counts as \"Covered\" under the README's own Method definition (tests/README.md:11). Mark it covered (7/12, 58%, and update the summary rows) or state the exception in Method",
+    "file": "tests/README.md:321",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The pass-through tests require the message of a later gate (`tests/ directory not found`), so rewording or reordering that gate breaks them, although the PRD wants these tests independent of the later gates.",
+    "file": "tests/release-checks.bats:41",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The shellcheck list in release-checks omits skills/watch-ci/scripts/*.sh, which ci.yml lints, so the release gate is weaker than CI (outside this PRD's change).",
+    "file": "dev/bin/release-checks:37",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Git pathspec also matches nested `SKILL.md` files. The PRD explicitly prescribes this pathspec, so narrowing it requires a contract change.",
+    "file": "dev/bin/release-checks:12",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A failed `git describe` silently skips the gate even when Git encounters an error unrelated to missing tags. The PRD explicitly prescribes suppressing these errors.",
+    "file": "dev/bin/release-checks:11",
+    "reason": "single-voice"
+  }
+]
