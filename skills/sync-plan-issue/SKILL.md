@@ -83,6 +83,8 @@ Run `mktemp` (no arguments) and use the path it prints, written out in full, in 
 gh issue view <issue-number> --json body -q .body > <body-file>
 ```
 
+If this command exits non-zero, stop and report the error: `<body-file>` does not hold the issue body, and pushing it would overwrite the issue.
+
 2. Read `<body-file>`, then edit it with the Edit/Write tool: if it contains "## Plan Summary", replace that section; otherwise append the new summary after a `---` separator.
 
 3. Push the edited file back:
