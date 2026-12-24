@@ -227,3 +227,20 @@ STUBS="$BATS_TEST_DIRNAME/helpers/stubs"
   # git shortens refs/remotes/origin/HEAD to plain "origin".
   [ "$(grep -c -- "^  origin (" <<< "$output")" -eq 0 ]
 }
+
+@test "github-state: empty review decision and conclusion print fallback words" {
+  # Control: a set review decision is reported as is, without the fallback.
+  PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  grep -q -- "REVIEW_REQUIRED" <<< "$output"
+  [ "$(grep -c -- "review: none required" <<< "$output")" -eq 0 ]
+
+  GH_STUB_EMPTY_REVIEW=1 PATH="$STUBS:$PATH" run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  grep -q -- "^review: none required," <<< "$output"
+
+  # A block runs from its header to the next section header.
+  runs_block=$(awk 'tolower($0) ~ /latest workflow runs/ {f=1; next} /^(---|===) / {f=0} f' <<< "$output")
+  grep -q -- "/running" <<< "$runs_block"
+  [ "$(grep -c -- "/ (" <<< "$runs_block")" -eq 0 ]
+}
