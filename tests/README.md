@@ -152,7 +152,7 @@ guard, dedupe, per-query truncation and gap-count reporting), strengthened
 per an adversarial review that found the original 9 cases gameable by a
 hard-coded script.
 
-Branches (14 total):
+Branches (15 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
@@ -170,14 +170,15 @@ Branches (14 total):
 | 12 | Every query across every chunk fails - exit 1 (truly nothing searchable) | `list-dep-prs: every search query failing (both authors and every title chunk) exits 1` | yes |
 | 13 | Every `search prs` call (exactly 3 for a 2-owner account) carries `--owner` flags for every fixture owner, `--archived=false`, `--state open`, `--limit 200` and the full `--json` field list | `list-dep-prs: every search prs call carries the owner, state, archived, limit and json flags, exactly 3 calls` | yes |
 | 14 | The title-keywords query's exact 5-term/4-`OR` token sequence is passed as separate argv elements, in order, not folded into fewer/joined tokens | `list-dep-prs: the title query's search terms and OR operators reach gh as separate, exact argv elements in order` | yes |
+| 15 | `gh api user/repos` returns unparseable output - print message on stderr, exit 1 | (none) | no |
 
-**Coverage: 14/14 = 100%**
+**Coverage: 14/15 = 93%**
 
 ---
 
 ## skills/watch-ci/scripts/watch-run.sh
 
-Branches (17 total):
+Branches (20 total):
 
 | # | Branch | Test | Covered |
 |---|--------|------|---------|
@@ -198,8 +199,11 @@ Branches (17 total):
 | 15 | `notify`: `notify.py` present but exits non-zero - falls through to ntfy | `watch-run: notify.py exiting 1 falls through to ntfy` | yes |
 | 16 | `notify`: neither `notify.py` nor ntfy vars - `(notification not sent: ...)` | `watch-run: ntfy not fired and not reported sent when neither notify.py nor NTFY vars are set` | yes |
 | 17 | `notify`: branch name holds shell metacharacters - passed as a quoted variable value, never re-evaluated | `watch-run: a branch named with shell syntax reaches the notification as text and runs nothing` | yes |
+| 18 | `notify`: the ntfy `curl` fails - `(notification not sent: curl to ntfy failed)` | (none) | no |
+| 19 | `resolve_run`: `gh run list` writes to stderr - reported as `ERROR: gh run list failed` | `watch-run: a gh run-list transport failure on both attempts is reported, not swallowed` | yes |
+| 20 | `poll_run`: `gh run view` writes a non-rate-limit error - reported as `ERROR: gh run view failed` | `watch-run: a gh run-view transport failure is reported, not swallowed` | yes |
 
-**Coverage: 17/17 = 100%**
+**Coverage: 19/20 = 95%**
 
 The `detached HEAD` and the resolve-by-commit tests add no new branch of their own — they exercise data paths of branches 3/9 (a detached-HEAD repo still reaches the same `resolve_run`/success code paths; the design's own point is that commit-based resolution needs no branch-name special case).
 
@@ -296,8 +300,8 @@ its own. Not unreachable code; the fixture set simply doesn't exercise it.
 | branch-diff.sh | 8 | 7 | 88% | yes |
 | github-state.sh | 27 | 25 | 93% | yes |
 | load-memories.sh | 6 | 5 | 83% | yes |
-| list-dep-prs.sh | 14 | 14 | 100% | yes |
-| watch-run.sh | 17 | 17 | 100% | yes |
+| list-dep-prs.sh | 15 | 14 | 93% | yes |
+| watch-run.sh | 20 | 19 | 95% | yes |
 | dev/bin/print-release-notes | 8 | 8 | 100% | yes |
 | dev/bin/lint-plugin | 35 | 34 | 97% | yes |
 
@@ -307,5 +311,7 @@ All eight scripts/files meet the 80% target. The uncovered branches are:
 - github-state.sh 19 and 23: the literal `origin/HEAD` name and the empty
   `job_id` guard, both defensive.
 - load-memories.sh 2: a memory dir with no `.md` files.
+- list-dep-prs.sh 15: unparseable `gh api user/repos` output.
+- watch-run.sh 18: a failing ntfy `curl`.
 - dev/bin/lint-plugin 13: the `script-ref` reverse scan of a skill with no
   `SKILL.md`.
