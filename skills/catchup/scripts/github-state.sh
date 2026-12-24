@@ -59,7 +59,7 @@ if [ -n "$PR_NUMBERS" ]; then
     for pr in $PR_NUMBERS; do
         echo "--- PR #$pr ---"
         gh pr view "$pr" --json number,title,author,baseRefName,headRefName,createdAt,updatedAt,reviewDecision,isDraft,body,comments,reviews \
-            -q '"#\(.number) \(.title)\n← \(.headRefName) → \(.baseRefName) by \(.author.login)\ncreated: \(.createdAt[:10]), updated: \(.updatedAt[:10])\nreview: \(.reviewDecision // "PENDING"), draft: \(.isDraft)\n\n\(.body[:1000])\n\nReview comments (\(.reviews | length)):\n" + ([.reviews[] | select(.body != "") | "  [\(.state)] \(.author.login): \(.body[:300])"] | join("\n")) + "\n\nComments (\(.comments | length)):\n" + ([.comments[] | "  \(.author.login): \(.body[:300])"] | join("\n"))' \
+            -q '"#\(.number) \(.title)\n← \(.headRefName) → \(.baseRefName) by \(.author.login)\ncreated: \(.createdAt[:10]), updated: \(.updatedAt[:10])\nreview: \(if (.reviewDecision // "") == "" then "none required" else .reviewDecision end), draft: \(.isDraft)\n\n\(.body[:1000])\n\nReview comments (\(.reviews | length)):\n" + ([.reviews[] | select(.body != "") | "  [\(.state)] \(.author.login): \(.body[:300])"] | join("\n")) + "\n\nComments (\(.comments | length)):\n" + ([.comments[] | "  \(.author.login): \(.body[:300])"] | join("\n"))' \
             2>/dev/null || echo "(failed to fetch)"
         echo ""
     done
@@ -181,6 +181,6 @@ fi
 # Overall latest runs
 echo "--- Latest workflow runs ---"
 gh run list --limit 5 --json workflowName,status,conclusion,headBranch,createdAt \
-    -q '.[] | "\(.workflowName) on \(.headBranch): \(.status)/\(.conclusion // "running") (\(.createdAt[:10]))"' \
+    -q '.[] | "\(.workflowName) on \(.headBranch): \(.status)/\(if (.conclusion // "") == "" then "running" else .conclusion end) (\(.createdAt[:10]))"' \
     2>/dev/null || echo "(none)"
 echo ""
