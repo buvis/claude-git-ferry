@@ -1,0 +1,24 @@
+Done. The agoge run on `claude-git-ferry` (`master`, `bbb8263`) found 28 problems: 1 critical, 3 high, 9 medium and 15 low. 15 are verified by running the product, 7 were seen only against mocks, and 6 are unverified.
+
+Fix these four before the next release. The first three are in unreleased code.
+
+| # | Severity | Problem |
+|---|---|---|
+| 1 | Critical | `watch-ci` reports success or skipped for a commit whose CI failed, because it reads only one workflow run. |
+| 2 | High | `prune-worktrees` marks a worktree safe, and removal deletes its ignored files, such as `.env`. |
+| 3 | High | `review-deps-prs` never lists manual dependency PRs, because GitHub rejects its title search. |
+| 4 | High | The release gate fails on this machine, on two shellcheck 0.12.0 warnings. |
+
+**Verification:** the target did not change while the checks ran. No headless skill run worked, because `claude -p` could not refresh its login.
+
+**Record:** the full report is `docs/dev/project-management/audit-results/agoge-2026-12-25.md`, with a `.json` file beside it. I committed both and the refreshed profile as `1424f84`, and did not push. I did not create any PRDs or tests.
+
+**Call to action**
+- `Required`: none.
+- `Follow-up`:
+  - Walk the findings. Run `/agoge:run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-25.md`.
+  - Run the headless checks from a session where `claude -p` can log in. PRDs 00014 and 00018 still need them.
+  - Check how two lanes handled refused commands. One reran a refused batch as plain commands. One used `export PATH`, and the `env` form of other commands was later refused. The report's run notes give the details.
+  - I pointed the lanes to the contract and playbook files instead of pasting their text, as the skill asks. Paste them on the next run.
+  - Delete the `$TMPDIR/agoge-*` scratch directories. One holds a list of your account's repo names.
+  - The autopilot state files were already uncommitted before this run, and I left them as they were.
