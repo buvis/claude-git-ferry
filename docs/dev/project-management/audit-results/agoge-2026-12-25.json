@@ -1,0 +1,383 @@
+{
+  "fixture": "claude-git-ferry",
+  "findings": [
+    {
+      "domain": "integration",
+      "severity": "CRITICAL",
+      "paths": [
+        "skills/watch-ci/scripts/watch-run.sh",
+        "skills/watch-ci/SKILL.md",
+        "tests/watch-run.bats"
+      ],
+      "status": "verified",
+      "title": "watch-ci reports success or skipped for a commit whose CI failed",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "HIGH",
+      "paths": [
+        "skills/prune-worktrees/scripts/list-worktree-states.sh",
+        "skills/prune-worktrees/SKILL.md",
+        "CHANGELOG.md"
+      ],
+      "status": "verified",
+      "title": "prune-worktrees marks a worktree safe and removal deletes its gitignored files",
+      "lanes": [
+        "walter",
+        "trudy",
+        "wendy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "HIGH",
+      "paths": [
+        "skills/review-deps-prs/scripts/list-dep-prs.sh",
+        "tests/list-dep-prs.bats",
+        "CHANGELOG.md"
+      ],
+      "status": "verified",
+      "title": "review-deps-prs title search always fails, so manual dependency PRs are never listed",
+      "lanes": [
+        "heidi",
+        "peggy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "HIGH",
+      "paths": [
+        "dev/bin/lint-plugin",
+        "dev/bin/release-checks",
+        ".github/workflows/ci.yml"
+      ],
+      "status": "verified",
+      "title": "A release cannot complete: the lint gate fails under shellcheck 0.12.0",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "skills/prune-worktrees/scripts/list-worktree-states.sh"
+      ],
+      "status": "verified",
+      "title": "After a PR is merged on GitHub, prune-worktrees still calls the work unmerged",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "skills/watch-ci/scripts/watch-run.sh",
+        "skills/watch-ci/SKILL.md"
+      ],
+      "status": "mocked",
+      "title": "watch-ci prints CI job names and failure logs raw, with no untrusted-text fence",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "skills/prune-worktrees/SKILL.md",
+        "skills/prune-worktrees/scripts/list-worktree-states.sh"
+      ],
+      "status": "unverified",
+      "title": "A branch name with shell syntax may run when pasted into prune-worktrees commands",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "skills/review-deps-prs/SKILL.md",
+        "skills/review-deps-prs/scripts/list-dep-prs.sh"
+      ],
+      "status": "unverified",
+      "title": "Batch merge trusts the PR author, not the commits or the head that was checked",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "skills/catchup/scripts/branch-diff.sh"
+      ],
+      "status": "verified",
+      "title": "catchup can load megabytes into context from one long line",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "skills/watch-ci/scripts/watch-run.sh",
+        "skills/watch-ci/SKILL.md",
+        "tests/watch-run.bats"
+      ],
+      "status": "mocked",
+      "title": "A gh outage in watch-ci is reported as no CI run found",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "skills/catchup/scripts/load-memories.sh",
+        "skills/catchup/SKILL.md"
+      ],
+      "status": "verified",
+      "title": "catchup loads no project memories from a subdirectory",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "dev/bin/lint-plugin",
+        "tests/lint-plugin.bats",
+        "tests/watch-run.bats",
+        "tests/list-dep-prs.bats",
+        ".github/workflows/ci.yml"
+      ],
+      "status": "verified",
+      "title": "With macOS system bash 3.2, plugin lint crashes and 31 tests fail",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        "CHANGELOG.md",
+        "skills/catchup-upstream/SKILL.md"
+      ],
+      "status": "verified",
+      "title": "Upstream sync still prints a token in a remote URL on the fallback path",
+      "lanes": [
+        "wendy",
+        "trudy"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "LOW",
+      "paths": [
+        "skills/prune-worktrees/scripts/list-worktree-states.sh",
+        "skills/prune-worktrees/SKILL.md"
+      ],
+      "status": "verified",
+      "title": "prune-worktrees never prints the base that its recheck step needs",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "LOW",
+      "paths": [
+        "skills/prune-worktrees/SKILL.md"
+      ],
+      "status": "verified",
+      "title": "One prune pass leaves removed worktrees' branches and deleted-directory entries behind",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": [
+        "skills/catchup/scripts/github-state.sh"
+      ],
+      "status": "mocked",
+      "title": "catchup lets bidi and Unicode line separators through, and C1 controls in logs",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": [
+        "skills/catchup/scripts/related-context.sh",
+        "skills/catchup/SKILL.md"
+      ],
+      "status": "mocked",
+      "title": "related-context puts unfenced engram text into the stored project capsule",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "LOW",
+      "paths": [
+        "skills/catchup/scripts/related-context.sh"
+      ],
+      "status": "mocked",
+      "title": "Related context is empty in any repo engram does not know",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "LOW",
+      "paths": [
+        "tests/watch-run.bats",
+        "tests/helpers/stubs/gh"
+      ],
+      "status": "verified",
+      "title": "watch-ci tests stay green when gh is called with wrong flags",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "CHANGELOG.md",
+        "skills/review-deps-prs/scripts/list-dep-prs.sh"
+      ],
+      "status": "mocked",
+      "title": "The CHANGELOG claims a constant number of gh search calls, but it grows with owners",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "skills/catchup-upstream/scripts/resolve-upstream-remote.sh",
+        "skills/catchup-upstream/SKILL.md"
+      ],
+      "status": "verified",
+      "title": "Upstream sync refuses SSH GitHub URLs although it says it takes a GitHub URL",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "CHANGELOG.md"
+      ],
+      "status": "verified",
+      "title": "Release notes list fixes for defects that no user ever had",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "tests/branch-diff.bats",
+        "tests/list-worktree-states.bats",
+        "tests/related-context.bats",
+        "lib/resolve-base.sh"
+      ],
+      "status": "mocked",
+      "title": "Test results depend on which gh is on PATH",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "skills/prune-worktrees/scripts/list-worktree-states.sh"
+      ],
+      "status": "verified",
+      "title": "Worktree listing starts about four git processes per worktree",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "skills/watch-ci/SKILL.md"
+      ],
+      "status": "unverified",
+      "title": "watch-ci asks for a tool timeout longer than the Bash tool allows",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "CHANGELOG.md",
+        "skills/catchup/scripts/github-state.sh"
+      ],
+      "status": "unverified",
+      "title": "The CHANGELOG says GitHub text is fenced, but titles and branch names are not",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        ".claude-plugin/plugin.json",
+        ".claude-plugin/marketplace.json",
+        "README.md"
+      ],
+      "status": "unverified",
+      "title": "Plugin descriptions do not mention worktree pruning",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "README.md"
+      ],
+      "status": "unverified",
+      "title": "The README release section omits the gh requirement and the publish command",
+      "lanes": [
+        "wendy"
+      ]
+    }
+  ],
+  "authorization": {
+    "route": "profile"
+  },
+  "target_integrity": {
+    "status": "unchanged",
+    "violations": [],
+    "touched": []
+  }
+}
