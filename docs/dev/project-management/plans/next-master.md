@@ -31,8 +31,10 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   identity unknown". `tests/resolve-base.bats` lines 40 and 117 commit in a fresh clone.
   The suite passes on this machine because a global git identity exists here.
   Fix: as stub 00027 says (seed the bare remote from the fixture repo, then clone it).
-  Look for the same pattern in the other bats files. Read the macOS job too: it was
-  queued on 2026-12-27, and agoge finding 12 expects failures there under bash 3.2.
+  Look for the same pattern in the other bats files.
+  macOS has no result yet: GitHub had no free runner on 2026-12-27 and cancelled the job of
+  runs 52136019210 and 52136378673. Agents cannot restart a run (token without that access);
+  the push of the fix starts a new one. Agoge finding 12 expects failures there (bash 3.2).
   "Lint plugin packaging" did not run in CI: the bats failure skipped it.
   Done when: the CI run of the pushed fix is green on both systems.
 - [ ] Triage agoge 2026-12-25 and the held PRDs and stubs into backlog PRDs
