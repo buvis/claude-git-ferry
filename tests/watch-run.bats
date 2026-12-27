@@ -81,8 +81,8 @@ EOF
   # Call 1 rate-limits (no doubling applied yet, poll interval was 1s before
   # the double); call 2 arrives after the first doubled sleep (>= 2s): the
   # un-doubled interval would only wait 1s, so this gap proves the double.
-  mapfile -t ts <"$CALL_LOG"
-  gap=$(( ts[1] - ts[0] ))
+  { read -r call_1 && read -r call_2; } <"$CALL_LOG"
+  gap=$(( call_2 - call_1 ))
   [ "$gap" -ge 2 ]
 }
 

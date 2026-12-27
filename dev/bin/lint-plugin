@@ -12,6 +12,9 @@
 # Exit codes: 0 = no violations, 1 = one or more (aggregate; never stops at
 # the first). Stdout: one "VIOLATION: <check>: <detail>" line per finding,
 # then a terminal "LINT: ok" / "LINT: N violations" line, printed last.
+#
+# Runs on bash 3.2 (macOS): no mapfile, and no "${arr[@]}" on an array that
+# can be empty, which set -u rejects before bash 4.4.
 set -euo pipefail
 
 REPO_ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
@@ -51,11 +54,8 @@ check_script_ref_one() {
 
   local referenced=()
   if [ -f "$md" ]; then
-    local raw_matches=()
-    mapfile -t raw_matches < <(grep -oE "$SCRIPT_REF_RE" "$md") || true
-
     local m name path
-    for m in "${raw_matches[@]}"; do
+    while IFS= read -r m; do
       name="${m#*/scripts/}"
       referenced+=("$name")
       path="$skill_dir/scripts/$name"
@@ -66,7 +66,7 @@ check_script_ref_one() {
       elif [ -f "$path" ] && [ ! -x "$path" ]; then
         VIOLATIONS+=("VIOLATION: script-ref: $skill/scripts/$name referenced but not executable")
       fi
-    done
+    done < <(grep -oE "$SCRIPT_REF_RE" "$md")
   fi
 
   # Reverse direction runs even when SKILL.md is missing (an orphan scripts/
@@ -81,7 +81,6 @@ collect_source_exemptions() {
   shift
   local discovered=("$@")
 
-  local exempted=()
   local f full line rel dir_of_f resolved
   for f in "${discovered[@]}"; do
     full="$scripts_dir/$f"
@@ -95,11 +94,10 @@ collect_source_exemptions() {
         else
           resolved="$dir_of_f/$rel"
         fi
-        exempted+=("$resolved")
+        printf '%s\n' "$resolved"
       fi
     done < "$full"
   done
-  printf '%s\n' "${exempted[@]}"
 }
 
 # Reverse direction: every file under scripts/ must be referenced (by its
@@ -114,13 +112,18 @@ check_script_ref_reverse() {
   local scripts_dir="$skill_dir/scripts"
   [ -d "$scripts_dir" ] || return 0
 
+  local d ref is_referenced
   local discovered=()
-  mapfile -t discovered < <(cd "$scripts_dir" && find . -type f -print | sed 's#^\./##')
+  while IFS= read -r d; do
+    discovered+=("$d")
+  done < <(cd "$scripts_dir" && find . -type f -print | sed 's#^\./##')
+  [ "${#discovered[@]}" -gt 0 ] || return 0
 
   local exempted=()
-  mapfile -t exempted < <(collect_source_exemptions "$scripts_dir" "${discovered[@]:-}")
+  while IFS= read -r ref; do
+    exempted+=("$ref")
+  done < <(collect_source_exemptions "$scripts_dir" "${discovered[@]}")
 
-  local d ref is_referenced
   for d in "${discovered[@]}"; do
     is_referenced=0
     if [ "${#referenced[@]}" -gt 0 ]; then
@@ -175,10 +178,10 @@ check_frontmatter_one() {
   local block
   block="$(sed -n "2,$((close_line - 1))p" "$md")"
 
-  if ! printf '%s\n' "$block" | grep -qE '^name:'; then
+  if ! grep -qE '^name:' <<<"$block"; then
     VIOLATIONS+=("VIOLATION: frontmatter: $skill/SKILL.md missing name:")
   fi
-  if ! printf '%s\n' "$block" | grep -qE '^description:'; then
+  if ! grep -qE '^description:' <<<"$block"; then
     VIOLATIONS+=("VIOLATION: frontmatter: $skill/SKILL.md missing description:")
   fi
 
@@ -325,7 +328,8 @@ check_readme_table() {
   fi
 
   scan_readme_table "$readme"
-  local names=("${NAMES[@]}")
+  local names=()
+  [ "${#NAMES[@]}" -eq 0 ] || names=("${NAMES[@]}")
 
   local dirs=()
   if [ -d "$skills_dir" ]; then
