@@ -353,7 +353,10 @@ EOF
   fixture="$TEST_TEMP_DIR/inventory-$RANDOM$RANDOM.md"
   printf '## [Unreleased]\n\n## [0.5.2] - 2026-12-10\nFixed.\n\n## [0.5.1]-draft\nDraft.\n\n## [0.4.0]\t-\t2026-08-26\nOlder.\n' >"$fixture"
 
-  mapfile -t versions < <(sed -n 's/^## \[\([0-9][^]]*\)\][[:space:]][[:space:]]*-[[:space:]][[:space:]]*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][[:space:]]*$/\1/p' "$fixture")
+  versions=()
+  while IFS= read -r v; do
+    versions+=("$v")
+  done < <(sed -n 's/^## \[\([0-9][^]]*\)\][[:space:]][[:space:]]*-[[:space:]][[:space:]]*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][[:space:]]*$/\1/p' "$fixture")
 
   [ "${#versions[@]}" -eq 2 ]
   [ "${versions[0]}" = "0.5.2" ]
@@ -392,7 +395,10 @@ EOF
 }
 
 @test "print-release-notes: every released version in the real CHANGELOG.md extracts" {
-  mapfile -t versions < <(sed -n 's/^## \[\([0-9][^]]*\)\][[:space:]][[:space:]]*-[[:space:]][[:space:]]*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][[:space:]]*$/\1/p' "$BATS_TEST_DIRNAME/../CHANGELOG.md")
+  versions=()
+  while IFS= read -r v; do
+    versions+=("$v")
+  done < <(sed -n 's/^## \[\([0-9][^]]*\)\][[:space:]][[:space:]]*-[[:space:]][[:space:]]*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][[:space:]]*$/\1/p' "$BATS_TEST_DIRNAME/../CHANGELOG.md")
 
   [ "${#versions[@]}" -ge 3 ]
 

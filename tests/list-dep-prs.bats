@@ -110,7 +110,7 @@ stub_title_query() { # stub_title_query <jq-filter>
   [[ "$output" != *"(truncated:"* ]]
   # The trailing gap-count line is the LAST line of output, not merely
   # present somewhere in it.
-  [ "${lines[-1]}" = "=== Gap count: 0 ===" ]
+  [ "${lines[${#lines[@]}-1]}" = "=== Gap count: 0 ===" ]
 }
 
 @test "list-dep-prs: a title-fixture PR not matching the dependency filter is absent from output" {
