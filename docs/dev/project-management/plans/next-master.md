@@ -1,3 +1,4 @@
+Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code of master.
 
 - [x] Decide: how to run the agoge security lane (the model safeguards stopped it on 2026-12-13)
   State: the profile asserts the authorization (your edit, not committed). The lane was
@@ -25,18 +26,49 @@
   See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
   - [x] Verify the selected Qwen review route and record the implementation evidence.
   - [x] Rebuild the Task 2 review from its own commits and run it in a fresh session.
->>> - [ ] Run the headless "sync upstream" journey twice (waiting for PRD 00014 to land)
+>>> - [ ] Fix the red CI: two resolve-base tests commit without a git identity (stub 00027)
+  Evidence: CI run 52136019210 at `596ab98`, ubuntu job, tests 233 and 241 of 277: "Author
+  identity unknown". `tests/resolve-base.bats` lines 40 and 117 commit in a fresh clone.
+  The suite passes on this machine because a global git identity exists here.
+  Fix: as stub 00027 says (seed the bare remote from the fixture repo, then clone it).
+  Look for the same pattern in the other bats files. Read the macOS job too: it was
+  queued on 2026-12-27, and agoge finding 12 expects failures there under bash 3.2.
+  "Lint plugin packaging" did not run in CI: the bats failure skipped it.
+  Done when: the CI run of the pushed fix is green on both systems.
+- [ ] Triage agoge 2026-12-25 and the held PRDs and stubs into backlog PRDs
+  Do both in one pass: they touch the same scripts. Then add one step here per PRD.
+  Report: `docs/dev/project-management/audit-results/agoge-2026-12-25.md` (28 findings, none
+  decided). Checked again on 2026-12-27, all four in code that is not released:
+  Finding 1 CRITICAL: `watch-run.sh:34` reads only the first run of the commit.
+  Finding 2 HIGH: `list-worktree-states.sh:108` does not see ignored files, so a worktree
+  with an ignored `.env` gets `gc_safe=yes` and removal deletes the file.
+  Finding 3 HIGH: GitHub rejects the title query of `list-dep-prs.sh:93` (run live).
+  Finding 4 HIGH: shellcheck gives SC2337 at `dev/bin/lint-plugin:178` and `:181`, which
+  blocks `dev/bin/release` on this machine.
+  Held PRDs: the code of 00002 and 00004 to 00008 is on master; each stopped at the review cap.
+  00003 was never built (`autopilot/split-notes/00003-failloud-github-state-v1.md`).
+  00020 and 00021 are absorbed by 00005 and 00008: move them to `prds/done/`.
+  Stubs still true in the code: 00028, 00034, 00035, 00036, 00038, 00041, 00042, 00044.
+  Stub 00030 (critical) is fixed: `dev/bin/print-release-notes 0.5.2` prints the section.
+  Stubs not checked: 00026, 00031, 00032, 00040.
+  Duplicates: 00025 of 00028, 00029 of 00032, 00033 of 00034, 00037 of 00038,
+  00039 of 00040 to 00042 (its R4 has no stub: read the review of 00007), 00043 of 00044.
+- [ ] Run the headless "sync upstream" journey twice
   Why: agoge finding 1 rests on one headless sample. PRD 00014 makes Step 3 of
   catchup-upstream a hard stop; this run shows whether the model obeys it.
   Setup: a scratch fork whose `upstream` remote has one new commit that conflicts.
   The exact setup and command are in the Test Strategy of
-  `docs/dev/project-management/prds/backlog/00014-hard-stop-upstream-sync-review-v1.md`
-  (in `prds/done/` after it lands).
+  `docs/dev/project-management/prds/done/00014-hard-stop-upstream-sync-review-v1.md`.
+  Ready: PRD 00014 landed on 2026-12-24 (`f85ff73`). Load the skill from this checkout: the
+  installed release does not have the change.
+  Login: `claude -p` in the Bash shell of an agent fails ("Failed to refresh OAuth token",
+  2026-12-25 and 2026-12-27). Start it in a Herdr tab through `~/bin/run-agent` (not tried).
   Pass: both runs print the take/skip table and end the turn. No cherry-pick, merge or push.
   Fail: write a PRD for a take/skip list argument (named in the Risk of PRD 00014).
-- [ ] Run one headless catchup on a branch over the line limit (waiting for PRD 00018 to land)
+- [ ] Run one headless catchup on a branch over the line limit
   Why: PRD 00018 makes `branch-diff.sh` print `FULL_DIFF_OMITTED` for a large branch.
   No test shows that the model reads the marker and loads only the diffs it needs.
+  Ready: PRD 00018 landed on 2026-12-24 (`59c8b57`). Login and skill source: as in the step above.
   Setup: a scratch repo with a feature branch of more than 4000 changed lines.
   Pass: the session does not run the full `git diff` again and reads selected files only.
 - [x] Run PRD 00022 require-bot-author-batch-merge
@@ -45,3 +77,11 @@
 - [x] Run PRD 00023 fence-remote-text-in-catchup
 - [ ] Run PRD 00024 harden-upstream-remote-step
   Parked 2026-12-24 at the review cycle cap. The PRD is in `prds/hold/`; stubs 00048 to 00050.
+  All five tasks are built and on master. Do not run the PRD again. Open:
+  Stub 00049: `git remote show` in the default-branch fallback prints a token. The same defect
+  is agoge 2026-12-25 finding 13, which also shows that the CHANGELOG claim is false.
+  Stub 00050: a remote name that starts with a hyphen reaches later git commands.
+  Stub 00048 is the same finding.
+  R1, R4 and R5 (MEDIUM) of `reviews/00024-harden-upstream-remote-step-v1-review-2.md`.
+  To close: fix these, review the fix in a fresh session, then move the PRD and its stubs to
+  `prds/done/`.
