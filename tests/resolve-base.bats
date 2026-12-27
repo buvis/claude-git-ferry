@@ -29,17 +29,21 @@ no_gh_path() {
   echo "$dir"
 }
 
-@test "resolve-base: tier 1 - origin/HEAD symref set to main" {
-  remote="$TEST_TEMP_DIR/remote"
+# Seed a bare remote whose default branch is main, clone it and cd into the
+# clone, which sets origin/HEAD. The commit comes from the setup() repo: a fresh
+# clone has no git identity of its own, so committing there fails on CI.
+# --git-dir keeps this working under safe.bareRepository=explicit.
+enter_main_default_clone() {
+  local remote="$TEST_TEMP_DIR/remote"
   git init -q --bare "$remote"
-  git -C "$remote" symbolic-ref HEAD refs/heads/main
+  git --git-dir="$remote" symbolic-ref HEAD refs/heads/main
+  git push -q "$remote" HEAD:main
+  git clone -q "$remote" "$TEST_TEMP_DIR/clone"
+  cd "$TEST_TEMP_DIR/clone" || return 1
+}
 
-  repo="$TEST_TEMP_DIR/clone"
-  git clone -q "$remote" "$repo"
-  cd "$repo" || return 1
-  git commit -q --allow-empty -m init
-  git push -q origin HEAD:main -u
-  git remote set-head origin main
+@test "resolve-base: tier 1 - origin/HEAD symref set to main" {
+  enter_main_default_clone
 
   run git symbolic-ref -q refs/remotes/origin/HEAD
   [ "$status" -eq 0 ]
@@ -107,16 +111,7 @@ no_gh_path() {
 }
 
 @test "resolve-base: precedence - tier 1 wins over a conflicting local master branch" {
-  remote="$TEST_TEMP_DIR/remote"
-  git init -q --bare "$remote"
-  git -C "$remote" symbolic-ref HEAD refs/heads/main
-
-  repo="$TEST_TEMP_DIR/clone"
-  git clone -q "$remote" "$repo"
-  cd "$repo" || return 1
-  git commit -q --allow-empty -m init
-  git push -q origin HEAD:main -u
-  git remote set-head origin main
+  enter_main_default_clone
   git branch master
 
   run git symbolic-ref -q refs/remotes/origin/HEAD
