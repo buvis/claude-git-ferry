@@ -73,6 +73,14 @@ run_documented() {
   printf '%s' "$transcript"
 }
 
+# Unlike a bare [[ ]], a failing call ends the test on bash 3.2 too.
+contains() {
+  case "$1" in
+    *"$2"*) ;;
+    *) return 1 ;;
+  esac
+}
+
 no_marker() {
   case "$transcript" in
     *"$CRED"*) return 1 ;;
@@ -107,16 +115,16 @@ assert_synced() {
 
   export REFUSE=git-upload-pack
   run git ls-remote up
-  [[ "$output" == *"$CRED"* ]]
+  contains "$output" "$CRED"
   run_documented up
   no_marker
-  [[ "$failed" == *"git ls-remote "* ]]
-  [[ "$failed" == *"git fetch "* ]]
+  contains "$failed" "git ls-remote "
+  contains "$failed" "git fetch "
 
   export REFUSE=git-receive-pack
   run_documented up
   no_marker
-  [[ "$failed" == *"git push "* ]]
+  contains "$failed" "git push "
 }
 
 @test "catchup-upstream: a failed fetch fails its documented block, so an empty log is not taken for caught up" {
@@ -127,7 +135,7 @@ assert_synced() {
   export REFUSE=git-upload-pack
 
   run_documented up
-  [[ "$failed" == *"git fetch -- 'up'"* ]]
+  contains "$failed" "git fetch -- 'up'"
 }
 
 @test "catchup-upstream: a rejected push stays visible and the documented git commands leave origin as it is" {
@@ -136,9 +144,13 @@ assert_synced() {
   origin_tip="$(git -C remotes/me/tool.git rev-parse master)"
 
   run_documented up
-  [[ "$transcript" == *"[rejected]"* ]]
-  [[ "$failed" == "git merge -s ours "* ]]
+  contains "$transcript" "[rejected]"
+  # Only the push block failed.
+  contains "$failed" "git push "
+  [ "$(printf '%s' "$failed" | grep -c '^git ')" -eq 1 ]
   [ "$(git -C remotes/me/tool.git rev-parse master)" = "$origin_tip" ]
+  # The local sync merge is kept too.
+  [ "$(git rev-parse 'HEAD^2')" = "$(git rev-parse refs/remotes/up/trunk)" ]
   no_marker
 }
 

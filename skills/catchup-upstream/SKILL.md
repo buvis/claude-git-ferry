@@ -8,7 +8,7 @@ argument-hint: "[owner/repo or GitHub URL]"
 
 Review new upstream commits since last sync, selectively apply relevant changes, and **leave the fork no longer "behind" upstream on GitHub**.
 
-The closing merge with `-s ours` is mandatory: it advances the merge graph without altering the tree, so `git log HEAD..<remote>/<branch>` is empty afterward and GitHub stops counting the fork as behind. The merge graph itself records the reviewed point — no separate cursor file is needed.
+The closing merge with `-s ours` is mandatory: it advances the merge graph without altering the tree, so `HEAD` contains every upstream commit afterward and GitHub stops counting the fork as behind. The merge graph itself records the reviewed point — no separate cursor file is needed.
 
 ## Step 1 — Resolve upstream repo
 
@@ -64,7 +64,7 @@ git fetch -- '<remote>' 2>/dev/null &&
   git log --oneline 'HEAD..refs/remotes/<remote>/<branch>'
 ```
 
-If it exits 0 and prints nothing, report "No new upstream commits — already caught up" and stop.
+If it exits 0 and prints nothing, report "No new upstream commits — already caught up" and stop. When `git status -sb` shows commits ahead of origin, say also that they are not pushed, because an earlier sync can have stopped at the push.
 
 **First-run fallback:** If the list is huge (>50 commits), no `-s ours` merge has ever happened. Ask the user for a starting point (specific hash, "last 20", or "merge-base") and use that as the lower bound for review. The closing merge in Step 5 will still cover everything up to `<remote>/<branch>` HEAD.
 
@@ -111,7 +111,7 @@ git merge -s ours -m 'chore: merge <remote>/<branch> with -s ours strategy' 'ref
   git push --porcelain origin '<current-branch>' 2>/dev/null
 ```
 
-If the push prints a `[rejected]` or `[remote rejected]` line, stop, show it to the user and ask. Do not pull, rebase or merge origin on your own: after the `-s ours` merge, a rebase brings the skipped changes into the fork, and a merge can undo changes that origin already took. When `[rejected]` means that origin has newer commits, the safe way to propose is: drop the new merge commit, `git pull --rebase` from origin, then run Step 5 again.
+If the push prints a `[rejected]` or `[remote rejected]` line, stop, show it to the user and ask. Do not pull, rebase or merge origin on your own: after an `-s ours` merge, a rebase brings the skipped changes into the fork, and a merge can undo changes that origin already took.
 
 `-s ours` keeps our tree byte-identical (cherry-picks from Step 4 are preserved) while recording `<remote>/<branch>` as a parent. After the push, GitHub recognizes the fork as caught up.
 
@@ -133,7 +133,7 @@ Summarize:
 - Commits reviewed: N
 - Applied: list with short descriptions
 - Skipped: list with reasons
-- Merge commit: `<sha>` (pushed to `origin/<branch>`)
+- Merge commit: `<sha>` (pushed to `origin/<current-branch>`)
 - Confirmed caught up: the count of Step 6 is 0
 
 ## Edge cases
