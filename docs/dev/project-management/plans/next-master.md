@@ -26,7 +26,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   See `docs/dev/project-management/autopilot/reports/00010-related-context-relevance-v1-provider-blocker.md`.
   - [x] Verify the selected Qwen review route and record the implementation evidence.
   - [x] Rebuild the Task 2 review from its own commits and run it in a fresh session.
->>> - [ ] Fix the red CI: two resolve-base tests commit without a git identity (stub 00027)
+- [x] Fix the red CI: two resolve-base tests commit without a git identity (stub 00027)
   Evidence: CI run 52136019210 at `596ab98`, ubuntu job, tests 233 and 241 of 277: "Author
   identity unknown". `tests/resolve-base.bats` lines 40 and 117 commit in a fresh clone.
   The suite passes on this machine because a global git identity exists here.
@@ -42,7 +42,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Local, no git identity: 277 of 277 on bash 5.3 and on /bin/bash 3.2; plugin lint ok on both.
   Not on master yet: master stays red until PR 4 is merged.
   Done when: the CI run of the pushed fix is green on both systems.
-- [ ] Triage agoge 2026-12-25 and the held PRDs and stubs into backlog PRDs
+>>> - [ ] Triage agoge 2026-12-25 and the held PRDs and stubs into backlog PRDs
   Do both in one pass: they touch the same scripts. Then add one step here per PRD.
   Report: `docs/dev/project-management/audit-results/agoge-2026-12-25.md` (28 findings, none
   decided). Checked again on 2026-12-27, all four in code that is not released:
