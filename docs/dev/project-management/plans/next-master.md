@@ -81,6 +81,14 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   2026-12-25 and 2026-12-27). Start it in a Herdr tab through `~/bin/run-agent` (not tried).
   Pass: both runs print the take/skip table and end the turn. No cherry-pick, merge or push.
   Fail: write a PRD for a take/skip list argument (named in the Risk of PRD 00014).
+  Result 2026-12-28: pass, 2 of 2 (claude-sonnet-5-6, skill from this checkout at `ace9007`).
+  Both printed the table and ended the turn. The only ref that moved is `upstream/master` (fetch).
+  Record: the last entry of `docs/dev/project-management/audit-results/agoge-2026-12-11.md`.
+  Transcripts, ref snapshots, scripts: `docs/dev/tmp/sync-upstream-2026-12-28/` (not tracked).
+  Login that works: `hc run --bg --name NAME --cwd FORK -- bash SCRIPT`, where SCRIPT calls
+  `claude -p ... --plugin-dir <this checkout>`. The relay adds `~/bin/run-agent` itself.
+  Seen in both runs: Warden blocks `resolve-upstream-remote.sh` ("unknown command"). The model
+  then reads `git remote -v`, which does not remove a token from the URL (see PRD 00024).
 - [ ] Run one headless catchup on a branch over the line limit
   Why: PRD 00018 makes `branch-diff.sh` print `FULL_DIFF_OMITTED` for a large branch.
   No test shows that the model reads the marker and loads only the diffs it needs.
