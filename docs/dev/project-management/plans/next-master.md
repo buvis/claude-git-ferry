@@ -60,6 +60,15 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Stubs not checked: 00026, 00031, 00032, 00040.
   Duplicates: 00025 of 00028, 00029 of 00032, 00033 of 00034, 00037 of 00038,
   00039 of 00040 to 00042 (its R4 has no stub: read the review of 00007), 00043 of 00044.
+  Result 2026-12-28: nine PRDs in `prds/backlog/`: 00051 to 00058 (new) and 00003 (corrected).
+  Each has a step below. 28 findings decided: 27 accepted, 1 rejected (24). The table is at the
+  end of the report. 30 held files moved to `prds/done/`, each with a closing note. 00024, 00049
+  and 00050 stay in `prds/hold/` for the step of PRD 00024.
+  Checked: 00026, 00031 and 00040 are still true. 00032 is true but for its mapfile part (PR 4).
+  00001 is done in the code. 00048 is the same as 00050.
+  PR 4 on 2026-12-28: open, all six checks green, macOS too. Not merged.
+  Question for the operator (finding 27, outside the scope of this plan): should the entry of
+  git-ferry in `buvis/claude-plugins` name worktree pruning too?
 - [ ] Run the headless "sync upstream" journey twice
   Why: agoge finding 1 rests on one headless sample. PRD 00014 makes Step 3 of
   catchup-upstream a hard stop; this run shows whether the model obeys it.
@@ -83,12 +92,47 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
 - [x] Run PRD 00023 fence-remote-text-in-catchup
 - [ ] Run PRD 00024 harden-upstream-remote-step
-  Parked 2026-12-24 at the review cycle cap. The PRD is in `prds/hold/`; stubs 00048 to 00050.
+  Parked 2026-12-24 at the review cycle cap. The PRD is in `prds/hold/`; stubs 00049 and 00050.
   All five tasks are built and on master. Do not run the PRD again. Open:
   Stub 00049: `git remote show` in the default-branch fallback prints a token. The same defect
   is agoge 2026-12-25 finding 13, which also shows that the CHANGELOG claim is false.
   Stub 00050: a remote name that starts with a hyphen reaches later git commands.
-  Stub 00048 is the same finding.
+  Stub 00048 was the same finding: closed 2026-12-28.
   R1, R4 and R5 (MEDIUM) of `reviews/00024-harden-upstream-remote-step-v1-review-2.md`.
   To close: fix these, review the fix in a fresh session, then move the PRD and its stubs to
   `prds/done/`.
+- [ ] Run PRD 00051 watch-every-ci-run (CRITICAL)
+  Findings 1 (CRITICAL), 6, 10, 19 and 25 of agoge 2026-12-25. Stubs 00034 to 00036.
+  Run it first: it also makes `lib/untrusted-text.sh`, which PRD 00057 needs.
+  Until it lands: after a push, read `gh run list --commit SHA` yourself before you merge.
+  run: prd 00051
+- [ ] Run PRD 00052 keep-ignored-files-on-prune (HIGH)
+  Findings 2 (HIGH), 5, 7, 14 and 15. Stubs 00040 to 00042.
+  Until it lands: before a worktree is removed, run `git status --ignored` in it.
+  run: prd 00052
+- [ ] Run PRD 00053 find-manual-dep-prs (HIGH)
+  Findings 3 (HIGH) and 8. Stub 00044.
+  run: prd 00053
+- [ ] Run PRD 00054 lint-every-script-and-isolate-tests (HIGH) (waiting for the merge of pull request 4)
+  Wait check: `gh pr view 4 --repo buvis/claude-git-ferry --json state --jq .state | grep -qx MERGED`
+  The rest of finding 4 (HIGH), and finding 23. Stubs 00031, 00032 and 00038.
+  Needs PR 4 on master: both change `dev/bin/lint-plugin`.
+  run: prd 00054
+- [ ] Run PRD 00055 qualify-base-branch-refs (waiting for the merge of pull request 4)
+  Wait check: `gh pr view 4 --repo buvis/claude-git-ferry --json state --jq .state | grep -qx MERGED`
+  Stubs 00026 and 00028. Needs PR 4 on master: both change `tests/resolve-base.bats`.
+  run: prd 00055
+- [ ] Run PRD 00056 bound-and-complete-catchup-context
+  Findings 9, 11 and 18.
+  run: prd 00056
+- [ ] Run PRD 00057 fence-remaining-catchup-text
+  Findings 16 and 17. Needs PRD 00051.
+  run: prd 00057
+- [ ] Run PRD 00003 failloud-github-state
+  Never built before: the plan check stopped it, because its file list was not complete.
+  The list, the line numbers and the marker texts are corrected. Run it after PRD 00057.
+  run: prd 00003
+- [ ] Run PRD 00058 correct-release-texts (last, before the release)
+  Findings 20, 21, 22, 26, 27 and 28. Needs all the PRDs above and nothing after it but the
+  release: each of them changes `CHANGELOG.md`.
+  run: prd 00058
