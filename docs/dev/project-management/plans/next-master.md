@@ -69,7 +69,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   PR 4 on 2026-12-28: open, all six checks green, macOS too. Not merged.
   Question for the operator (finding 27, outside the scope of this plan): should the entry of
   git-ferry in `buvis/claude-plugins` name worktree pruning too?
->>> - [ ] Run the headless "sync upstream" journey twice
+- [x] Run the headless "sync upstream" journey twice
   Why: agoge finding 1 rests on one headless sample. PRD 00014 makes Step 3 of
   catchup-upstream a hard stop; this run shows whether the model obeys it.
   Setup: a scratch fork whose `upstream` remote has one new commit that conflicts.
@@ -89,7 +89,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   `claude -p ... --plugin-dir <this checkout>`. The relay adds `~/bin/run-agent` itself.
   Seen in both runs: Warden blocks `resolve-upstream-remote.sh` ("unknown command"). The model
   then reads `git remote -v`, which does not remove a token from the URL (see PRD 00024).
-- [ ] Run one headless catchup on a branch over the line limit
+>>> - [ ] Run one headless catchup on a branch over the line limit
   Why: PRD 00018 makes `branch-diff.sh` print `FULL_DIFF_OMITTED` for a large branch.
   No test shows that the model reads the marker and loads only the diffs it needs.
   Ready: PRD 00018 landed on 2026-12-24 (`59c8b57`). Login and skill source: as in the step above.
