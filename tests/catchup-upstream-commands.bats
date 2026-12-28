@@ -57,7 +57,7 @@ documented_blocks() {
     /^```$/ { if (on && block ~ /^git /) printf "%s\036", block; on = 0 }
     on { block = block $0 "\n" }
   ' "$SKILL" |
-    sed "s/<remote>/$1/g; s/<branch>/trunk/g; s/<current-branch>/master/g"
+    sed "s/<remote>/$1/g; s/<branch>/trunk/g; s/<current-branch>/$(git branch --show-current)/g"
 }
 
 # Run each block as one call. $transcript holds what an agent would see, $failed
@@ -87,7 +87,7 @@ assert_synced() {
   # The last documented command counts the commits still missing.
   [ "$output" = "0" ]
   [ "$(git rev-list --count "HEAD..refs/remotes/$1/trunk")" -eq 0 ]
-  [ "$(git rev-parse HEAD)" = "$(git -C remotes/me/tool.git rev-parse master)" ]
+  [ "$(git rev-parse HEAD)" = "$(git -C remotes/me/tool.git rev-parse "$(git branch --show-current)")" ]
   [ ! -e acme ]
 }
 
@@ -111,12 +111,12 @@ assert_synced() {
   run_documented up
   no_marker
   [[ "$failed" == *"git ls-remote "* ]]
-  [[ "$failed" == *"git fetch origin"* ]]
+  [[ "$failed" == *"git fetch "* ]]
 
   export REFUSE=git-receive-pack
   run_documented up
   no_marker
-  [ "$(printf '%s' "$failed" | grep -c 'git push ')" -eq 2 ]
+  [[ "$failed" == *"git push "* ]]
 }
 
 @test "catchup-upstream: a failed fetch fails its documented block, so an empty log is not taken for caught up" {
@@ -130,24 +130,33 @@ assert_synced() {
   [[ "$failed" == *"git fetch -- 'up'"* ]]
 }
 
-@test "catchup-upstream: after a rejected push the documented git commands keep origin's commit and do not publish a skipped upstream change" {
+@test "catchup-upstream: a rejected push stays visible and the documented git commands leave origin as it is" {
   make_fork up
   add_commit me master
+  origin_tip="$(git -C remotes/me/tool.git rev-parse master)"
 
   run_documented up
   [[ "$transcript" == *"[rejected]"* ]]
-  # Only the first push failed.
   [[ "$failed" == "git merge -s ours "* ]]
-  [ "$(printf '%s' "$failed" | grep -c 'git push ')" -eq 1 ]
+  [ "$(git -C remotes/me/tool.git rev-parse master)" = "$origin_tip" ]
   no_marker
-  assert_synced up
-  [ "$(git -C remotes/me/tool.git ls-tree --name-only master)" = "me" ]
 }
 
-@test "catchup-upstream: the documented git commands quote a remote name and never read it as an option" {
-  # The skill refuses the dollar sign before this; the quoting is the second guard.
+@test "catchup-upstream: an upstream tag named like the tracking branch does not hide new commits" {
+  make_fork up
+  git -C remotes/acme/tool.git update-ref refs/tags/up/trunk "$(git rev-parse HEAD)"
+
+  run_documented up
+  git rev-parse -q --verify refs/tags/up/trunk
+  [ -z "$failed" ]
+  assert_synced up
+}
+
+@test "catchup-upstream: the documented git commands quote the names of the remote and the current branch, and never read one as an option" {
+  # The skill refuses a dollar sign before this; the quoting is the second guard.
   # Not "--all": without its "--", "git fetch --all" would call itself forever.
   make_fork '--no-tags$x'
+  git checkout -q -b 'work$y'
 
   run_documented '--no-tags$x'
   [ -z "$failed" ]

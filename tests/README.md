@@ -198,9 +198,10 @@ Branches (20 total):
 `tests/catchup-upstream-commands.bats` adds no row. It runs each fenced git
 block of `skills/catchup-upstream/SKILL.md` as one call, through a fake ssh. No
 block may print a token held in a remote URL, also when the remote refuses the
-login. A failed fetch must fail its block. After a rejected push, the commit on
-origin stays and a skipped upstream change is not published. A remote name with a
-leading hyphen and a dollar sign must reach git as a name (the skill refuses the
+login. A failed fetch must fail its block. A rejected push must stay visible and
+leave origin as it is. An upstream tag named like the tracking branch must not
+hide new commits. A remote name with a leading hyphen and a dollar sign, and a
+current branch with a dollar sign, must reach git as names (the skill refuses the
 dollar sign earlier; the quoting is the second guard). Commands inside sentences
 and tables are not run.
 
