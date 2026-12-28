@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **catchup-upstream**: the upstream sync no longer prints a token in a remote URL, not even when a fetch or a push fails, and an argument that is not a GitHub owner/repo (including a leading-hyphen owner or a second argument) is refused
+- **catchup-upstream**: the upstream sync no longer prints a token in a remote URL, not even when a fetch or a push fails or git warns about credentials in a URL, and an argument that is not a GitHub owner/repo (including a leading-hyphen owner or a second argument) is refused
 - **catchup-upstream**: a remote name that starts with a hyphen no longer reaches git as an option, and shell syntax in a remote, branch or file name is not run
 - **catchup-upstream**: when origin rejects the push, the skill stops and asks instead of rebasing, because the rebase put the changes that you skipped into your fork
 - **catchup-upstream**: an upstream tag or a local branch named like the upstream tracking branch no longer hides new upstream commits

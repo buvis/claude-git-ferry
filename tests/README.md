@@ -181,12 +181,12 @@ Branches (20 total):
 | 7 | More than one argument - exit 2 | `resolve-upstream-remote: more than one argument is refused before git runs` | yes |
 | 8 | Argument is not a GitHub owner/repo or URL - exit 2 | `resolve-upstream-remote: an owner with shell syntax is refused and no remote is added`, `resolve-upstream-remote: an owner that starts with a hyphen is refused before git runs` | yes |
 | 9 | With an argument, the repo has no remote - the empty line is skipped | `resolve-upstream-remote: an owner with a hyphen after its first character is accepted` | yes |
-| 10 | With an argument, `git remote get-url` fails - exit 1 with no result | `resolve-upstream-remote: a failing get-url with an argument fails and prints no result`, `resolve-upstream-remote: one unreadable remote fails the run even if a later one matches` | yes |
+| 10 | With an argument, `git remote get-url` fails - exit 1 with no result, git's own message hidden | `resolve-upstream-remote: a failing get-url with an argument fails and prints no result`, `resolve-upstream-remote: git's warning about credentials in a URL does not print a token`, `resolve-upstream-remote: one unreadable remote fails the run even if a later one matches` | yes |
 | 11 | With an argument, a remote already points at the repo - it is reported, exit 0 | `resolve-upstream-remote: a remote that already points at the repo is reused` | yes |
 | 12 | With an argument, no remote matches and a remote named after the owner exists - exit 1 | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner` | yes |
 | 13 | With an argument, no remote matches and the owner's name is free - the remote is added, exit 0 | `resolve-upstream-remote: a valid owner/repo adds a remote named after the owner` | yes |
 | 14 | With no argument, the repo has no remote - the empty line is skipped | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
-| 15 | With no argument, `git remote get-url` fails - exit 1 with no result | `resolve-upstream-remote: a failing get-url with no argument fails and prints no result` | yes |
+| 15 | With no argument, `git remote get-url` fails - exit 1 with no result, git's own message hidden | `resolve-upstream-remote: a failing get-url with no argument fails and prints no result`, `resolve-upstream-remote: git's warning about credentials in a URL does not print a token` | yes |
 | 16 | With no argument, `origin` is listed but is not a candidate | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
 | 17 | With no argument, a remote other than `origin` is a candidate | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used` | yes |
 | 18 | With no argument, the candidate count is not 1 - remotes are listed, exit 3 | `resolve-upstream-remote: with no argument and one non-origin remote, that remote is used`, `resolve-upstream-remote: with no argument and two non-origin remotes, exit 3 lists both` | yes |
@@ -198,12 +198,13 @@ Branches (20 total):
 `tests/catchup-upstream-commands.bats` adds no row. It runs each fenced git
 block of `skills/catchup-upstream/SKILL.md` as one call, through a fake ssh. No
 block may print a token held in a remote URL, also when the remote refuses the
-login. A failed fetch must fail its block. A rejected push must stay visible and
-leave origin as it is. An upstream tag named like the tracking branch must not
-hide new commits. A remote name with a leading hyphen and a dollar sign, and a
-current branch with a dollar sign, must reach git as names (the skill refuses the
-dollar sign earlier; the quoting is the second guard). Commands inside sentences
-and tables are not run.
+login, or when git warns about credentials in a URL. A failed fetch must fail its
+block. A rejected push must stay visible and leave origin as it is, and the next
+sync must count the local commits as not pushed. An upstream tag named like the
+tracking branch must not hide new commits. A remote name with a leading hyphen
+and a dollar sign, and a current branch with a dollar sign, must reach git as
+names (the skill refuses the dollar sign earlier; the quoting is the second
+guard). Commands inside sentences and tables are not run.
 
 ---
 

@@ -53,7 +53,7 @@ git ls-remote --symref -- '<remote>' HEAD 2>/dev/null
 
 and read the branch from the line `ref: refs/heads/<branch>` that ends in `HEAD`. If the command succeeds without such a line, ask the user for the branch.
 
-Every git command that contacts a remote needs `2>/dev/null`, because git's error can print the token of the remote URL. When such a command exits non-zero, stop, and tell the user to run it without `2>/dev/null` in their own terminal to see why. For a push that origin rejects, see Step 5.
+Every git command that contacts a remote needs `2>/dev/null`, because git's error can print the token of the remote URL. When such a command exits non-zero, stop, and tell the user to run it without `2>/dev/null` in their own terminal to see why. For a push that origin rejects, see Step 5. Plain `git status`, and `git commit` with nothing staged, can print the token too: use `git status --porcelain`, and stage before you commit.
 
 Use whatever branch upstream considers default (usually `main` or `master`). The name printed is `<branch>` in the later steps.
 
@@ -64,7 +64,13 @@ git fetch -- '<remote>' 2>/dev/null &&
   git log --oneline 'HEAD..refs/remotes/<remote>/<branch>'
 ```
 
-If it exits 0 and prints nothing, report "No new upstream commits — already caught up" and stop. When `git status -sb` shows commits ahead of origin, say also that they are not pushed, because an earlier sync can have stopped at the push.
+If it exits 0 and prints nothing, there is nothing to review. An earlier sync can have stopped at the push, so check that first:
+
+```bash
+git rev-list --count 'refs/remotes/origin/<current-branch>..HEAD'
+```
+
+Then report "No new upstream commits — already caught up" and stop. If the count is not 0, or the command fails because origin has no such branch, say also that the local commits are not pushed.
 
 **First-run fallback:** If the list is huge (>50 commits), no `-s ours` merge has ever happened. Ask the user for a starting point (specific hash, "last 20", or "merge-base") and use that as the lower bound for review. The closing merge in Step 5 will still cover everything up to `<remote>/<branch>` HEAD.
 

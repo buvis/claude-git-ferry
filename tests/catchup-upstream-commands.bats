@@ -37,8 +37,11 @@ STUB
   chmod +x ssh-stub
   export GIT_SSH_COMMAND="$TEST_TEMP_DIR/ssh-stub" GIT_SSH_VARIANT=simple
 
-  git remote add origin "ssh://someone:${CRED}${AT}github.com/me/tool.git"
-  git remote add -- "$1" "ssh://someone:${CRED}${AT}github.com/acme/tool.git"
+  git remote add origin "ssh://${CRED}:x${AT}github.com/me/tool.git"
+  git remote add -- "$1" "ssh://${CRED}:x${AT}github.com/acme/tool.git"
+  git fetch -q origin
+  # With this setting git also warns, and the warning holds the user part.
+  git config transfer.credentialsInUrl warn
 }
 
 # Give branch $2 of the repo of owner $1 a commit that adds a file named $1.
@@ -152,6 +155,11 @@ assert_synced() {
   # The local sync merge is kept too.
   [ "$(git rev-parse 'HEAD^2')" = "$(git rev-parse refs/remotes/up/trunk)" ]
   no_marker
+
+  # The next sync finds nothing new, but counts the merge and the upstream
+  # commit as not pushed. The branch tracks no remote here.
+  run_documented up
+  contains "$transcript" "git rev-list --count 'refs/remotes/origin/master..HEAD'"$'\n2\n'
 }
 
 @test "catchup-upstream: an upstream tag named like the tracking branch does not hide new commits" {
@@ -169,8 +177,10 @@ assert_synced() {
   # Not "--all": without its "--", "git fetch --all" would call itself forever.
   make_fork '--no-tags$x'
   git checkout -q -b 'work$y'
+  git push -q origin 'work$y' 2>/dev/null
 
   run_documented '--no-tags$x'
   [ -z "$failed" ]
   assert_synced '--no-tags$x'
+  [ "$(git log -1 --format=%s)" = 'chore: merge --no-tags$x/trunk with -s ours strategy' ]
 }

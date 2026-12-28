@@ -174,6 +174,27 @@ assert_result() {
   no_marker
 }
 
+@test "resolve-upstream-remote: git's warning about credentials in a URL does not print a token" {
+  # git hides the password there but prints the user, and GitHub takes a token
+  # as the user.
+  git remote add up "https://${CRED}:x-oauth-basic${AT}github.com/acme/tool.git"
+  git config transfer.credentialsInUrl warn
+
+  for arg in '' acme/tool; do
+    resolve ${arg:+"$arg"}
+    assert_result up https://github.com/acme/tool.git acme/tool
+    [ -z "$err" ]
+  done
+
+  git config transfer.credentialsInUrl die
+  for arg in '' acme/tool new/tool; do
+    resolve ${arg:+"$arg"}
+    [ "$status" -eq 1 ]
+    [ -z "$output" ]
+    [ "$err" = 'ERROR: git cannot read the URL of remote up. To see why, run this in your own terminal: git remote get-url -- up' ]
+  done
+}
+
 @test "resolve-upstream-remote: with no argument and one non-origin remote, that remote is used" {
   # No remote at all, then only origin: nothing to pick.
   resolve
@@ -246,6 +267,7 @@ break_get_url() {
 case " \$* " in
   *" remote get-url "*"$1 "*)
     echo "https://someone:${CRED}${AT}github.com/acme/tool.git"
+    echo "fatal: https://someone:${CRED}${AT}github.com/acme/tool.git" >&2
     exit 2 ;;
 esac
 exec "$real_git" "\$@"

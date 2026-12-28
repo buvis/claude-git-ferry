@@ -8,6 +8,15 @@ set -euo pipefail
 trap 'exit 1' ERR
 shopt -s nocasematch
 
+# Print the URL of remote $1. git's own message can hold userinfo
+# (transfer.credentialsInUrl), so it is replaced.
+url_of() {
+  git remote get-url -- "$1" 2>/dev/null || {
+    printf 'ERROR: git cannot read the URL of remote %s. To see why, run this in your own terminal: git remote get-url -- %q\n' "$1" "$1" >&2
+    exit 1
+  }
+}
+
 # Remove the userinfo part. Cuts up to the last "@", so a password that holds
 # "@" or "/" cannot survive.
 redact() {
@@ -56,7 +65,7 @@ if [ $# -gt 0 ]; then
   while IFS= read -r name; do
     [ -n "$name" ] || continue
     # Read in the main shell, so that a failing get-url ends the script.
-    raw="$(git remote get-url -- "$name")"
+    raw="$(url_of "$name")"
     slug="$(slug_of "$raw" "$github")"
     if [[ $slug == "$wanted" ]]; then
       report "$name" "$(redact "$raw")" "$slug"
@@ -81,7 +90,7 @@ others=0
 remotes="$(git remote)"
 while IFS= read -r name; do
   [ -n "$name" ] || continue
-  raw="$(git remote get-url -- "$name")"
+  raw="$(url_of "$name")"
   url="$(redact "$raw")"
   listing+="$name $url"$'\n'
   if [ "$name" != origin ]; then
