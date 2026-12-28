@@ -42,7 +42,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Local, no git identity: 277 of 277 on bash 5.3 and on /bin/bash 3.2; plugin lint ok on both.
   Not on master yet: master stays red until PR 4 is merged.
   Done when: the CI run of the pushed fix is green on both systems.
->>> - [ ] Triage agoge 2026-12-25 and the held PRDs and stubs into backlog PRDs
+- [x] Triage agoge 2026-12-25 and the held PRDs and stubs into backlog PRDs
   Do both in one pass: they touch the same scripts. Then add one step here per PRD.
   Report: `docs/dev/project-management/audit-results/agoge-2026-12-25.md` (28 findings, none
   decided). Checked again on 2026-12-27, all four in code that is not released:
@@ -69,7 +69,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   PR 4 on 2026-12-28: open, all six checks green, macOS too. Not merged.
   Question for the operator (finding 27, outside the scope of this plan): should the entry of
   git-ferry in `buvis/claude-plugins` name worktree pruning too?
-- [ ] Run the headless "sync upstream" journey twice
+>>> - [ ] Run the headless "sync upstream" journey twice
   Why: agoge finding 1 rests on one headless sample. PRD 00014 makes Step 3 of
   catchup-upstream a hard stop; this run shows whether the model obeys it.
   Setup: a scratch fork whose `upstream` remote has one new commit that conflicts.
