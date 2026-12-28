@@ -33,11 +33,11 @@ It prints three lines:
 When it exits with an error instead:
 - Exit 1: a remote named after the owner points elsewhere, or git failed. Show the user the printed error and stop.
 - Exit 2: tell the user the argument is not a GitHub repo and stop.
-- Exit 3 with a remote other than `origin` in the printed list: show the list and ask. Use the chosen remote's name as `<remote>` and treat `REPO=` as empty, because a listed URL does not prove the host. Do not run the script again.
-- Exit 3 with no remote other than `origin`: ask for the upstream `owner/repo` or GitHub URL, and start Step 1 again with it.
+- Exit 3 with a remote other than `origin` in the printed list: show the list and ask. Use the chosen remote's name as `<remote>` and treat `REPO=` as empty, because a listed URL does not prove the host. Do not run the script again for it.
+- Exit 3 with no remote other than `origin`, or the user says that none of them is the upstream: ask for the upstream `owner/repo` or GitHub URL, and start Step 1 again with it.
 - The script does not run at all: tell the user and stop. Do not read the remote URLs in another way, because that can print a token.
 
-A name can hold shell syntax too. If `<remote>`, or later `<branch>`, holds a character outside letters, digits, ".", "_", "-" and "/", run no command with it and tell the user.
+A name can hold shell syntax too. If `<remote>`, or later `<branch>`, holds a character outside letters, digits, ".", "_", "-" and "/", do not put it in a command, and tell the user.
 
 ### Determine the default branch
 
@@ -53,18 +53,18 @@ git ls-remote --symref -- '<remote>' HEAD 2>/dev/null
 
 and read the branch from the line `ref: refs/heads/<branch>` that ends in `HEAD`. If the command succeeds without such a line, ask the user for the branch.
 
-Every git command that contacts a remote needs `2>/dev/null`, because git's error can print the token of the remote URL. If such a command fails, stop, and tell the user to run it without `2>/dev/null` in their own terminal to see why.
+Every git command that contacts a remote needs `2>/dev/null`, because git's error can print the token of the remote URL. When such a command exits non-zero, stop, and tell the user to run it without `2>/dev/null` in their own terminal to see why. The one exception is a push that origin rejects, see Step 5.
 
 Use whatever branch upstream considers default (usually `main` or `master`). The name printed is `<branch>` in the later steps.
 
 ## Step 2 — Fetch and find new commits
 
 ```bash
-git fetch -- '<remote>' 2>/dev/null
-git log --oneline 'HEAD..<remote>/<branch>'
+git fetch -- '<remote>' 2>/dev/null &&
+  git log --oneline 'HEAD..<remote>/<branch>'
 ```
 
-If empty, report "No new upstream commits — already caught up" and stop.
+If it exits 0 and prints nothing, report "No new upstream commits — already caught up" and stop.
 
 **First-run fallback:** If the list is huge (>50 commits), no `-s ours` merge has ever happened. Ask the user for a starting point (specific hash, "last 20", or "merge-base") and use that as the lower bound for review. The closing merge in Step 5 will still cover everything up to `<remote>/<branch>` HEAD.
 
@@ -76,7 +76,7 @@ For each new commit (oldest first):
 
 1. Show the diff: `git show <hash> --stat` then `git show <hash>` for the full diff
 2. Assess relevance:
-   - Does it touch files/areas we've modified? Check with `git log --oneline --all -- <changed-files>` on our side
+   - Does it touch files/areas we've modified? Check with `git log --oneline --all -- '<changed-file>'` on our side; leave out a path that holds a `'`
    - Bugfixes are usually worth taking; features depend on direction; refactors may conflict
    - Would it conflict with our changes? Look at overlap in modified files and logic
 3. Classify as **take** (apply), **skip** (not relevant or conflicts with our direction), or **ask** (needs user judgment)
@@ -107,11 +107,19 @@ Run this step only after the user has replied to the Step 3 table.
 This step is required even if zero commits were taken. It is what makes the fork no longer "behind" on GitHub.
 
 ```bash
-git merge -s ours -m 'chore: merge <remote>/<branch> with -s ours strategy' -- '<remote>/<branch>'
-git push --porcelain origin <current-branch> 2>/dev/null
+git merge -s ours -m 'chore: merge <remote>/<branch> with -s ours strategy' -- '<remote>/<branch>' &&
+  git push --porcelain origin <current-branch> 2>/dev/null
 ```
 
-A push that origin refuses still prints its `[rejected]` or `[remote rejected]` line; see Edge cases.
+A `[rejected]` line means that origin has commits that the fork lacks. Only then, merge them and push again:
+
+```bash
+git fetch origin 2>/dev/null &&
+  git merge --no-edit origin/<current-branch> &&
+  git push --porcelain origin <current-branch> 2>/dev/null
+```
+
+Do not rebase here: a rebase replays the upstream commits that the user skipped, and the push then publishes them. If this fails too, or a push prints `[remote rejected]`, stop and ask the user.
 
 `-s ours` keeps our tree byte-identical (cherry-picks from Step 4 are preserved) while recording `<remote>/<branch>` as a parent. After the push, GitHub recognizes the fork as caught up.
 
@@ -145,5 +153,5 @@ Summarize:
 | Cherry-pick conflicts | Abort, adapt manually, or ask user |
 | Dirty working tree at Step 5 | Stop and ask user to commit/stash before merging |
 | Detached HEAD at Step 5 | Stop and ask user to check out a branch |
-| Push rejected (non-fast-forward on origin) | Pull `--rebase`, retry; if still failing, ask user |
+| Push rejected (non-fast-forward on origin) | Merge origin and push again as in Step 5, never rebase; if still failing, ask user |
 | Not actually a fork (just tracking a repo) | Step 5 still works; the merge keeps history linked even without GitHub fork-tracking |
