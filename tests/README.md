@@ -197,8 +197,9 @@ Branches (20 total):
 
 `tests/catchup-upstream-commands.bats` adds no row. It runs the git commands of
 `skills/catchup-upstream/SKILL.md` as documented, through a fake ssh: none may
-print a token held in a remote URL, and all must take a remote name that starts
-with a hyphen.
+print a token held in a remote URL, also when the remote refuses the login, a
+rejected push must stay visible, and all must take a remote name with a leading
+hyphen and a dollar sign.
 
 ---
 

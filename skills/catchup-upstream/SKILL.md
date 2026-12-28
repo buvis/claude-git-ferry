@@ -37,6 +37,8 @@ When it exits with an error instead:
 - Exit 3 with no remote other than `origin`: ask for the upstream `owner/repo` or GitHub URL, and start Step 1 again with it.
 - The script does not run at all: tell the user and stop. Do not read the remote URLs in another way, because that can print a token.
 
+A name can hold shell syntax too. If `<remote>`, or later `<branch>`, holds a character outside letters, digits, ".", "_", "-" and "/", run no command with it and tell the user.
+
 ### Determine the default branch
 
 ```bash
@@ -46,17 +48,19 @@ gh repo view <owner>/<repo> --json defaultBranchRef -q .defaultBranchRef.name
 `<owner>/<repo>` is the value of the `REPO=` line from Step 1. If it is empty (not on github.com, or a remote chosen after exit 3), skip this command. If you skipped it, or it exits non-zero or prints nothing (gh missing or unauthenticated), run, with no pipe:
 
 ```bash
-git ls-remote --symref -- '<remote>' HEAD
+git ls-remote --symref -- '<remote>' HEAD 2>/dev/null
 ```
 
-and read the branch from the line `ref: refs/heads/<branch>` that ends in `HEAD`. With no such line, ask the user for the branch.
+and read the branch from the line `ref: refs/heads/<branch>` that ends in `HEAD`. If the command succeeds without such a line, ask the user for the branch.
+
+Every git command that contacts a remote needs `2>/dev/null`, because git's error can print the token of the remote URL. If such a command fails, stop, and tell the user to run it without `2>/dev/null` in their own terminal to see why.
 
 Use whatever branch upstream considers default (usually `main` or `master`). The name printed is `<branch>` in the later steps.
 
 ## Step 2 — Fetch and find new commits
 
 ```bash
-git fetch -- '<remote>'
+git fetch -- '<remote>' 2>/dev/null
 git log --oneline 'HEAD..<remote>/<branch>'
 ```
 
@@ -104,8 +108,10 @@ This step is required even if zero commits were taken. It is what makes the fork
 
 ```bash
 git merge -s ours -m 'chore: merge <remote>/<branch> with -s ours strategy' -- '<remote>/<branch>'
-git push origin <current-branch>
+git push --porcelain origin <current-branch> 2>/dev/null
 ```
+
+A push that origin refuses still prints its `[rejected]` or `[remote rejected]` line; see Edge cases.
 
 `-s ours` keeps our tree byte-identical (cherry-picks from Step 4 are preserved) while recording `<remote>/<branch>` as a parent. After the push, GitHub recognizes the fork as caught up.
 
