@@ -32,16 +32,15 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   The suite passes on this machine because a global git identity exists here.
   Fix: as stub 00027 says (seed the bare remote from the fixture repo, then clone it).
   Look for the same pattern in the other bats files.
-  macOS has no result yet: GitHub had no free runner on 2026-12-27 and cancelled the job of
-  runs 52136019210 and 52136378673. Agents cannot restart a run (token without that access);
-  the push of the fix starts a new one. Agoge finding 12 expects failures there (bash 3.2).
-  "Lint plugin packaging" did not run in CI: the bats failure skipped it.
-  State 2026-12-27: PR 4 (`bugfix/resolve-base-git-identity`, `637e74a`), not merged. It also
+  GitHub often has no free macOS runner and cancels the job. Agents can restart it since
+  2026-12-28 (token has Actions write): `gh api -X POST repos/OWNER/REPO/actions/runs/ID/rerun-failed-jobs`.
+  State 2026-12-28: PR 4 (`bugfix/resolve-base-git-identity`, `637e74a`), not merged. It also
   fixes the bash 3.2 failures (agoge finding 12) and SC2337 in lint-plugin (part of finding 4).
-  Runs 52146695962 and 52146710917: ubuntu green, plugin lint included. macOS: both jobs
-  cancelled before a runner started them, so there is still no macOS result.
+  Push run 52146695962 (attempt 2) at `637e74a`: green on both systems, 277 of 277 on each.
+  Plugin lint green on ubuntu; ci.yml skips it on macOS by design.
+  PR run 52146710917: ubuntu green, macOS cancelled twice (no runner), restarted again.
   Local, no git identity: 277 of 277 on bash 5.3 and on /bin/bash 3.2; plugin lint ok on both.
-  To close: get a macOS result for PR 4 (re-run the cancelled jobs when runners are free).
+  Not on master yet: master stays red until PR 4 is merged.
   Done when: the CI run of the pushed fix is green on both systems.
 - [ ] Triage agoge 2026-12-25 and the held PRDs and stubs into backlog PRDs
   Do both in one pass: they touch the same scripts. Then add one step here per PRD.
