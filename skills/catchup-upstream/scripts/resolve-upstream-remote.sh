@@ -2,8 +2,10 @@
 # Picks or adds the upstream remote of a fork.
 # Usage: resolve-upstream-remote.sh [OWNER/REPO | GitHub URL]
 # stdout: REMOTE=, URL=, REPO= (empty when not on github.com)
-# Exit: 0 ok, 1 remote name taken, 2 bad argument, 3 cannot pick (lists remotes).
+# Exit: 0 ok, 1 remote name taken or git failed, 2 bad argument, 3 cannot pick (lists remotes).
 set -euo pipefail
+# git's own statuses overlap with these: get-url exits 2 for a missing remote.
+trap 'exit 1' ERR
 shopt -s nocasematch
 
 # Remove the userinfo part. Cuts up to the last "@", so a password that holds

@@ -178,9 +178,11 @@ assert_result() {
   # No remote at all, then only origin: nothing to pick.
   resolve
   [ "$status" -eq 3 ]
+  [ -z "$output" ]
   git remote add origin https://github.com/me/tool.git
   resolve
   [ "$status" -eq 3 ]
+  [ "$output" = "origin https://github.com/me/tool.git" ]
 
   git remote add up https://github.com/acme/tool.git
   resolve
@@ -234,7 +236,8 @@ log_git_calls() {
 }
 
 # Put a git on PATH whose "remote get-url" fails for the remote named $1
-# (every remote if $1 is empty). It prints a URL with userinfo before failing.
+# (every remote if $1 is empty). It prints a URL with userinfo before failing
+# with 2: git's status for a missing remote, the script's for a bad argument.
 break_get_url() {
   real_git="$(command -v git)"
   make_stub_path
@@ -243,7 +246,7 @@ break_get_url() {
 case " \$* " in
   *" remote get-url "*"$1 "*)
     echo "https://someone:${CRED}${AT}github.com/acme/tool.git"
-    exit 128 ;;
+    exit 2 ;;
 esac
 exec "$real_git" "\$@"
 STUB
@@ -251,7 +254,7 @@ STUB
 }
 
 assert_failed_without_result() {
-  [ "$status" -ne 0 ]
+  [ "$status" -eq 1 ]
   [ "$(printf '%s\n' "$output" | grep -cE '^(REMOTE|URL|REPO)=')" -eq 0 ]
   no_marker
 }
@@ -321,6 +324,54 @@ assert_refused() {
 
   resolve acme/tool
   assert_failed_without_result
+}
+
+@test "resolve-upstream-remote: a git failure exits 1, never with the status of a bad argument" {
+  # A key in the global config makes git list a remote that the repo lacks;
+  # get-url then exits 2.
+  printf '[remote "ghost"]\n\tprune = true\n' >global-config
+  export GIT_CONFIG_GLOBAL="$TEST_TEMP_DIR/global-config"
+  git remote add up https://github.com/acme/tool.git
+  run git remote get-url -- ghost
+  [ "$status" -eq 2 ]
+
+  resolve
+  assert_failed_without_result
+  [ -n "$err" ]
+  resolve acme/tool
+  assert_failed_without_result
+  [ -n "$err" ]
+  export GIT_CONFIG_GLOBAL=/dev/null
+
+  # git cannot write the new remote to a locked config.
+  touch .git/config.lock
+  resolve other/thing
+  assert_failed_without_result
+  [ -n "$err" ]
+  rm .git/config.lock
+
+  # Outside a repository git exits 128.
+  mv .git not-a-repo
+  resolve
+  assert_failed_without_result
+  resolve acme/tool
+  assert_failed_without_result
+}
+
+@test "resolve-upstream-remote: an existing remote whose name starts with a hyphen is reported by that name" {
+  git remote add -- --all https://github.com/acme/tool.git
+
+  resolve
+  assert_result --all https://github.com/acme/tool.git acme/tool
+  resolve acme/tool
+  assert_result --all https://github.com/acme/tool.git acme/tool
+}
+
+@test "resolve-upstream-remote: a URL that shows github.com only after redaction has no REPO" {
+  git remote add trap "https://other.host/x${AT}github.com/trap/tool"
+
+  resolve
+  assert_result trap https://github.com/trap/tool ""
 }
 
 @test "resolve-upstream-remote: more than one argument is refused before git runs" {

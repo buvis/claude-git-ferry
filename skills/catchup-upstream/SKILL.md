@@ -30,7 +30,12 @@ It prints three lines:
 - `URL=` its URL, with userinfo removed
 - `REPO=OWNER/REPO` its GitHub repo, empty when not on github.com
 
-Exit 1: a remote named after the owner points elsewhere; tell the user. Exit 2: tell the user the argument is not a GitHub repo. Exit 3: show the printed list of remotes and ask. Use the chosen remote's name as `<remote>`. Take `OWNER/REPO` from its listed URL only when the host is github.com; otherwise treat it as empty. Do not run the script again.
+When it exits with an error instead:
+- Exit 1: a remote named after the owner points elsewhere, or git failed. Show the user the printed error and stop.
+- Exit 2: tell the user the argument is not a GitHub repo and stop.
+- Exit 3 with a remote other than `origin` in the printed list: show the list and ask. Use the chosen remote's name as `<remote>` and treat `REPO=` as empty, because a listed URL does not prove the host. Do not run the script again.
+- Exit 3 with no remote other than `origin`: ask for the upstream `owner/repo` or GitHub URL, and start Step 1 again with it.
+- The script does not run at all: tell the user and stop. Do not read the remote URLs in another way, because that can print a token.
 
 ### Determine the default branch
 
@@ -38,21 +43,21 @@ Exit 1: a remote named after the owner points elsewhere; tell the user. Exit 2: 
 gh repo view <owner>/<repo> --json defaultBranchRef -q .defaultBranchRef.name
 ```
 
-`<owner>/<repo>` is the upstream from Step 1; when the remote was inferred, read it from the `REPO=` line printed in Step 1; after exit 3, use the `OWNER/REPO` taken from the chosen remote's URL. If it is empty (not on github.com), or the command exits non-zero or prints nothing (gh missing or unauthenticated, upstream not on GitHub), run, with no pipe:
+`<owner>/<repo>` is the value of the `REPO=` line from Step 1. If it is empty (not on github.com, or a remote chosen after exit 3), skip this command. If you skipped it, or it exits non-zero or prints nothing (gh missing or unauthenticated), run, with no pipe:
 
 ```bash
-git remote show <remote>
+git ls-remote --symref -- '<remote>' HEAD
 ```
 
-and read the branch from its `HEAD branch:` line.
+and read the branch from the line `ref: refs/heads/<branch>` that ends in `HEAD`. With no such line, ask the user for the branch.
 
 Use whatever branch upstream considers default (usually `main` or `master`). The name printed is `<branch>` in the later steps.
 
 ## Step 2 — Fetch and find new commits
 
 ```bash
-git fetch <remote>
-git log --oneline HEAD..<remote>/<branch>
+git fetch -- '<remote>'
+git log --oneline 'HEAD..<remote>/<branch>'
 ```
 
 If empty, report "No new upstream commits — already caught up" and stop.
@@ -98,7 +103,7 @@ Run this step only after the user has replied to the Step 3 table.
 This step is required even if zero commits were taken. It is what makes the fork no longer "behind" on GitHub.
 
 ```bash
-git merge <remote>/<branch> -s ours -m "chore: merge <remote>/<branch> with -s ours strategy"
+git merge -s ours -m 'chore: merge <remote>/<branch> with -s ours strategy' -- '<remote>/<branch>'
 git push origin <current-branch>
 ```
 
@@ -109,7 +114,7 @@ If the merge fails (e.g., detached HEAD, dirty tree), surface the error and stop
 ## Step 6 — Verify caught up
 
 ```bash
-git rev-list --count HEAD..<remote>/<branch>
+git rev-list --count 'HEAD..<remote>/<branch>'
 ```
 
 Must print `0`. If not, the merge didn't take effect; investigate before declaring success.
