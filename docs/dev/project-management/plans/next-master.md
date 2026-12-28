@@ -95,6 +95,13 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Ready: PRD 00018 landed on 2026-12-24 (`59c8b57`). Login and skill source: as in the step above.
   Setup: a scratch repo with a feature branch of more than 4000 changed lines.
   Pass: the session does not run the full `git diff` again and reads selected files only.
+  Result 2026-12-28: fail, 0 of 1 (claude-sonnet-5-6, skill from this checkout at `addfd3e`).
+  Warden blocked `branch-diff.sh` in the session. The model then ran the full `git diff` itself, as
+  the fallback line of the skill allows. It read selected files only after that.
+  Not verified: whether the model obeys the marker. It never got the marker as script output.
+  The script prints the marker for this branch (4839 lines, checked before the run).
+  Record: the last entry of `docs/dev/project-management/audit-results/agoge-2026-12-11.md`.
+  Transcript and scripts: `docs/dev/tmp/catchup-over-limit-2026-12-28/` (not tracked).
 - [x] Run PRD 00022 require-bot-author-batch-merge
   HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
   Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
@@ -130,6 +137,14 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Wait check: `gh pr view 4 --repo buvis/claude-git-ferry --json state --jq .state | grep -qx MERGED`
   Stubs 00026 and 00028. Needs PR 4 on master: both change `tests/resolve-base.bats`.
   run: prd 00055
+- [ ] Keep the diff limit in catchup when branch-diff.sh cannot run
+  Why: in the headless run of 2026-12-28 the fallback line of the skill led to the full diff.
+  Fix: `skills/catchup/SKILL.md`, the line "If a script fails, read it and run its git/gh commands
+  directly." For `branch-diff.sh` it must say: count the changed lines first (`--numstat`), and
+  run the full diff only when the count is not above the limit. Extend the CHANGELOG bullet.
+  Test: run `docs/dev/tmp/catchup-over-limit-2026-12-28/bin/make-repo.sh` and `run-catchup.sh`
+  again. Warden still blocks the script there, so the run tests this fallback.
+  Before PRD 00056: that PRD changes the same skill and adds a byte limit.
 - [ ] Run PRD 00056 bound-and-complete-catchup-context
   Findings 9, 11 and 18.
   run: prd 00056
@@ -144,3 +159,9 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Findings 20, 21, 22, 26, 27 and 28. Needs all the PRDs above and nothing after it but the
   release: each of them changes `CHANGELOG.md`.
   run: prd 00058
+- [ ] Run one headless catchup over the line limit with the installed release
+  Why: the run of 2026-12-28 did not test the marker, because Warden blocked the script of this
+  checkout. `~/.claude/warden.yaml` trusts the installed plugin path, so no permission changes.
+  Ready: after the release, when the installed git-ferry has `FULL_DIFF_OMITTED` in `branch-diff.sh`.
+  Setup: as in the run of 2026-12-28, but without `--plugin-dir`.
+  Pass: `branch-diff.sh` runs and prints the marker, no full `git diff`, selected files only.
