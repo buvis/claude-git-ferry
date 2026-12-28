@@ -89,7 +89,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   `claude -p ... --plugin-dir <this checkout>`. The relay adds `~/bin/run-agent` itself.
   Seen in both runs: Warden blocks `resolve-upstream-remote.sh` ("unknown command"). The model
   then reads `git remote -v`, which does not remove a token from the URL (see PRD 00024).
->>> - [ ] Run one headless catchup on a branch over the line limit
+- [x] Run one headless catchup on a branch over the line limit
   Why: PRD 00018 makes `branch-diff.sh` print `FULL_DIFF_OMITTED` for a large branch.
   No test shows that the model reads the marker and loads only the diffs it needs.
   Ready: PRD 00018 landed on 2026-12-24 (`59c8b57`). Login and skill source: as in the step above.
@@ -106,7 +106,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
   Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
 - [x] Run PRD 00023 fence-remote-text-in-catchup
-- [ ] Run PRD 00024 harden-upstream-remote-step
+>>> - [ ] Run PRD 00024 harden-upstream-remote-step
   Parked 2026-12-24 at the review cycle cap. The PRD is in `prds/hold/`; stubs 00049 and 00050.
   All five tasks are built and on master. Do not run the PRD again. Open:
   Stub 00049: `git remote show` in the default-branch fallback prints a token. The same defect
