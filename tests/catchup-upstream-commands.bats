@@ -130,6 +130,26 @@ assert_synced() {
   contains "$failed" "git push "
 }
 
+@test "catchup-upstream: the documented cherry-pick of a change that the fork already has does not print a token" {
+  make_fork up
+  git fetch -q up 2>/dev/null
+  # git prints a status for the empty pick, and with it a warning about the URL
+  # of the tracked remote.
+  git branch -q --set-upstream-to=origin/master 2>/dev/null
+  git cherry-pick refs/remotes/up/trunk
+  run git cherry-pick refs/remotes/up/trunk
+  contains "$output" "$CRED"
+  git cherry-pick --abort
+
+  pick="$(sed -n 's/^1\. Try `\(git [^`]*\) <hash>`.*/\1/p' "$SKILL")"
+  [ -n "$pick" ]
+  run bash -c "$pick refs/remotes/up/trunk"
+  [ "$status" -ne 0 ]
+  contains "$output" "cherry-pick"
+  transcript="$output"
+  no_marker
+}
+
 @test "catchup-upstream: a failed fetch fails its documented block, so an empty log is not taken for caught up" {
   make_fork up
   # An earlier sync leaves a merged up/trunk behind; then upstream moves on.

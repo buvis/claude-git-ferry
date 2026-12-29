@@ -204,7 +204,8 @@ sync must count the local commits as not pushed. An upstream tag named like the
 tracking branch must not hide new commits. A remote name with a leading hyphen
 and a dollar sign, and a current branch with a dollar sign, must reach git as
 names (the skill refuses the dollar sign earlier; the quoting is the second
-guard). Commands inside sentences and tables are not run.
+guard). Of the commands inside sentences and tables, only the cherry-pick is run: a
+change that the fork already has must not make it print a token.
 
 ---
 

@@ -53,7 +53,7 @@ git ls-remote --symref -- '<remote>' HEAD 2>/dev/null
 
 and read the branch from the line `ref: refs/heads/<branch>` that ends in `HEAD`. If the command succeeds without such a line, ask the user for the branch.
 
-Every git command that contacts a remote needs `2>/dev/null`, because git's error can print the token of the remote URL. When such a command exits non-zero, stop, and tell the user to run it without `2>/dev/null` in their own terminal to see why. For a push that origin rejects, see Step 5. Plain `git status`, and `git commit` with nothing staged, can print the token too: use `git status --porcelain`, and stage before you commit.
+Every git command that contacts a remote needs `2>/dev/null`, because git's error can print the token of the remote URL. When such a command exits non-zero, stop, and tell the user to run it without `2>/dev/null` in their own terminal to see why. For a push, see Step 5. A local command that prints a status (`git status`, `git cherry-pick`, `git commit`, `git checkout`) can warn about that URL and print the token too: run it as `git -c transfer.credentialsInUrl=allow <command>`, which stops the warning and keeps real errors.
 
 Use whatever branch upstream considers default (usually `main` or `master`). The name printed is `<branch>` in the later steps.
 
@@ -99,11 +99,11 @@ hash | subject | classification | reason
 
 For each approved commit, in order:
 
-1. Try `git cherry-pick <hash>`. If it applies cleanly, move on.
+1. Try `git -c transfer.credentialsInUrl=allow cherry-pick <hash>`. If it applies cleanly, move on. If git says that the pick is empty, the fork already has the change: run `git cherry-pick --skip` and move on.
 2. If conflicts arise, assess whether manual adaptation is simpler than resolving the cherry-pick:
    - `git cherry-pick --abort`
    - Read the upstream diff and manually adapt the changes
-   - Commit with message: `feat/fix(...): <description> (from upstream <short-hash>)`
+   - Commit, with the same `-c` option, with message: `feat/fix(...): <description> (from upstream <short-hash>)`
 3. After each successful apply, run build and test commands if the project has them. If tests fail, assess whether the failure is from the upstream change or pre-existing.
 
 ## Step 5 — Mark upstream as merged (MANDATORY, only after the user's reply to Step 3)
@@ -117,7 +117,7 @@ git merge -s ours -m 'chore: merge <remote>/<branch> with -s ours strategy' 'ref
   git push --porcelain origin '<current-branch>' 2>/dev/null
 ```
 
-If the push prints a `[rejected]` or `[remote rejected]` line, stop, show it to the user and ask. Do not pull, rebase or merge origin on your own: after an `-s ours` merge, a rebase brings the skipped changes into the fork, and a merge can undo changes that origin already took.
+If the push fails, stop and ask the user. Show its `[rejected]` or `[remote rejected]` line; if there is none, tell the user to run the push without `2>/dev/null` in their own terminal to see why. Do not pull, rebase or merge origin on your own: after an `-s ours` merge, a rebase brings the skipped changes into the fork, and a merge can undo changes that origin already took.
 
 `-s ours` keeps our tree byte-identical (cherry-picks from Step 4 are preserved) while recording `<remote>/<branch>` as a parent. After the push, GitHub recognizes the fork as caught up.
 
