@@ -116,6 +116,9 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   R1, R4 and R5 (MEDIUM) of `reviews/00024-harden-upstream-remote-step-v1-review-2.md`.
   To close: fix these, review the fix in a fresh session, then move the PRD and its stubs to
   `prds/done/`.
+  Result 2026-12-29: all fixed, `f783ad5` to `9f0f99d`, not pushed. 288 of 288 bats ok.
+  Fresh review passed in round 7: `reviews/00024-harden-upstream-remote-step-v1-review-3.md`.
+  00024, 00049 and 00050 are in `prds/done/`.
 - [ ] Run PRD 00051 watch-every-ci-run (CRITICAL)
   Findings 1 (CRITICAL), 6, 10, 19 and 25 of agoge 2026-12-25. Stubs 00034 to 00036.
   Run it first: it also makes `lib/untrusted-text.sh`, which PRD 00057 needs.
