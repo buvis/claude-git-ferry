@@ -71,10 +71,12 @@ git remote -v was unchanged afterwards.
 ## Tasks
 
 ### Phase 0: Fix
-- [ ] Add `tests/resolve-upstream-remote.bats` with the six named tests; watch them fail - Acceptance: `tests/lib/bats-core/bin/bats tests/resolve-upstream-remote.bats` fails because the script does not exist.
-- [ ] Write `skills/catchup-upstream/scripts/resolve-upstream-remote.sh` (executable, `set -euo pipefail`) to rules 1 to 5 of the Solution (depends on: previous task) - Acceptance: `tests/lib/bats-core/bin/bats tests/resolve-upstream-remote.bats` passes; `shellcheck -S warning skills/catchup-upstream/scripts/resolve-upstream-remote.sh` exits 0.
-- [ ] Edit the `### Find or create git remote` block of `skills/catchup-upstream/SKILL.md` as rule 6 says (depends on: previous task) - Acceptance: `rg -n "git remote -v|git remote add" skills/catchup-upstream/SKILL.md` returns nothing; `rg -n "resolve-upstream-remote.sh" skills/catchup-upstream/SKILL.md` returns one hit; `rg -n "run no command with it and tell the user" skills/catchup-upstream/SKILL.md` returns one hit.
-- [ ] Add the script path to the lint step of `.github/workflows/ci.yml`, a section for the script to `tests/README.md`, and the `### Fixed` entry under `[Unreleased]` in `CHANGELOG.md` (depends on: previous task) - Acceptance: `rg -n "skills/catchup-upstream/scripts" .github/workflows/ci.yml` returns a hit; `rg -n "resolve-upstream-remote" tests/README.md` returns a hit; `rg -n "^- \*\*catchup-upstream\*\*: .*token" CHANGELOG.md` returns a hit in `[Unreleased]`.
+- [x] Add `tests/resolve-upstream-remote.bats` with the six named tests; watch them fail - Acceptance: `tests/lib/bats-core/bin/bats tests/resolve-upstream-remote.bats` fails because the script does not exist.
+- [x] Write `skills/catchup-upstream/scripts/resolve-upstream-remote.sh` (executable, `set -euo pipefail`) to rules 1 to 5 of the Solution (depends on: previous task) - Acceptance: `tests/lib/bats-core/bin/bats tests/resolve-upstream-remote.bats` passes; `shellcheck -S warning skills/catchup-upstream/scripts/resolve-upstream-remote.sh` exits 0.
+- [x] Edit the `### Find or create git remote` block of `skills/catchup-upstream/SKILL.md` as rule 6 says (depends on: previous task) - Acceptance: `rg -n "git remote -v|git remote add" skills/catchup-upstream/SKILL.md` returns nothing; `rg -n "resolve-upstream-remote.sh" skills/catchup-upstream/SKILL.md` returns one hit; `rg -n "run no command with it and tell the user" skills/catchup-upstream/SKILL.md` returns one hit.
+- [x] Add the script path to the lint step of `.github/workflows/ci.yml`, a section for the script to `tests/README.md`, and the `### Fixed` entry under `[Unreleased]` in `CHANGELOG.md` (depends on: previous task) - Acceptance: `rg -n "skills/catchup-upstream/scripts" .github/workflows/ci.yml` returns a hit; `rg -n "resolve-upstream-remote" tests/README.md` returns a hit; `rg -n "^- \*\*catchup-upstream\*\*: .*token" CHANGELOG.md` returns a hit in `[Unreleased]`.
+
+Closed 2026-12-29: the open findings of review 2 (stubs 00049 and 00050, R1, R4, R5) are fixed in `f783ad5` to `9f0f99d`. Review: `reviews/00024-harden-upstream-remote-step-v1-review-3.md`.
 
 ## Success Criteria
 
