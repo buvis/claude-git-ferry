@@ -144,8 +144,9 @@ assert_synced() {
   pick="$(sed -n 's/^1\. Try `\(git [^`]*\) <hash>`.*/\1/p' "$SKILL")"
   [ -n "$pick" ]
   run bash -c "$pick refs/remotes/up/trunk"
+  # The pick itself ran and was empty; a usage error would leave no such head.
   [ "$status" -ne 0 ]
-  contains "$output" "cherry-pick"
+  [ "$(git rev-parse CHERRY_PICK_HEAD)" = "$(git rev-parse refs/remotes/up/trunk)" ]
   transcript="$output"
   no_marker
 }
