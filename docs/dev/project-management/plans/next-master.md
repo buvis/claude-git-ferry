@@ -106,7 +106,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   HIGH security fix. In the number order it runs after PRDs 00002 to 00019.
   Until it lands: in `review-deps-prs`, read the author of each PR before you answer "merge all".
 - [x] Run PRD 00023 fence-remote-text-in-catchup
->>> - [ ] Run PRD 00024 harden-upstream-remote-step
+- [x] Run PRD 00024 harden-upstream-remote-step
   Parked 2026-12-24 at the review cycle cap. The PRD is in `prds/hold/`; stubs 00049 and 00050.
   All five tasks are built and on master. Do not run the PRD again. Open:
   Stub 00049: `git remote show` in the default-branch fallback prints a token. The same defect
@@ -119,7 +119,7 @@ Scope: the git-ferry PRD backlog and the agoge findings on the unreleased code o
   Result 2026-12-29: all fixed, `f783ad5` to `9f0f99d`, not pushed. 288 of 288 bats ok.
   Fresh review passed in round 7: `reviews/00024-harden-upstream-remote-step-v1-review-3.md`.
   00024, 00049 and 00050 are in `prds/done/`.
-- [ ] Run PRD 00051 watch-every-ci-run (CRITICAL)
+>>> - [ ] Run PRD 00051 watch-every-ci-run (CRITICAL)
   Findings 1 (CRITICAL), 6, 10, 19 and 25 of agoge 2026-12-25. Stubs 00034 to 00036.
   Run it first: it also makes `lib/untrusted-text.sh`, which PRD 00057 needs.
   Until it lands: after a push, read `gh run list --commit SHA` yourself before you merge.
